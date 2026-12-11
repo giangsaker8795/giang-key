@@ -102,3 +102,18 @@ lint/tmp/
 
 ### Kotlin ###
 .kotlin/
+
+# Giang Key: private material MUST NOT enter git
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.pfx
+.env
+.env.*
+secrets/
+credentials*.json
+signing-info*
+dist/
+/lib/*/src/main/assets/usr/
+/lib/*/src/main/assets/descriptor.json

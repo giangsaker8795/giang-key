@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Parent gắn theme này vào application để AppCompat Light/Dark hoạt động đồng nhất. -->
+    <style name="Theme.GiangKey" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/giang_forest</item>
+        <item name="colorPrimaryDark">@color/giang_forest</item>
+        <item name="colorAccent">@color/giang_gold</item>
+        <item name="android:windowBackground">@color/giang_page_background</item>
+        <item name="android:colorBackground">@color/giang_page_background</item>
+        <item name="android:textColorPrimary">@color/giang_text</item>
+        <item name="android:textColorSecondary">@color/giang_text_secondary</item>
+        <item name="colorControlNormal">@color/giang_text</item>
+        <item name="colorControlActivated">@color/giang_gold</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="actionBarTheme">@style/ThemeOverlay.GiangKey.Toolbar</item>
+        <item name="colorLogFatal">@color/red_A700</item>
+        <item name="colorLogError">@color/red_400</item>
+        <item name="colorLogWarning">@color/yellow_800</item>
+        <item name="colorLogInfo">@color/blue_500</item>
+        <item name="colorLogDebug">@color/grey_700</item>
+        <item name="colorLogVerbose">@color/grey_700</item>
+    </style>
+    <style name="ThemeOverlay.GiangKey.Toolbar" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
+        <item name="android:textColorPrimary">@color/giang_cream</item>
+        <item name="android:textColorSecondary">@color/giang_cream</item>
+        <item name="colorControlNormal">@color/giang_cream</item>
+    </style>
+</resources>

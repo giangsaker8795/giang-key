@@ -4,122 +4,532 @@
  */
 package org.fcitx.fcitx5.android.ui.main
 
-import android.content.Intent
-import android.net.Uri
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
+import android.text.InputType
+import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
-import androidx.annotation.DrawableRes
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.LinearLayout
+import android.widget.RadioGroup
+import android.widget.TextView
+import android.widget.Toast
 import androidx.annotation.StringRes
-import androidx.core.view.MenuProvider
-import androidx.lifecycle.Lifecycle
-import androidx.preference.PreferenceCategory
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.AppCompatEditText
+import androidx.appcompat.widget.AppCompatRadioButton
+import androidx.appcompat.widget.SwitchCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.NestedScrollView
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.R
-import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
+import org.fcitx.fcitx5.android.core.readUnikeyInputMethod
+import org.fcitx.fcitx5.android.core.updateUnikey
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.ui.main.giang.GiangDesign
+import org.fcitx.fcitx5.android.ui.main.giang.GiangPreferences
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
-import org.fcitx.fcitx5.android.utils.Const
-import org.fcitx.fcitx5.android.utils.addCategory
-import org.fcitx.fcitx5.android.utils.addPreference
-import org.fcitx.fcitx5.android.utils.item
+import org.fcitx.fcitx5.android.utils.InputMethodUtil
 import org.fcitx.fcitx5.android.utils.navigateWithAnim
+import kotlin.math.max
 
-class MainFragment : PaddingPreferenceFragment() {
+/** Trang chủ Giang Key: mọi nút đều thao tác thật hoặc nói rõ phạm vi nhịp A. */
+class MainFragment : Fragment() {
+    private val viewModel: MainViewModel by activityViewModels()
+    private lateinit var design: GiangDesign
+    private var enableSummary: TextView? = null
+    private var selectSummary: TextView? = null
+    private var styleStatus: TextView? = null
+    private var styleGroup: RadioGroup? = null
+    private var styleRetry: View? = null
+    private var appearanceGroup: RadioGroup? = null
+    private var languageGroup: RadioGroup? = null
+    private var clipboardSwitch: SwitchCompat? = null
+    private var testEditor: AppCompatEditText? = null
+    private var sourcesDialog: AlertDialog? = null
+    private var configJob: Job? = null
+    private var currentInputMethod: String? = null
+    private var bindingControls = false
 
-    override fun onViewCreated(
-        view: View, savedInstanceState: Bundle?
-    ) {
+    private data class Choice(val value: String, @StringRes val label: Int)
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        design = GiangDesign(requireContext())
+        val scroll = NestedScrollView(requireContext()).apply {
+            isFillViewport = true
+            setBackgroundColor(design.background)
+            isFocusableInTouchMode = true
+            descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+            clipToPadding = false
+        }
+        val content = design.column().apply {
+            setPadding(design.dp(16), design.dp(18), design.dp(16), design.dp(20))
+        }
+        scroll.addView(content, ViewGroup.LayoutParams(-1, -2))
+        addCover(content)
+        design.note(content, R.string.giang_home_intro)
+        addSetup(content)
+        addTypingStyle(content)
+        addTestEditor(content)
+        addAppearance(content)
+        addMacrosAndQuickPhrases(content)
+        addClipboard(content)
+        addVoiceAndPrivacy(content)
+        addLanguage(content)
+        addAbout(content)
+        addAdvanced(content)
+        ViewCompat.setOnApplyWindowInsetsListener(scroll) { view, insets ->
+            val bottom = max(insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom,
+                insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+            view.setPadding(0, 0, 0, bottom)
+            insets
+        }
+        return scroll
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // AboutMenuProvider is tied to viewLifecycleOwner, so the about menu items
-        // are automatically shown when this Fragment is visible and removed when it's not
-        requireActivity().addMenuProvider(
-            AboutMenuProvider(), viewLifecycleOwner, Lifecycle.State.STARTED
-        )
+        ViewCompat.requestApplyInsets(view)
     }
 
-    private inner class AboutMenuProvider : MenuProvider {
-        override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-            menu.item(R.string.faq) {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Const.faqUrl)))
-            }
-            menu.item(R.string.developer) {
-                navigateWithAnim(SettingsRoute.Developer)
-            }
-            menu.item(R.string.about) {
-                navigateWithAnim(SettingsRoute.About)
-            }
-        }
-
-        override fun onMenuItemSelected(menuItem: MenuItem): Boolean = false
+    override fun onStart() {
+        super.onStart()
+        viewModel.setToolbarTitle(getString(R.string.giang_name))
+        viewModel.disableToolbarShadow()
     }
 
-    private fun PreferenceCategory.addDestinationPreference(
-        @StringRes title: Int,
-        @DrawableRes icon: Int,
-        route: SettingsRoute
-    ) {
-        addPreference(title, icon = icon) {
-            navigateWithAnim(route)
+    override fun onResume() {
+        super.onResume()
+        refreshSetup()
+        selectChoice(appearanceGroup, GiangPreferences.appearance().name)
+        selectChoice(languageGroup, GiangPreferences.language(requireContext()))
+        bindingControls = true
+        clipboardSwitch?.isChecked = AppPrefs.getInstance().clipboard.clipboardListening.getValue()
+        bindingControls = false
+        // Đồng bộ cả khi người dùng vừa chọn theme trong màn hình Fcitx chi tiết.
+        GiangPreferences.applySavedAppearance()
+        loadTypingStyle()
+    }
+
+    override fun onStop() {
+        configJob?.cancel()
+        configJob = null
+        super.onStop()
+    }
+
+    override fun onDestroyView() {
+        configJob?.cancel()
+        configJob = null
+        sourcesDialog?.dismiss()
+        sourcesDialog = null
+        testEditor?.let { editor ->
+            if (editor.hasFocus()) {
+                inputMethodManager().hideSoftInputFromWindow(editor.windowToken, 0)
+            }
+            editor.clearFocus()
+            editor.text?.clear()
+        }
+        testEditor = null
+        enableSummary = null
+        selectSummary = null
+        styleStatus = null
+        styleGroup = null
+        styleRetry = null
+        appearanceGroup = null
+        languageGroup = null
+        clipboardSwitch = null
+        currentInputMethod = null
+        super.onDestroyView()
+    }
+
+    private fun addCover(parent: LinearLayout) {
+        val cover = design.column().apply {
+            background = design.shape(design.forest, 24, design.border)
+            setPadding(design.dp(22), design.dp(24), design.dp(22), design.dp(24))
+        }
+        val row = LinearLayout(requireContext()).apply { gravity = Gravity.CENTER_VERTICAL }
+        val monogram = design.text(R.string.giang_monogram, 52f, design.gold, serif = true).apply {
+            gravity = Gravity.CENTER
+            background = design.shape(design.forest, 16, design.gold)
+        }
+        row.addView(monogram, LinearLayout.LayoutParams(design.dp(76), design.dp(80)).apply {
+            marginEnd = design.dp(18)
+        })
+        val labels = design.column()
+        val name = design.text(R.string.giang_name, 32f, design.cream, serif = true)
+        ViewCompat.setAccessibilityHeading(name, true)
+        labels.addView(name)
+        labels.addView(design.text(R.string.giang_cover_slogan, 15f, design.cream).apply {
+            setTypeface(typeface, Typeface.ITALIC)
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = design.dp(6) })
+        row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+        cover.addView(row)
+        cover.addView(design.text(R.string.giang_version, 12f, design.cream).apply {
+            text = getString(R.string.giang_version, BuildConfig.VERSION_NAME)
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = design.dp(18) })
+        parent.addView(cover, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = design.dp(16) })
+    }
+
+    private fun addSetup(parent: LinearLayout) {
+        val card = design.card(parent, R.drawable.ic_baseline_keyboard_24, R.string.giang_setup_title)
+        design.note(card, R.string.giang_setup_note)
+        enableSummary = design.action(card, R.string.giang_enable, R.string.giang_enable_summary) {
+            systemAction { InputMethodUtil.startSettingsActivity(requireContext()) }
+        }.summary
+        selectSummary = design.action(card, R.string.giang_select, R.string.giang_select_summary) {
+            if (!InputMethodUtil.isEnabled()) {
+                toast(R.string.giang_enable_first)
+                systemAction { InputMethodUtil.startSettingsActivity(requireContext()) }
+            } else {
+                systemAction { InputMethodUtil.showPicker() }
+            }
+        }.summary
+    }
+
+    private fun refreshSetup() {
+        enableSummary?.setText(if (InputMethodUtil.isEnabled()) R.string.giang_enabled_summary else R.string.giang_enable_summary)
+        selectSummary?.setText(if (InputMethodUtil.isSelected()) R.string.giang_selected_summary else R.string.giang_select_summary)
+    }
+
+    private fun addTypingStyle(parent: LinearLayout) {
+        val card = design.card(parent, R.drawable.ic_baseline_language_24, R.string.giang_style_title)
+        design.note(card, R.string.giang_style_note)
+        styleStatus = design.note(card, R.string.giang_style_loading).apply {
+            ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
+        }
+        styleGroup = choices(card, listOf(
+            Choice("Telex", R.string.giang_style_telex),
+            Choice("VNI", R.string.giang_style_vni),
+            Choice("VIQR", R.string.giang_style_viqr)
+        ), null, false, ::saveTypingStyle)
+        setStyleEnabled(false)
+        styleRetry = design.button(card, R.string.giang_style_retry) { loadTypingStyle() }.apply {
+            visibility = View.GONE
+        }
+        design.action(card, R.string.giang_unikey_details, R.string.giang_unikey_details_summary) {
+            open(SettingsRoute.InputMethodConfig("UniKey", "unikey"))
         }
     }
 
-    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
-        preferenceScreen = preferenceManager.createPreferenceScreen(requireContext()).apply {
-            addCategory("Fcitx") {
-                addDestinationPreference(
-                    R.string.global_options,
-                    R.drawable.ic_baseline_tune_24,
-                    SettingsRoute.GlobalConfig
-                )
-                addDestinationPreference(
-                    R.string.input_methods,
-                    R.drawable.ic_baseline_language_24,
-                    SettingsRoute.InputMethodList
-                )
-                addDestinationPreference(
-                    R.string.addons,
-                    R.drawable.ic_baseline_extension_24,
-                    SettingsRoute.AddonList
-                )
-            }
-            addCategory("Android") {
-                addDestinationPreference(
-                    R.string.theme,
-                    R.drawable.ic_baseline_palette_24,
-                    SettingsRoute.Theme
-                )
-                addDestinationPreference(
-                    R.string.virtual_keyboard,
-                    R.drawable.ic_baseline_keyboard_24,
-                    SettingsRoute.VirtualKeyboard
-                )
-                addDestinationPreference(
-                    R.string.candidates_window,
-                    R.drawable.ic_baseline_list_alt_24,
-                    SettingsRoute.CandidatesWindow
-                )
-                addDestinationPreference(
-                    R.string.clipboard,
-                    R.drawable.ic_clipboard,
-                    SettingsRoute.Clipboard
-                )
-                addDestinationPreference(
-                    R.string.emoji_and_symbols,
-                    R.drawable.ic_baseline_emoji_symbols_24,
-                    SettingsRoute.Symbol
-                )
-                addDestinationPreference(
-                    R.string.plugins,
-                    R.drawable.ic_baseline_android_24,
-                    SettingsRoute.Plugin
-                )
-                addDestinationPreference(
-                    R.string.advanced,
-                    R.drawable.ic_baseline_more_horiz_24,
-                    SettingsRoute.Advanced
-                )
+    private fun loadTypingStyle() {
+        if (configJob?.isActive == true) return
+        currentInputMethod = null
+        selectChoice(styleGroup, null)
+        setStyleEnabled(false)
+        styleStatus?.setText(R.string.giang_style_loading)
+        styleRetry?.visibility = View.GONE
+        configJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val value = withTimeoutOrNull(5_000L) {
+                    viewModel.fcitx.runOnReady { readUnikeyInputMethod() }
+                }
+                if (value.isNullOrBlank()) {
+                    styleStatus?.setText(R.string.giang_style_unavailable)
+                    styleRetry?.visibility = View.VISIBLE
+                } else {
+                    currentInputMethod = value
+                    val supported = value in setOf("Telex", "VNI", "VIQR")
+                    selectChoice(styleGroup, value)
+                    setStyleEnabled(true)
+                    styleStatus?.text = if (supported) getString(R.string.giang_style_current, value)
+                        else getString(R.string.giang_style_other)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                styleStatus?.setText(R.string.giang_style_unavailable)
+                styleRetry?.visibility = View.VISIBLE
             }
         }
+    }
+
+    private fun saveTypingStyle(value: String) {
+        if (value == currentInputMethod || configJob?.isActive == true) return
+        setStyleEnabled(false)
+        styleStatus?.setText(R.string.giang_style_saving)
+        styleRetry?.visibility = View.GONE
+        configJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val confirmed = withTimeoutOrNull(5_000L) {
+                    viewModel.fcitx.runOnReady {
+                        updateUnikey(inputMethod = value)
+                        readUnikeyInputMethod()
+                    }
+                }
+                if (confirmed != value) {
+                    // Không hiển thị thành công nếu native chưa xác nhận giá trị vừa ghi.
+                    currentInputMethod = null
+                    selectChoice(styleGroup, null)
+                    styleStatus?.setText(R.string.giang_style_failed)
+                    styleRetry?.visibility = View.VISIBLE
+                } else {
+                    currentInputMethod = value
+                    selectChoice(styleGroup, value)
+                    styleStatus?.text = getString(R.string.giang_style_saved, value)
+                    setStyleEnabled(true)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                currentInputMethod = null
+                selectChoice(styleGroup, null)
+                styleStatus?.setText(R.string.giang_style_failed)
+                styleRetry?.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun setStyleEnabled(enabled: Boolean) {
+        styleGroup?.let { group ->
+            group.isEnabled = enabled
+            for (index in 0 until group.childCount) group.getChildAt(index).isEnabled = enabled
+        }
+    }
+
+    private fun addTestEditor(parent: LinearLayout) {
+        val card = design.card(parent, R.drawable.ic_baseline_keyboard_24, R.string.giang_test_title)
+        design.note(card, R.string.giang_test_note)
+        val editor = AppCompatEditText(requireContext()).apply {
+            id = View.generateViewId()
+            contentDescription = "giang_test_editor"
+            setHint(R.string.giang_test_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI or
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING else 0
+            gravity = Gravity.TOP or Gravity.START
+            minLines = 3
+            textSize = 17f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            setHintTextColor(design.muted)
+            background = design.shape(design.background, 12, design.border)
+            setPadding(design.dp(14), design.dp(14), design.dp(14), design.dp(14))
+            isSaveEnabled = false
+            isSaveFromParentEnabled = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+            }
+        }
+        testEditor = editor
+        card.addView(editor, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = design.dp(8) })
+        design.button(card, R.string.giang_test_focus, primary = true) {
+            if (!InputMethodUtil.isSelected()) toast(R.string.giang_test_choose)
+            editor.requestFocus()
+            // Một tác vụ UI gắn với view, không chạy vòng lặp hay thử mở IME ở nền.
+            editor.post {
+                if (testEditor === editor && isResumed) {
+                    inputMethodManager().showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
+                }
+            }
+        }
+        design.button(card, R.string.giang_test_clear) { editor.text?.clear() }
+    }
+
+    private fun addAppearance(parent: LinearLayout) {
+        val card = design.card(parent, R.drawable.ic_baseline_palette_24, R.string.giang_appearance_title)
+        design.note(card, R.string.giang_appearance_note)
+        appearanceGroup = choices(card, listOf(
+            Choice(GiangPreferences.Appearance.System.name, R.string.giang_appearance_system),
+            Choice(GiangPreferences.Appearance.Light.name, R.string.giang_appearance_light),
+            Choice(GiangPreferences.Appearance.Dark.name, R.string.giang_appearance_dark)
+        ), GiangPreferences.appearance().name) {
+            GiangPreferences.setAppearance(GiangPreferences.Appearance.valueOf(it))
+        }
+        design.action(card, R.string.giang_theme_details, R.string.giang_theme_details_summary) {
+            open(SettingsRoute.Theme)
+        }
+        design.action(card, R.string.giang_height, R.string.giang_height_summary) {
+            open(SettingsRoute.VirtualKeyboard)
+        }
+        design.note(card, R.string.giang_appearance_phase_b)
+    }
+
+    private fun addMacrosAndQuickPhrases(parent: LinearLayout) {
+        val macros = design.card(parent, R.drawable.ic_baseline_format_quote_24, R.string.giang_macros_title)
+        design.note(macros, R.string.giang_macros_note)
+        design.button(macros, R.string.giang_macros_open) { open(SettingsRoute.GiangMacros) }
+        val quick = design.card(parent, R.drawable.ic_baseline_content_paste_24, R.string.giang_quick_title)
+        design.note(quick, R.string.giang_quick_note)
+        design.button(quick, R.string.giang_quick_open) { open(SettingsRoute.QuickPhraseList) }
+    }
+
+    private fun addClipboard(parent: LinearLayout) {
+        val card = design.card(parent, R.drawable.ic_clipboard, R.string.giang_clipboard_title)
+        design.note(card, R.string.giang_clipboard_note)
+        val pref = AppPrefs.getInstance().clipboard.clipboardListening
+        clipboardSwitch = SwitchCompat(requireContext()).apply {
+            setText(R.string.giang_clipboard_toggle)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = pref.getValue()
+            setOnCheckedChangeListener { _, enabled ->
+                if (!bindingControls) pref.setValue(enabled)
+            }
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(card, R.string.giang_clipboard_retention)
+        design.action(card, R.string.giang_clipboard_settings, R.string.giang_clipboard_settings_summary) {
+            open(SettingsRoute.Clipboard)
+        }
+    }
+
+    private fun addVoiceAndPrivacy(parent: LinearLayout) {
+        val voice = design.card(parent, R.drawable.ic_baseline_keyboard_voice_24, R.string.giang_voice_title)
+        design.note(voice, R.string.giang_voice_note)
+        val privacy = design.card(parent, R.drawable.ic_baseline_info_24, R.string.giang_privacy_title)
+        design.note(privacy, R.string.giang_privacy_note)
+        design.note(privacy, R.string.giang_privacy_voice)
+    }
+
+    private fun addLanguage(parent: LinearLayout) {
+        val card = design.card(parent, R.drawable.ic_baseline_language_24, R.string.giang_language_title)
+        design.note(card, R.string.giang_language_note)
+        languageGroup = choices(card, listOf(
+            Choice("vi", R.string.giang_language_vi), Choice("en", R.string.giang_language_en)
+        ), GiangPreferences.language(requireContext())) { GiangPreferences.setLanguage(requireContext(), it) }
+    }
+
+    private fun addAbout(parent: LinearLayout) {
+        val card = design.card(parent, R.drawable.ic_baseline_info_24, R.string.giang_about_title)
+        design.action(card, R.string.giang_about_sources, R.string.giang_about_summary) { showSources() }
+        design.action(card, R.string.giang_licences, R.string.giang_licences_summary) { open(SettingsRoute.License) }
+    }
+
+    private fun showSources() {
+        sourcesDialog?.dismiss()
+        sourcesDialog = AlertDialog.Builder(requireContext())
+            .setTitle(R.string.giang_sources_title)
+            .setMessage(R.string.giang_sources_message)
+            .setPositiveButton(R.string.giang_licences) { _, _ -> open(SettingsRoute.License) }
+            .setNegativeButton(R.string.giang_close, null)
+            .create().also { dialog ->
+                dialog.setOnDismissListener { sourcesDialog = null }
+                dialog.show()
+                dialog.window?.setBackgroundDrawable(design.shape(design.surface, 18, design.border))
+                dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(design.ink)
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(design.ink)
+                dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(design.ink)
+            }
+    }
+
+    private fun addAdvanced(parent: LinearLayout) {
+        val card = design.card(parent, R.drawable.ic_baseline_settings_24, R.string.giang_advanced_title)
+        design.note(card, R.string.giang_advanced_note)
+        val options = design.column().apply { visibility = View.GONE }
+        val toggle = design.button(card, R.string.giang_advanced_expand) {}
+        toggle.setOnClickListener {
+            val expanded = options.visibility != View.VISIBLE
+            options.visibility = if (expanded) View.VISIBLE else View.GONE
+            toggle.setText(if (expanded) R.string.giang_advanced_collapse else R.string.giang_advanced_expand)
+        }
+        card.addView(options, LinearLayout.LayoutParams(-1, -2))
+        design.action(options, R.string.giang_advanced_global, R.string.giang_advanced_global_summary) {
+            open(SettingsRoute.GlobalConfig)
+        }
+        design.action(options, R.string.giang_advanced_methods, R.string.giang_advanced_methods_summary) {
+            open(SettingsRoute.InputMethodList)
+        }
+        design.action(options, R.string.giang_advanced_addons, R.string.giang_advanced_addons_summary) {
+            open(SettingsRoute.AddonList)
+        }
+        design.action(options, R.string.giang_advanced_candidates, R.string.giang_advanced_candidates_summary) {
+            open(SettingsRoute.CandidatesWindow)
+        }
+        design.action(options, R.string.giang_advanced_symbols, R.string.giang_advanced_symbols_summary) {
+            open(SettingsRoute.Symbol)
+        }
+        design.action(options, R.string.giang_advanced_behavior, R.string.giang_advanced_behavior_summary) {
+            open(SettingsRoute.Advanced)
+        }
+    }
+
+    private fun choices(
+        parent: LinearLayout,
+        options: List<Choice>,
+        selected: String?,
+        compact: Boolean = true,
+        onSelected: (String) -> Unit
+    ): RadioGroup {
+        val group = RadioGroup(requireContext()).apply {
+            // Dọc ở màn nhỏ hoặc chữ lớn để không cắt tiếng Việt.
+            orientation = if (compact && resources.configuration.screenWidthDp >= 400 &&
+                resources.configuration.fontScale <= 1.1f) RadioGroup.HORIZONTAL else RadioGroup.VERTICAL
+        }
+        options.forEach { choice ->
+            val button = AppCompatRadioButton(requireContext()).apply {
+                id = View.generateViewId()
+                tag = choice.value
+                setText(choice.label)
+                textSize = 15f
+                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                setTextColor(design.ink)
+                buttonTintList = design.controlTint
+                minHeight = design.dp(48)
+                setPadding(design.dp(2), design.dp(5), design.dp(6), design.dp(5))
+            }
+            val horizontal = group.orientation == RadioGroup.HORIZONTAL
+            group.addView(button, RadioGroup.LayoutParams(if (horizontal) 0 else -1, -2,
+                if (horizontal) 1f else 0f))
+            if (choice.value == selected) group.check(button.id)
+        }
+        group.setOnCheckedChangeListener { radioGroup, id ->
+            if (!bindingControls && id != View.NO_ID) {
+                (radioGroup.findViewById<View>(id)?.tag as? String)?.let(onSelected)
+            }
+        }
+        parent.addView(group, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = design.dp(6) })
+        return group
+    }
+
+    private fun selectChoice(group: RadioGroup?, value: String?) {
+        group ?: return
+        bindingControls = true
+        val id = (0 until group.childCount).map { group.getChildAt(it) }
+            .firstOrNull { it.tag == value }?.id ?: View.NO_ID
+        group.check(id)
+        bindingControls = false
+    }
+
+    private fun open(route: SettingsRoute) {
+        testEditor?.let { editor ->
+            inputMethodManager().hideSoftInputFromWindow(editor.windowToken, 0)
+            editor.clearFocus()
+        }
+        navigateWithAnim(route)
+    }
+
+    private fun inputMethodManager() = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+
+    private fun systemAction(action: () -> Unit) {
+        try {
+            action()
+        } catch (_: ActivityNotFoundException) {
+            toast(R.string.giang_action_unavailable)
+        } catch (_: SecurityException) {
+            toast(R.string.giang_action_unavailable)
+        }
+    }
+
+    private fun toast(@StringRes message: Int) {
+        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
     }
 }

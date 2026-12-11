@@ -38,6 +38,9 @@ interface ClipboardDao {
     @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=0 AND deleted=0")
     suspend fun getAllUnpinned(): List<ClipboardEntry>
 
+    @Query("DELETE FROM ${ClipboardEntry.TABLE_NAME} WHERE pinned=0 AND timestamp<:cutoff")
+    suspend fun deleteUnpinnedOlderThan(cutoff: Long): Int
+
     @Query("SELECT * FROM ${ClipboardEntry.TABLE_NAME} WHERE deleted=0 ORDER BY pinned DESC, timestamp DESC")
     fun allEntries(): PagingSource<Int, ClipboardEntry>
 

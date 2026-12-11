@@ -99,7 +99,7 @@ object DataManager {
             pm.queryIntentActivities(Intent(PLUGIN_INTENT), PackageManager.MATCH_ALL)
         }.map {
             it.activityInfo.packageName
-        }
+        }.filter { it != BuildConfig.APPLICATION_ID }.distinct()
 
         Timber.d("Detected plugin packages: ${pluginPackages.joinToString()}")
 

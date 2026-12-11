@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="giang_brand">Giang Key</string>
+    <string name="giang_slogan">Bread craft · New mindset</string>
+    <string name="giang_voice_policy">Audio is processed by the system/Google speech service only when you tap the microphone. No background recording and no audio files are stored. Typing is processed on device.</string>
+    <string name="giang_privacy_line">No Internet, no ads, no analytics, and no collection of typed content.</string>
+    <string name="giang_licenses_note">Fcitx5 for Android: LGPL-2.1-or-later. UniKey engine: LGPL-2.0-or-later. UniKey Fcitx wrapper: GPL-2.0-or-later.</string>
+    <string name="giang_macros">Shortcuts</string>
+    <string name="giang_macro_empty">No shortcuts yet.</string>
+    <string name="giang_macro_add">Add shortcut</string>
+    <string name="giang_macro_edit">Edit shortcut</string>
+    <string name="giang_macro_keyword_hint">Shortcut keyword</string>
+    <string name="giang_macro_replacement_hint">Replacement text</string>
+    <string name="giang_macro_keyword_required">Enter a shortcut keyword</string>
+    <string name="giang_macro_replacement_required">Enter replacement text</string>
+<string name="giang_macro_keyword_invalid">Invalid shortcut keyword. Use up to 15 bytes, without colons or line breaks.</string></resources>

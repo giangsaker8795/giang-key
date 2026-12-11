@@ -1,0 +1,174 @@
+name: Giang Key — Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: giang-key-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Giang Key (arm64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    outputs:
+      apk_name: ${{ steps.meta.outputs.apk_name }}
+      apk_path: ${{ steps.meta.outputs.apk_path }}
+      apk_sha256: ${{ steps.meta.outputs.apk_sha256 }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Checkout with submodules
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Install native build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y extra-cmake-modules gettext
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-36" "build-tools;36.1.0" "platform-tools" \
+            "ndk;28.0.13004108" "cmake;3.31.6"
+
+      - name: Validate release signing secrets (presence only)
+        shell: bash
+        env:
+          GIANGKEY_RELEASE_KEYSTORE_B64: ${{ secrets.GIANGKEY_RELEASE_KEYSTORE_B64 }}
+          GIANGKEY_RELEASE_KEY_ALIAS: ${{ secrets.GIANGKEY_RELEASE_KEY_ALIAS }}
+          GIANGKEY_RELEASE_STORE_PASSWORD: ${{ secrets.GIANGKEY_RELEASE_STORE_PASSWORD }}
+          GIANGKEY_RELEASE_KEY_PASSWORD: ${{ secrets.GIANGKEY_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -eu
+          missing=0
+          for name in GIANGKEY_RELEASE_KEYSTORE_B64 GIANGKEY_RELEASE_KEY_ALIAS GIANGKEY_RELEASE_STORE_PASSWORD GIANGKEY_RELEASE_KEY_PASSWORD; do
+            eval "value=\${$name:-}"
+            if [ -z "$value" ]; then echo "::error::Missing required secret: $name"; missing=1; fi
+          done
+          exit "$missing"
+
+      - name: Build signed Release APK (arm64-v8a)
+        shell: bash
+        env:
+          SIGN_KEY_BASE64: ${{ secrets.GIANGKEY_RELEASE_KEYSTORE_B64 }}
+          SIGN_KEY_ALIAS: ${{ secrets.GIANGKEY_RELEASE_KEY_ALIAS }}
+          SIGN_KEY_PWD: ${{ secrets.GIANGKEY_RELEASE_STORE_PASSWORD }}
+          SIGN_KEY_PASSWORD: ${{ secrets.GIANGKEY_RELEASE_KEY_PASSWORD }}
+          BUILD_ABI: arm64-v8a
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Collect APK metadata
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -type f | sort)
+          [ "${#apks[@]}" -eq 1 ] || { echo "::error::Expected exactly one release APK, found ${#apks[@]}"; exit 1; }
+          apk_path="${apks[0]}"
+          apk_name="$(basename "$apk_path")"
+          version="$(git describe --tags --always 2>/dev/null || echo dev)"
+          sha256="$(sha256sum "$apk_path" | awk '{print $1}')"
+          {
+            echo "apk_path=$apk_path"
+            echo "apk_name=$apk_name"
+            echo "apk_sha256=$sha256"
+            echo "version=$version"
+          } >> "$GITHUB_OUTPUT"
+          echo "APK=$apk_name SHA256=$sha256 VERSION=$version"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: giang-key-${{ steps.meta.outputs.version }}-arm64
+          path: ${{ steps.meta.outputs.apk_path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Install Android build-tools for signature check
+        uses: android-actions/setup-android@v3
+
+      - name: Verify APK signature (no secret output)
+        shell: bash
+        env:
+          APK_PATH: ${{ steps.meta.outputs.apk_path }}
+        run: |
+          set -euo pipefail
+          apksigner="$ANDROID_HOME/build-tools/36.1.0/apksigner"
+          "$apksigner" verify --verbose --print-certs "$APK_PATH" > signature-report.txt || {
+            echo "::error::APK signature verification failed"; exit 1; }
+          grep -qi 'verified using v2 scheme (APK Signature Scheme v2): true' signature-report.txt
+          grep -qi 'verified using v3 scheme (APK Signature Scheme v3): true' signature-report.txt
+          echo 'APK signature v2/v3 verification passed.'
+
+  release:
+    name: Publish GitHub Release and notify Telegram
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: giang-key-${{ needs.build.outputs.version }}-arm64
+          path: dist
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Giang Key ${{ github.ref_name }}
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: |
+            dist/*.apk
+
+      - name: Send APK to Telegram (skipped cleanly when secrets absent)
+        shell: bash
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          APK_NAME: ${{ needs.build.outputs.apk_name }}
+          APK_SHA256: ${{ needs.build.outputs.apk_sha256 }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          set -eu
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+            echo '::warning::Telegram secrets are not configured; skipping Telegram delivery (Release is still published).'
+            exit 0
+          fi
+          apk="$(find dist -maxdepth 1 -name '*.apk' -type f | head -n 1)"
+          size="$(stat -c %s "$apk")"
+          if [ "$size" -gt 50000000 ]; then
+            echo '::warning::APK exceeds the Telegram Bot API 50 MB limit; skipping Telegram delivery.'
+            exit 0
+          fi
+          caption="Giang Key — $VERSION — APK $APK_NAME — SHA256 $APK_SHA256"
+          curl -fsS -F "chat_id=$TELEGRAM_CHAT_ID" -F "document=@$apk" -F "caption=$caption" \
+            "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendDocument" > telegram-response.json
+          python3 - <<'PY'
+          import json
+          data=json.load(open('telegram-response.json'))
+          if not data.get('ok'):
+              raise SystemExit('Telegram sendDocument failed')
+          print('Telegram delivery accepted, message_id=' + str(data['result']['message_id']))
+          PY

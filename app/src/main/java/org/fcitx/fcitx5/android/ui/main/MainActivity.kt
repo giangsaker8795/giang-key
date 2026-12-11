@@ -74,7 +74,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
         processIntent(intent)
-        checkNotificationPermission()
     }
 
     override fun onNewIntent(intent: Intent) {

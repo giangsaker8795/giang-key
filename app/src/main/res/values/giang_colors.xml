@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="giang_forest">#12291E</color>
+    <color name="giang_gold">#C9A227</color>
+    <color name="giang_cream">#F3EAD2</color>
+    <color name="giang_page_background">#F7F1E3</color>
+    <color name="giang_card_background">#FFFDF6</color>
+    <color name="giang_card_border">#E3D5B8</color>
+    <color name="giang_text">#1E4634</color>
+    <color name="giang_text_secondary">#4D6450</color>
+</resources>

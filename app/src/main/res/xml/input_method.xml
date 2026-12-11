@@ -10,7 +10,8 @@
     <subtype
         android:icon="@mipmap/ic_launcher"
         android:imeSubtypeMode="keyboard"
-        android:isAsciiCapable="true"
+        android:isAsciiCapable="false"
+        android:imeSubtypeExtraValue="unikey"
         android:label="@string/app_name"
         android:overridesImplicitlyEnabledSubtype="true" />
 </input-method>

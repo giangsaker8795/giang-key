@@ -427,7 +427,8 @@ class Fcitx(private val context: Context) : FcitxAPI, FcitxLifecycleOwner {
             val dataDir = DataManager.dataDir.absolutePath
             val plugins = DataManager.getLoadedPlugins()
             val nativeLibDir = StringBuilder(context.applicationInfo.nativeLibraryDir)
-            val extDomains = arrayListOf<String>()
+            // UniKey is bundled in the main APK, not discovered as an external plugin.
+            val extDomains = arrayListOf("fcitx5-unikey")
             plugins.forEach {
                 if (it.nativeLibraryDir.isNotBlank()) {
                     nativeLibDir.append(':')
@@ -447,11 +448,13 @@ class Fcitx(private val context: Context) : FcitxAPI, FcitxLifecycleOwner {
             """.trimIndent()
             )
             with(FcitxApplication.getInstance().directBootAwareContext) {
+                val extDataDir = getExternalFilesDir(null) ?: filesDir
+                org.fcitx.fcitx5.android.data.giang.GiangDefaults.ensureProfile(extDataDir)
                 startupFcitx(
                     locale,
                     dataDir,
                     nativeLibDir.toString(),
-                    (getExternalFilesDir(null) ?: filesDir).absolutePath,
+                    extDataDir.absolutePath,
                     (externalCacheDir ?: cacheDir).absolutePath,
                     extDomains.toTypedArray()
                 )

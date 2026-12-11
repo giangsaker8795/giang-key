@@ -13,7 +13,7 @@ android {
     namespace = "org.fcitx.fcitx5.android"
 
     defaultConfig {
-        applicationId = "org.fcitx.fcitx5.android"
+        applicationId = "vn.giang.key"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         @Suppress("UnstableApiUsage")
@@ -22,7 +22,7 @@ android {
                 targets(
                     // jni
                     "native-lib",
-                    // copy fcitx5 built-in addon libraries
+                    // copy fcitx5 built-in addon libraries (incl. UniKey)
                     "copy-fcitx5-modules",
                     // android specific modules
                     "androidfrontend",
@@ -43,12 +43,24 @@ android {
             resValue("mipmap", "app_icon", "@mipmap/ic_launcher")
             resValue("mipmap", "app_icon_round", "@mipmap/ic_launcher_round")
             resValue("string", "app_name", "@string/app_name_release")
+            buildConfigField("String", "MAIN_APPLICATION_ID", "\"vn.giang.key\"")
+            addManifestPlaceholders(
+                mapOf(
+                    "mainApplicationId" to "vn.giang.key",
+                )
+            )
             proguardFile("proguard-rules.pro")
         }
         debug {
             resValue("mipmap", "app_icon", "@mipmap/ic_launcher_debug")
             resValue("mipmap", "app_icon_round", "@mipmap/ic_launcher_round_debug")
             resValue("string", "app_name", "@string/app_name_debug")
+            buildConfigField("String", "MAIN_APPLICATION_ID", "\"vn.giang.key.debug\"")
+            addManifestPlaceholders(
+                mapOf(
+                    "mainApplicationId" to "vn.giang.key.debug",
+                )
+            )
         }
     }
 
@@ -63,7 +75,8 @@ fcitxComponent {
         "fcitx5",
         "fcitx5-lua",
         "libime",
-        "fcitx5-chinese-addons"
+        "fcitx5-chinese-addons",
+        "unikey"
     )
     // exclude (delete immediately after install) tables that nobody would use
     excludeFiles = listOf("cangjie", "erbi", "qxm", "wanfeng").map {
@@ -82,6 +95,7 @@ dependencies {
     implementation(project(":lib:fcitx5-lua"))
     implementation(project(":lib:libime"))
     implementation(project(":lib:fcitx5-chinese-addons"))
+    implementation(project(":lib:unikey"))
     implementation(project(":lib:common"))
     implementation(libs.kotlinx.coroutines)
     implementation(libs.kotlinx.serialization.json)

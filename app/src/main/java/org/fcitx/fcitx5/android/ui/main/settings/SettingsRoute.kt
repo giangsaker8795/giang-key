@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.ui.main.LicensesFragment
 import org.fcitx.fcitx5.android.ui.main.MainFragment
 import org.fcitx.fcitx5.android.ui.main.PluginFragment
 import org.fcitx.fcitx5.android.ui.main.settings.addon.AddonConfigFragment
+import org.fcitx.fcitx5.android.ui.main.settings.GiangMacroFragment
 import org.fcitx.fcitx5.android.ui.main.settings.addon.AddonListFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.AdvancedSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.CandidatesSettingsFragment
@@ -146,6 +147,9 @@ sealed class SettingsRoute : Parcelable {
     data object QuickPhraseList : SettingsRoute()
 
     @Serializable
+    data object GiangMacros : SettingsRoute()
+
+    @Serializable
     data class QuickPhraseEdit(val param: Param) : SettingsRoute() {
         constructor(quickPhrase: QuickPhrase) : this(Param(quickPhrase))
 
@@ -246,6 +250,9 @@ sealed class SettingsRoute : Parcelable {
             fragment<PunctuationEditorFragment, Punctuation>()
             fragment<QuickPhraseListFragment, QuickPhraseList> {
                 label = ctx.getString(R.string.quickphrase_editor)
+            }
+            fragment<GiangMacroFragment, GiangMacros> {
+                label = ctx.getString(R.string.giang_macros)
             }
             fragment<QuickPhraseEditFragment, QuickPhraseEdit>(
                 typeMap = mapOf(typeOf<QuickPhraseEdit.Param>() to QuickPhraseEdit.Param.NavType)

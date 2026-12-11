@@ -95,7 +95,7 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         enabledPref.registerOnChangeListener(enabledListener)
         limitListener.onChange(limitPref.key, limitPref.getValue())
         limitPref.registerOnChangeListener(limitListener)
-        launch { updateItemCount() }
+        launch { deleteExpiredUnpinned(); updateItemCount() }
     }
 
     suspend fun get(id: Int) = clbDao.get(id)
@@ -191,6 +191,11 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
                 }
             }
         }
+    }
+
+    private suspend fun deleteExpiredUnpinned() {
+        val cutoff = System.currentTimeMillis() - 24L * 60L * 60L * 1000L
+        clbDao.deleteUnpinnedOlderThan(cutoff)
     }
 
     private suspend fun removeOutdated() {
