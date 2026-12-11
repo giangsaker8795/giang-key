@@ -11,6 +11,8 @@ import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -18,14 +20,8 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.reloadUniKeyMacro
 import org.fcitx.fcitx5.android.data.giang.MacroTable
 import org.fcitx.fcitx5.android.utils.appContext
-import org.fcitx.fcitx5.android.utils.materialTextInput
 import org.fcitx.fcitx5.android.utils.onPositiveButtonClick
 import org.fcitx.fcitx5.android.utils.str
-import splitties.views.dsl.core.add
-import splitties.views.dsl.core.lParams
-import splitties.views.dsl.core.matchParent
-import splitties.views.dsl.core.verticalLayout
-import splitties.views.setPaddingDp
 
 class GiangMacroFragment : Fragment() {
     private val macroFile
@@ -38,7 +34,8 @@ class GiangMacroFragment : Fragment() {
     ): View {
         val list = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
-            setPaddingDp(20, 20, 20, 20)
+            val pad = (20 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad, pad, pad)
         }
         reloadList(list)
         return list
@@ -68,17 +65,44 @@ class GiangMacroFragment : Fragment() {
         }
     }
 
+    private fun textInput(hintRes: Int): Pair<TextInputLayout, TextInputEditText> {
+        val editText = TextInputEditText(requireContext()).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val layout = TextInputLayout(requireContext()).apply {
+            hint = getString(hintRes)
+            addView(editText)
+        }
+        return layout to editText
+    }
+
     private fun showEditor(container: LinearLayout, current: Pair<String, String>?) {
-        val (keywordLayout, keywordField) = materialTextInput { setHint(R.string.giang_macro_keyword_hint) }
-        val (replacementLayout, replacementField) = materialTextInput { setHint(R.string.giang_macro_replacement_hint) }
+        val (keywordLayout, keywordField) = textInput(R.string.giang_macro_keyword_hint)
+        val (replacementLayout, replacementField) = textInput(R.string.giang_macro_replacement_hint)
         current?.let {
             keywordField.setText(it.first)
             replacementField.setText(it.second)
         }
-        val layout = verticalLayout {
-            setPaddingDp(20, 10, 20, 0)
-            add(keywordLayout, lParams(matchParent))
-            add(replacementLayout, lParams(matchParent))
+        val density = resources.displayMetrics.density
+        val layout = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(
+                (20 * density).toInt(),
+                (10 * density).toInt(),
+                (20 * density).toInt(),
+                0
+            )
+            addView(keywordLayout, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+            addView(replacementLayout, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
         }
         val builder = AlertDialog.Builder(requireContext())
             .setTitle(if (current == null) R.string.giang_macro_add else R.string.giang_macro_edit)
@@ -129,4 +153,3 @@ class GiangMacroFragment : Fragment() {
         }
     }
 }
-
