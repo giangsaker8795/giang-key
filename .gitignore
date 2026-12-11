@@ -117,3 +117,7 @@ signing-info*
 dist/
 /lib/*/src/main/assets/usr/
 /lib/*/src/main/assets/descriptor.json
+
+# Python cache
+__pycache__/
+*.pyc
