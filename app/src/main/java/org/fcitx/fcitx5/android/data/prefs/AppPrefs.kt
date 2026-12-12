@@ -157,6 +157,11 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             "giang_double_space_to_period",
             true
         )
+        val giangNumberRow = switch(
+            R.string.giang_number_row,
+            "giang_number_row",
+            false
+        )
 
         val showVoiceInputButton =
             switch(R.string.show_voice_input_button, "show_voice_input_button", false)

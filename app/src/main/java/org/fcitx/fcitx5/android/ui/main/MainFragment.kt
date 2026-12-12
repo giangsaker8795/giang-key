@@ -62,6 +62,7 @@ class MainFragment : Fragment() {
     private var clipboardSwitch: SwitchCompat? = null
     private var autoCapSwitch: SwitchCompat? = null
     private var doubleSpaceSwitch: SwitchCompat? = null
+    private var numberRowSwitch: SwitchCompat? = null
     private var pageScroll: NestedScrollView? = null
     private var savedScrollY = 0
     private var savedAdvancedExpanded = false
@@ -135,6 +136,7 @@ class MainFragment : Fragment() {
         clipboardSwitch?.isChecked = AppPrefs.getInstance().clipboard.clipboardListening.getValue()
         autoCapSwitch?.isChecked = AppPrefs.getInstance().keyboard.autoCapitalize.getValue()
         doubleSpaceSwitch?.isChecked = AppPrefs.getInstance().keyboard.doubleSpaceToPeriod.getValue()
+        numberRowSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangNumberRow.getValue()
         bindingControls = false
         // Đồng bộ cả khi người dùng vừa chọn theme trong màn hình Fcitx chi tiết.
         GiangPreferences.applySavedAppearance()
@@ -171,6 +173,7 @@ class MainFragment : Fragment() {
         clipboardSwitch = null
         autoCapSwitch = null
         doubleSpaceSwitch = null
+        numberRowSwitch = null
         pageScroll = null
         currentInputMethod = null
         super.onDestroyView()
@@ -390,6 +393,21 @@ class MainFragment : Fragment() {
             isChecked = doublePref.getValue()
             setOnCheckedChangeListener { _, enabled ->
                 if (!bindingControls) doublePref.setValue(enabled)
+            }
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(card, R.string.giang_number_row_note)
+        val numberRowPref = AppPrefs.getInstance().keyboard.giangNumberRow
+        numberRowSwitch = SwitchCompat(requireContext()).apply {
+            setText(R.string.giang_number_row)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = numberRowPref.getValue()
+            setOnCheckedChangeListener { _, enabled ->
+                if (!bindingControls) numberRowPref.setValue(enabled)
             }
         }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
     }

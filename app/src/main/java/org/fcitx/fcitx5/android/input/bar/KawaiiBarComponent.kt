@@ -103,6 +103,15 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private val expandedCandidateStyle by prefs.keyboard.expandedCandidateStyle
     private val expandToolbarByDefault by prefs.keyboard.expandToolbarByDefault
     private val toolbarNumRowOnPassword by prefs.keyboard.toolbarNumRowOnPassword
+    private val giangNumberRowPref = prefs.keyboard.giangNumberRow
+
+    @Keep
+    private val onGiangNumberRowChangeListener =
+        ManagedPreference.OnChangeListener<Boolean> { _, _ ->
+            // Đổi công tắc có hiệu lực ngay trong phiên gõ hiện tại, không cần mở lại bàn phím.
+            evalIdleUiState()
+        }
+
     private val showVoiceInputButton by prefs.keyboard.showVoiceInputButton
     private val preferredVoiceInput by prefs.keyboard.preferredVoiceInput
 
@@ -174,7 +183,11 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     }
 
     private fun evalIdleUiState(fromUser: Boolean = false) {
+        // Giang Key: hàng phím số cố định phía trên bàn phím khi công tắc riêng được bật.
+        // Tắt công tắc sẽ về đúng hành vi upstream (chỉ hiện theo mật khẩu/vuốt mở).
+        val giangNumberRowEnabled = prefs.keyboard.giangNumberRow.getValue()
         val newState = when {
+            giangNumberRowEnabled && !isKeyboardLayoutNumber -> IdleUi.State.NumberRow
             numberRowState == NumberRowState.ForceShow -> IdleUi.State.NumberRow
             isClipboardFresh -> IdleUi.State.Clipboard
             isInlineSuggestionPresent -> IdleUi.State.InlineSuggestion
@@ -429,6 +442,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ClipboardManager.addOnUpdateListener(onClipboardUpdateListener)
         clipboardSuggestion.registerOnChangeListener(onClipboardSuggestionUpdateListener)
         clipboardItemTimeout.registerOnChangeListener(onClipboardTimeoutUpdateListener)
+        giangNumberRowPref.registerOnChangeListener(onGiangNumberRowChangeListener)
     }
 
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {

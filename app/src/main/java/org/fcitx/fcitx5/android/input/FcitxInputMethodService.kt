@@ -486,7 +486,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // đã bị tự viết hoa ở đầu dòng để "giang.pro.vn" giữ nguyên chữ thường.
         // Dấu chấm đi qua engine nên composing có thể chưa trống; xét trên text đã commit
         // trước con trỏ, không đòi composing trống, rồi để nhánh thường phía dưới chốt preedit.
-        if (text == "." && cursor == -1 &&
+        if (text.isNotEmpty() && text.endsWith(".") && cursor == -1 &&
             AppPrefs.getInstance().keyboard.autoCapitalize.getValue() &&
             !giangIsExcludedEditorForAutoFix()
         ) {
@@ -557,6 +557,40 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 ic.finishComposingText()
             }
             return
+        }
+        // Giang Key (hồi tố tên miền): khi engine chốt chuỗi kết thúc bằng '.' trong cùng một commit
+        // (ví dụ "Giang."), hạ chữ đầu nhãn miền ngay trong chuỗi sắp commit nếu nhãn nằm ở đầu dòng.
+        if (text.endsWith(".") && cursor == -1 &&
+            AppPrefs.getInstance().keyboard.autoCapitalize.getValue() &&
+            !giangIsExcludedEditorForAutoFix()
+        ) {
+            val beforeComposing = try {
+                ic.getTextBeforeCursor(GiangAutoCapRules.CONTEXT_LENGTH, 0)?.toString().orEmpty()
+            } catch (_: Exception) {
+                ""
+            }
+            // Trước token trong chuỗi commit là phần đã có sẵn trước composing hiện tại.
+            val committedPrefix = if (composing.isNotEmpty()) {
+                val composingNow = composingText.toString()
+                if (beforeComposing.endsWith(composingNow)) {
+                    beforeComposing.dropLast(composingNow.length)
+                } else {
+                    beforeComposing
+                }
+            } else {
+                beforeComposing
+            }
+            val fullForRule = committedPrefix + text
+            val lowerCount = GiangAutoCapRules.domainLeadingLowercaseCount(fullForRule)
+            if (lowerCount > 0 && text.length > lowerCount) {
+                // Chỉ hạ đúng ký tự đầu của chuỗi commit; giữ nguyên toàn bộ phần còn lại.
+                val fixedText = text.first().lowercaseChar().toString() + text.drop(1)
+                val start = if (composing.isEmpty()) selection.latest.start else composing.start
+                resetComposingState()
+                selection.predict(start + fixedText.length)
+                ic.commitText(fixedText, 1)
+                return
+            }
         }
         // committed text should replace composing (if any), replace selected range (if any),
         // or simply prepend before cursor
