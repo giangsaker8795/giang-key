@@ -67,7 +67,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     private val keyboards: HashMap<String, BaseKeyboard> by lazy {
         hashMapOf(
-            TextKeyboard.Name to TextKeyboard(context, theme),
+            TextKeyboard.Name to TextKeyboard(context, theme, service),
             NumberKeyboard.Name to NumberKeyboard(context, theme)
         )
     }

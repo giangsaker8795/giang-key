@@ -21,17 +21,16 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.core.CapabilityFlags
 import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
-import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import splitties.views.imageResource
 
 @SuppressLint("ViewConstructor")
 class TextKeyboard(
     context: Context,
-    theme: Theme
+    theme: Theme,
+    private val service: org.fcitx.fcitx5.android.input.FcitxInputMethodService
 ) : BaseKeyboard(context, theme, Layout), InputBroadcastReceiver {
 
-    private val service by manager.inputMethodService()
     private var editorInfo: EditorInfo? = null
     private var capabilityFlags: CapabilityFlags = CapabilityFlags.DefaultFlags
     private var currentLanguageCode: String = ""
