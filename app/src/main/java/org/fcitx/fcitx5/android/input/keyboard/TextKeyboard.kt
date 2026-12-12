@@ -274,6 +274,9 @@ class TextKeyboard(
                             act = action.act.uppercase(),
                             states = KeyStates(KeyState.Virtual, KeyState.Shift)
                         )
+                        // Phím chữ của chữ vừa viết hoa không tự đổi sang HOA (chỉ đúng một chữ);
+                        // chỉ sáng biểu tượng Shift tạm thời cho khớp chế độ vừa nhập.
+                        showTransientShiftIcon()
                     } else when (capsState) {
                         CapsState.None -> {
                             transformed = action.copy(act = action.act.lowercase())
@@ -392,6 +395,9 @@ class TextKeyboard(
     }
 
     private fun updateAlphabetKeys() {
+        // Nhãn phím chữ luôn đổi theo chế độ Caps hiện tại (None=thường, Once/Lock=HOA).
+        // Chỉ khi người dùng tự bật "luôn hiện chữ hoa" trong cài đặt nâng cao mới ép HOA cố định;
+        // mặc định của Giang là tắt nên gõ thường nhìn thấy chữ thường, bấm Shift nhìn thấy chữ HOA.
         textKeys.forEach {
             if (it.def !is KeyDef.Appearance.AltText) return
             it.mainText.text = it.def.displayText.let { str ->
@@ -399,6 +405,12 @@ class TextKeyboard(
                 if (keepLettersUppercase) str.uppercase() else transformAlphabet(str)
             }
         }
+    }
+
+    // Đồng bộ hình Shift khi tự viết hoa kích hoạt ở đầu dòng/đầu câu mà không đổi capsState thật:
+    // chỉ đổi icon tạm thời cho phím vừa bấm, chữ trên phím vẫn theo capsState bên dưới.
+    private fun showTransientShiftIcon() {
+        caps.img.imageResource = R.drawable.ic_capslock_once
     }
 
     private fun updatePunctuationKeys() {
