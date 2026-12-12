@@ -81,13 +81,20 @@ val Project.signKey: File?
             buildDir.mkdirs()
             val file = File.createTempFile("sign-", ".ks", buildDir)
             try {
-                file.writeBytes(Base64.decode(it))
+                // Secret Base64 trên GitHub có thể kèm newline/khoảng trắng;
+                // decoder mặc định của Kotlin rất nghiêm nên phải lọc trước khi giải mã.
+                val compact = it.filter { c -> !c.isWhitespace() }
+                file.writeBytes(Base64.decode(compact))
                 file.deleteOnExit()
                 signKeyTempFile = file
                 return file
             } catch (e: Exception) {
-                println(e.localizedMessage ?: e.stackTraceToString())
                 file.delete()
+                // Không nuốt lỗi thành unsigned im lặng: ném lỗi rõ ràng (message chỉ chứa vị trí ký tự).
+                throw IllegalStateException(
+                    "Không giải mã được SIGN_KEY_BASE64: ${e.localizedMessage ?: e.javaClass.simpleName}",
+                    e
+                )
             }
         }
         return null
@@ -105,10 +112,13 @@ val Project.signKeyAlias: String?
 fun NamedDomainObjectContainer<out ApkSigningConfig>.fromProjectEnv(project: Project): ApkSigningConfig? {
     val keyFile = project.signKey ?: return null
     val name = "release"
-    return findByName(name) ?: create(name) {
+    val config = findByName(name) ?: create(name)
+    // Luôn gán đầy đủ ngay cả khi config "release" đã tồn tại từ trước.
+    config.apply {
         storeFile = keyFile
         storePassword = project.signKeyPwd
         keyAlias = project.signKeyAlias
         keyPassword = project.signKeyPassword
     }
+    return config
 }

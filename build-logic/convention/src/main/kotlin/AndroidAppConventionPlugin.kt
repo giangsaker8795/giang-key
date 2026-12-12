@@ -40,6 +40,11 @@ class AndroidAppConventionPlugin : AndroidBaseConventionPlugin() {
                 versionName = target.buildVersionName
             }
             buildTypes {
+                all {
+                    // remove META-INF/version-control-info.textproto
+                    @Suppress("UnstableApiUsage")
+                    vcsInfo.include = false
+                }
                 release {
                     isMinifyEnabled = true
                     isShrinkResources = true
@@ -48,11 +53,6 @@ class AndroidAppConventionPlugin : AndroidBaseConventionPlugin() {
                 }
                 debug {
                     applicationIdSuffix = ".debug"
-                }
-                all {
-                    // remove META-INF/version-control-info.textproto
-                    @Suppress("UnstableApiUsage")
-                    vcsInfo.include = false
                 }
             }
             compileOptions {
