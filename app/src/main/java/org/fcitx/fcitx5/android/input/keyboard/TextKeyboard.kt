@@ -280,6 +280,8 @@ class TextKeyboard(
                     } else when (capsState) {
                         CapsState.None -> {
                             transformed = action.copy(act = action.act.lowercase())
+                            // Trả icon Shift tạm thời của lần tự-viết-hoa trước về trạng thái thường.
+                            updateCapsButtonIcon()
                         }
                         CapsState.Once -> {
                             transformed = action.copy(
@@ -408,7 +410,8 @@ class TextKeyboard(
     }
 
     // Đồng bộ hình Shift khi tự viết hoa kích hoạt ở đầu dòng/đầu câu mà không đổi capsState thật:
-    // chỉ đổi icon tạm thời cho phím vừa bấm, chữ trên phím vẫn theo capsState bên dưới.
+    // chỉ đổi icon tạm thời cho phím vừa bấm. Ngay phím chữ tiếp theo, updateCapsButtonIcon()
+    // trong nhánh CapsState.None sẽ đưa icon về đúng trạng thái thường.
     private fun showTransientShiftIcon() {
         caps.img.imageResource = R.drawable.ic_capslock_once
     }
