@@ -161,7 +161,7 @@ jobs:
         run: |
           set -euo pipefail
           # AGP để lại cả file *-unsigned.apk cạnh bản đã ký; chỉ nhận bản đã ký.
-          mapfile -t apks < <(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -type f ! -name '*-unsigned.apk' | sort)
+          mapfile -t apks < <(find app/build/outputs/apk/release -maxdepth 1 \( -name '*.apk' ! -name '*-unsigned.apk' \) -type f | sort)
           [ "${#apks[@]}" -eq 1 ] || { echo "::error::Expected exactly one signed release APK, found ${#apks[@]}: ${apks[*]}"; exit 1; }
           apk_path="${apks[0]}"
           apk_name="$(basename "$apk_path")"
