@@ -558,9 +558,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             }
             return
         }
-        // Giang Key (hồi tố tên miền): khi engine chốt chuỗi kết thúc bằng '.' trong cùng một commit
-        // (ví dụ "Giang."), hạ chữ đầu nhãn miền ngay trong chuỗi sắp commit nếu nhãn nằm ở đầu dòng.
-        if (text.endsWith(".") && cursor == -1 &&
+        // Giang Key (hồi tố tên miền): chỉ xử lý khi engine chốt đúng "(" + nhãn + ")" gồm dấu chấm,
+        // không đụng chuỗi dài vì ic.commitText() ở đây thay composing chứ không nối thêm vào sau nó.
+        // Ngay như vậy, "Giang." sẽ thành "giang." trọn vẹn thay vì mất ký tự đầu.
+        if (text.endsWith(".") && text.length in 2..16 && cursor == -1 &&
             AppPrefs.getInstance().keyboard.autoCapitalize.getValue() &&
             !giangIsExcludedEditorForAutoFix()
         ) {
@@ -582,7 +583,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             }
             val fullForRule = committedPrefix + text
             val lowerCount = GiangAutoCapRules.domainLeadingLowercaseCount(fullForRule)
-            if (lowerCount > 0 && text.length > lowerCount) {
+            if (lowerCount == 1 && text.length > 1 && text.first().isUpperCase()) {
                 // Chỉ hạ đúng ký tự đầu của chuỗi commit; giữ nguyên toàn bộ phần còn lại.
                 val fixedText = text.first().lowercaseChar().toString() + text.drop(1)
                 val start = if (composing.isEmpty()) selection.latest.start else composing.start
