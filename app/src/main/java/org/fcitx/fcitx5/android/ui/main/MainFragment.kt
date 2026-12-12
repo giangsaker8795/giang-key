@@ -349,8 +349,7 @@ class MainFragment : Fragment() {
         }
         val matched = settingsSearchItems().filter { item ->
             val haystack = normalizeForSearch(
-                listOf(item.title, item.summary) + item.keywords
-                    .joinToString(" ")
+                (listOf(item.title, item.summary) + item.keywords).joinToString(" ")
             )
             query.split(' ').filter { it.isNotEmpty() }.all { token -> haystack.contains(token) }
         }
@@ -360,7 +359,7 @@ class MainFragment : Fragment() {
             return
         }
         matched.forEach { item ->
-            design.action(results, item.title, item.summary) { item.action() }
+            design.actionText(results, item.title, item.summary) { item.action() }
         }
     }
 

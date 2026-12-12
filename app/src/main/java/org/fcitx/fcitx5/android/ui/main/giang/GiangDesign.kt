@@ -55,9 +55,12 @@ class GiangDesign(val context: Context) {
 
     fun column() = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
-    fun text(@StringRes label: Int, size: Float = 14f, color: Int = ink, serif: Boolean = false) =
+    fun text(@StringRes label: Int, size: Float = 14f, color: Int = ink, serif: Boolean = false): AppCompatTextView =
+        text(context.getString(label), size, color, serif)
+
+    fun text(value: String, size: Float = 14f, color: Int = ink, serif: Boolean = false) =
         AppCompatTextView(context).apply {
-            setText(label)
+            text = value
             textSize = size
             setTextColor(color)
             typeface = Typeface.create(if (serif) "serif" else "sans-serif", Typeface.NORMAL)
@@ -91,7 +94,10 @@ class GiangDesign(val context: Context) {
 
     data class Action(val view: LinearLayout, val summary: TextView)
 
-    fun action(parent: LinearLayout, @StringRes title: Int, @StringRes summary: Int, onClick: () -> Unit): Action {
+    fun action(parent: LinearLayout, @StringRes title: Int, @StringRes summary: Int, onClick: () -> Unit): Action =
+        actionText(parent, context.getString(title), context.getString(summary), onClick)
+
+    fun actionText(parent: LinearLayout, title: String, summary: String, onClick: () -> Unit): Action {
         val row = LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(64)
