@@ -165,10 +165,12 @@ class TextKeyboard(
             ) return false
             val flags = inputType and InputType.TYPE_MASK_FLAGS
             if (flags and InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0) return false
-            if (info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0) return false
+            // Không chặn theo NO_PERSONALIZED_LEARNING: cờ đó chỉ cấm học từ điển cá nhân,
+            // không đồng nghĩa ô mật khẩu. Ô mật khẩu đã bị loại ở variation phía trên.
         }
+        // Sensitive ở đây được suy từ NO_PERSONALIZED_LEARNING; không dùng nó để chặn tự viết hoa.
+        // Mật khẩu thật đã bị loại theo variation Password ở trên và cờ Password dưới đây.
         if (capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Password) ||
-            capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Sensitive) ||
             capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.NoAutoUpperCase)
         ) return false
         val before = try {

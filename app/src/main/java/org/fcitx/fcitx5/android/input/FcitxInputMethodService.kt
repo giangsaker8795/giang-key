@@ -446,11 +446,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ||
                 variation == InputType.TYPE_TEXT_VARIATION_URI
             ) return false
-            if (info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0) return false
+            // Không chặn theo NO_PERSONALIZED_LEARNING (xem TextKeyboard).
         }
-        if (capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Password) ||
-            capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Sensitive)
-        ) return false
+        if (capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Password)) return false
         val before = try {
             ic.getTextBeforeCursor(GiangAutoCapRules.CONTEXT_LENGTH, 0)
         } catch (_: Exception) {
@@ -477,10 +475,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ||
                 variation == InputType.TYPE_TEXT_VARIATION_URI
             ) return true
-            if (info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0) return true
+            // Không coi NO_PERSONALIZED_LEARNING là ô cấm sửa (xem TextKeyboard).
         }
-        return capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Password) ||
-            capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Sensitive)
+        return capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Password)
     }
 
     fun commitText(text: String, cursor: Int = -1) {
