@@ -147,18 +147,15 @@ class TextKeyboard(
     }
 
     // Hàng đầu tiên của layout là hàng số Giang. BaseKeyboard thêm các hàng theo thứ tự
-    // trong list nên con trực tiếp đầu tiên trong số các ConstraintLayout là hàng số;
-    // ẩn nó sẽ tự thu chiều cao và các hàng còn lại dịch lên trong ConstraintLayout.
+    // trong list; gắn nhãn riêng cho hàng số để hiện/ẩn không chọn nhầm sang hàng chữ.
     private fun updateGiangNumberRow(enabled: Boolean) {
-        var row: android.view.View? = null
-        for (i in 0 until childCount) {
-            val child = getChildAt(i)
-            if (child is androidx.constraintlayout.widget.ConstraintLayout) {
-                row = child
-                break
-            }
+        val rows = (0 until childCount)
+            .map { getChildAt(it) }
+            .filterIsInstance<androidx.constraintlayout.widget.ConstraintLayout>()
+        rows.firstOrNull()?.let { numberRow ->
+            numberRow.id = R.id.giang_number_row
+            numberRow.visibility = if (enabled) View.VISIBLE else View.GONE
         }
-        row?.visibility = if (enabled) View.VISIBLE else View.GONE
         requestLayout()
     }
 

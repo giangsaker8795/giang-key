@@ -6,4 +6,5 @@
     <item name="expanded_candidate_view" type="id" />
     <item name="input_window" type="id" />
     <item name="giang_home_scroll" type="id" />
+    <item name="giang_number_row" type="id" />
 </resources>
