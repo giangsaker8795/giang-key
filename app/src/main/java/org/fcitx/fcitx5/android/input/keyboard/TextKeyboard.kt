@@ -330,6 +330,10 @@ class TextKeyboard(
             else -> {}
         }
         super.onAction(transformed, source)
+        // Mọi phím đều có thể đổi ngữ cảnh ngay trước con trỏ (dấu chấm, khoảng trắng,
+        // Enter, Backspace, di chuyển/xóa vùng chọn...). Tính lại nhãn sau khi phím đã
+        // được chuyển xuống tầng dưới để nhãn HOA/thường luôn khớp chữ sắp gõ tiếp theo.
+        post { refreshAutoCapitalizeLabel() }
     }
 
     override fun onAttach() {

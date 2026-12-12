@@ -9,9 +9,6 @@
         <package android:name="org.fcitx.fcitx5.android" />
     </queries>
 
-    <!-- permission required to request self-uninstall -->
-    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-
     <application>
         <!-- prevent res/xml/plugin.xml from being removed by AGP resource optimization -->
         <meta-data
