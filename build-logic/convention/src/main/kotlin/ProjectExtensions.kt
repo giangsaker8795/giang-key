@@ -119,6 +119,9 @@ fun NamedDomainObjectContainer<out ApkSigningConfig>.fromProjectEnv(project: Pro
         storePassword = project.signKeyPwd
         keyAlias = project.signKeyAlias
         keyPassword = project.signKeyPassword
+        // Bài kiểm phát hành yêu cầu cả v2 và v3; AGP mặc định một số cấu hình chỉ bật v2.
+        enableV2Signing = true
+        enableV3Signing = true
     }
     return config
 }
