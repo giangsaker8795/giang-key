@@ -150,10 +150,15 @@ class TextKeyboard(
     // trong list nên con trực tiếp đầu tiên trong số các ConstraintLayout là hàng số;
     // ẩn nó sẽ tự thu chiều cao và các hàng còn lại dịch lên trong ConstraintLayout.
     private fun updateGiangNumberRow(enabled: Boolean) {
-        val row = children.filterIsInstance<androidx.constraintlayout.widget.ConstraintLayout>()
-            .firstOrNull()
-            ?: return
-        row.visibility = if (enabled) View.VISIBLE else View.GONE
+        var row: android.view.View? = null
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (child is androidx.constraintlayout.widget.ConstraintLayout) {
+                row = child
+                break
+            }
+        }
+        row?.visibility = if (enabled) View.VISIBLE else View.GONE
         requestLayout()
     }
 
