@@ -10,7 +10,9 @@ import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -21,6 +23,7 @@ import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import java.text.Normalizer
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.AppCompatEditText
@@ -66,6 +69,8 @@ class MainFragment : Fragment() {
     private var pageScroll: NestedScrollView? = null
     private var savedScrollY = 0
     private var savedAdvancedExpanded = false
+    private var settingsSearchResults: LinearLayout? = null
+    private var savedSearchQuery: String? = null
     private var testEditor: AppCompatEditText? = null
     private var sourcesDialog: AlertDialog? = null
     private var configJob: Job? = null
@@ -89,6 +94,7 @@ class MainFragment : Fragment() {
             setPadding(design.dp(16), design.dp(18), design.dp(16), design.dp(20))
         }
         scroll.addView(content, ViewGroup.LayoutParams(-1, -2))
+        addSettingsSearch(content)
         addCover(content)
         design.note(content, R.string.giang_home_intro)
         addSetup(content)
@@ -177,6 +183,185 @@ class MainFragment : Fragment() {
         pageScroll = null
         currentInputMethod = null
         super.onDestroyView()
+    }
+
+    private data class SettingsSearchItem(
+        val title: String,
+        val summary: String,
+        val keywords: List<String>,
+        val action: () -> Unit
+    )
+
+    private fun normalizeForSearch(text: String): String {
+        val decomposed = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD)
+        return decomposed
+            .replace(Regex("\\p{Mn}+"), "")
+            .replace('đ', 'd')
+            .replace(Regex("[^a-z0-9]+"), " ")
+            .trim()
+    }
+
+    private fun settingsSearchItems(): List<SettingsSearchItem> {
+        fun s(@StringRes id: Int) = getString(id)
+        return listOf(
+            SettingsSearchItem(s(R.string.giang_enable), s(R.string.giang_enable_summary), listOf("bat ban phim", "enable keyboard", "ime", "android")) {
+                systemAction { InputMethodUtil.startSettingsActivity(requireContext()) }
+            },
+            SettingsSearchItem(s(R.string.giang_select), s(R.string.giang_select_summary), listOf("chon ban phim", "select keyboard", "picker")) {
+                if (!InputMethodUtil.isEnabled()) {
+                    toast(R.string.giang_enable_first)
+                    systemAction { InputMethodUtil.startSettingsActivity(requireContext()) }
+                } else {
+                    systemAction { InputMethodUtil.showPicker() }
+                }
+            },
+            SettingsSearchItem(s(R.string.giang_style_title), s(R.string.giang_style_vni), listOf("kieu go", "telex", "vni", "viqr", "unikey", "tieng viet")) {
+                open(SettingsRoute.InputMethodConfig("UniKey", "unikey"))
+            },
+            SettingsSearchItem(s(R.string.giang_unikey_details), s(R.string.giang_unikey_details_summary), listOf("unikey chi tiet", "chinh ta", "dat dau")) {
+                open(SettingsRoute.InputMethodConfig("UniKey", "unikey"))
+            },
+            SettingsSearchItem(s(R.string.giang_test_title), s(R.string.giang_test_note), listOf("thu go", "test", "go thu")) {
+                scrollToTestEditor()
+            },
+            SettingsSearchItem(s(R.string.giang_auto_capitalize), s(R.string.giang_auto_capitalize_note), listOf("viet hoa", "tu viet hoa", "dau dong", "dau cham", "auto capitalize")) {
+                scrollToViewTag("giang_auto_capitalize")
+            },
+            SettingsSearchItem(s(R.string.giang_double_space), s(R.string.giang_double_space_note), listOf("hai phim cach", "double space", "dau cham", "period")) {
+                scrollToViewTag("giang_double_space")
+            },
+            SettingsSearchItem(s(R.string.giang_number_row), s(R.string.giang_number_row_note), listOf("hang so", "phim so", "number row", "1-0")) {
+                scrollToViewTag("giang_number_row")
+            },
+            SettingsSearchItem(s(R.string.giang_appearance_title), s(R.string.giang_appearance_note), listOf("giao dien", "sang toi", "theme", "appearance")) {
+                open(SettingsRoute.Theme)
+            },
+            SettingsSearchItem(s(R.string.giang_theme_details), s(R.string.giang_theme_details_summary), listOf("mau ban phim", "chu de", "theme")) {
+                open(SettingsRoute.Theme)
+            },
+            SettingsSearchItem(s(R.string.giang_height), s(R.string.giang_height_summary), listOf("do cao", "chieu cao", "bo cuc", "keyboard height", "padding")) {
+                open(SettingsRoute.VirtualKeyboard)
+            },
+            SettingsSearchItem(s(R.string.giang_macros_title), s(R.string.giang_macros_note), listOf("go tat", "macro", "viet tat", "unikey")) {
+                open(SettingsRoute.GiangMacros)
+            },
+            SettingsSearchItem(s(R.string.giang_quick_title), s(R.string.giang_quick_note), listOf("chen nhanh", "cum tu", "quick phrase", "quickphrase")) {
+                open(SettingsRoute.QuickPhraseList)
+            },
+            SettingsSearchItem(s(R.string.giang_clipboard_title), s(R.string.giang_clipboard_note), listOf("bo nho tam", "clipboard", "lich su sao chep", "dan")) {
+                open(SettingsRoute.Clipboard)
+            },
+            SettingsSearchItem(s(R.string.giang_clipboard_settings), s(R.string.giang_clipboard_settings_summary), listOf("cai dat bo nho tam", "clipboard settings")) {
+                open(SettingsRoute.Clipboard)
+            },
+            SettingsSearchItem(s(R.string.giang_voice_title), s(R.string.giang_voice_note), listOf("giong noi", "voice", "micro", "nhan dang giong noi")) {
+                scrollToViewTag("giang_voice_title")
+            },
+            SettingsSearchItem(s(R.string.giang_privacy_title), s(R.string.giang_privacy_note), listOf("rieng tu", "privacy", "khong internet", "analytics")) {
+                scrollToViewTag("giang_privacy_title")
+            },
+            SettingsSearchItem(s(R.string.giang_language_title), s(R.string.giang_language_note), listOf("ngon ngu", "language", "tieng viet", "english")) {
+                scrollToViewTag("giang_language_title")
+            },
+            SettingsSearchItem(s(R.string.giang_about_title), s(R.string.giang_about_summary), listOf("gioi thieu", "ve", "about", "nguon mo")) {
+                scrollToViewTag("giang_about_title")
+            },
+            SettingsSearchItem(s(R.string.giang_licences), s(R.string.giang_licences_summary), listOf("giay phep", "license", "ban quyen", "nguon mo")) {
+                open(SettingsRoute.License)
+            },
+            SettingsSearchItem(s(R.string.giang_advanced_global), s(R.string.giang_advanced_global_summary), listOf("nang cao", "toan cuc", "global", "advanced", "fcitx")) {
+                open(SettingsRoute.GlobalConfig)
+            },
+            SettingsSearchItem(s(R.string.giang_advanced_methods), s(R.string.giang_advanced_methods_summary), listOf("phuong thuc nhap", "bo go", "input method", "fcitx")) {
+                open(SettingsRoute.InputMethodList)
+            },
+            SettingsSearchItem(s(R.string.giang_advanced_addons), s(R.string.giang_advanced_addons_summary), listOf("tien ich", "addon", "fcitx")) {
+                open(SettingsRoute.AddonList)
+            },
+            SettingsSearchItem(s(R.string.giang_advanced_candidates), s(R.string.giang_advanced_candidates_summary), listOf("cua so goi y", "candidates", "goi y")) {
+                open(SettingsRoute.CandidatesWindow)
+            },
+            SettingsSearchItem(s(R.string.giang_advanced_symbols), s(R.string.giang_advanced_symbols_summary), listOf("ky hieu", "emoji", "symbol", "bieu tuong")) {
+                open(SettingsRoute.Symbol)
+            },
+            SettingsSearchItem(s(R.string.giang_advanced_behavior), s(R.string.giang_advanced_behavior_summary), listOf("hanh vi nang cao", "advanced behavior", "tuong thich")) {
+                open(SettingsRoute.Advanced)
+            }
+        )
+    }
+
+    private fun scrollToTestEditor() {
+        val editor = testEditor ?: return
+        pageScroll?.post {
+            val y = editor.top - design.dp(24)
+            pageScroll?.smoothScrollTo(0, y.coerceAtLeast(0))
+            editor.requestFocus()
+        }
+    }
+
+    private fun scrollToViewTag(tag: String) {
+        val target = pageScroll?.findViewWithTag<View>(tag) ?: return
+        pageScroll?.post {
+            val y = target.top - design.dp(24)
+            pageScroll?.smoothScrollTo(0, y.coerceAtLeast(0))
+        }
+    }
+
+    private fun addSettingsSearch(parent: LinearLayout) {
+        val card = design.card(parent, R.drawable.ic_baseline_keyboard_24, R.string.giang_search_title)
+        val query = AppCompatEditText(requireContext()).apply {
+            hint = getString(R.string.giang_search_hint)
+            contentDescription = "giang_settings_search"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            textSize = 16f
+            setTextColor(design.ink)
+            setHintTextColor(design.muted)
+            background = design.shape(design.background, 12, design.border)
+            setPadding(design.dp(14), design.dp(12), design.dp(14), design.dp(12))
+            isSingleLine = true
+            setText(savedSearchQuery)
+        }
+        card.addView(query, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = design.dp(8) })
+        val results = design.column().apply {
+            visibility = if (query.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        }
+        settingsSearchResults = results
+        card.addView(results, LinearLayout.LayoutParams(-1, -2))
+        query.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                savedSearchQuery = s?.toString()
+                renderSettingsSearchResults(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+        renderSettingsSearchResults(query.text?.toString().orEmpty())
+    }
+
+    private fun renderSettingsSearchResults(rawQuery: String) {
+        val results = settingsSearchResults ?: return
+        results.removeAllViews()
+        val query = normalizeForSearch(rawQuery)
+        if (query.isEmpty()) {
+            results.visibility = View.GONE
+            return
+        }
+        val matched = settingsSearchItems().filter { item ->
+            val haystack = normalizeForSearch(
+                listOf(item.title, item.summary) + item.keywords
+                    .joinToString(" ")
+            )
+            query.split(' ').filter { it.isNotEmpty() }.all { token -> haystack.contains(token) }
+        }
+        results.visibility = View.VISIBLE
+        if (matched.isEmpty()) {
+            design.note(results, R.string.giang_search_empty)
+            return
+        }
+        matched.forEach { item ->
+            design.action(results, item.title, item.summary) { item.action() }
+        }
     }
 
     private fun addCover(parent: LinearLayout) {
@@ -364,10 +549,11 @@ class MainFragment : Fragment() {
     }
 
     private fun addTypingHelpers(parent: LinearLayout) {
-        val card = design.card(parent, R.drawable.ic_baseline_edit_24, R.string.giang_auto_capitalize)
+        val card = design.card(parent, R.drawable.ic_baseline_edit_24, R.string.giang_auto_capitalize).apply { tag = "giang_auto_capitalize" }
         design.note(card, R.string.giang_auto_capitalize_note)
         val autoCapPref = AppPrefs.getInstance().keyboard.autoCapitalize
         autoCapSwitch = SwitchCompat(requireContext()).apply {
+            tag = "giang_auto_capitalize"
             setText(R.string.giang_auto_capitalize)
             textSize = 16f
             typeface = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -383,6 +569,7 @@ class MainFragment : Fragment() {
         design.note(card, R.string.giang_double_space_note)
         val doublePref = AppPrefs.getInstance().keyboard.doubleSpaceToPeriod
         doubleSpaceSwitch = SwitchCompat(requireContext()).apply {
+            tag = "giang_double_space"
             setText(R.string.giang_double_space)
             textSize = 16f
             typeface = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -398,6 +585,7 @@ class MainFragment : Fragment() {
         design.note(card, R.string.giang_number_row_note)
         val numberRowPref = AppPrefs.getInstance().keyboard.giangNumberRow
         numberRowSwitch = SwitchCompat(requireContext()).apply {
+            tag = "giang_number_row"
             setText(R.string.giang_number_row)
             textSize = 16f
             typeface = Typeface.create("sans-serif", Typeface.NORMAL)
@@ -464,15 +652,15 @@ class MainFragment : Fragment() {
     }
 
     private fun addVoiceAndPrivacy(parent: LinearLayout) {
-        val voice = design.card(parent, R.drawable.ic_baseline_keyboard_voice_24, R.string.giang_voice_title)
+        val voice = design.card(parent, R.drawable.ic_baseline_keyboard_voice_24, R.string.giang_voice_title).apply { tag = "giang_voice_title" }
         design.note(voice, R.string.giang_voice_note)
-        val privacy = design.card(parent, R.drawable.ic_baseline_info_24, R.string.giang_privacy_title)
+        val privacy = design.card(parent, R.drawable.ic_baseline_info_24, R.string.giang_privacy_title).apply { tag = "giang_privacy_title" }
         design.note(privacy, R.string.giang_privacy_note)
         design.note(privacy, R.string.giang_privacy_voice)
     }
 
     private fun addLanguage(parent: LinearLayout) {
-        val card = design.card(parent, R.drawable.ic_baseline_language_24, R.string.giang_language_title)
+        val card = design.card(parent, R.drawable.ic_baseline_language_24, R.string.giang_language_title).apply { tag = "giang_language_title" }
         design.note(card, R.string.giang_language_note)
         languageGroup = choices(card, listOf(
             Choice("vi", R.string.giang_language_vi), Choice("en", R.string.giang_language_en)
@@ -480,7 +668,7 @@ class MainFragment : Fragment() {
     }
 
     private fun addAbout(parent: LinearLayout) {
-        val card = design.card(parent, R.drawable.ic_baseline_info_24, R.string.giang_about_title)
+        val card = design.card(parent, R.drawable.ic_baseline_info_24, R.string.giang_about_title).apply { tag = "giang_about_title" }
         design.action(card, R.string.giang_about_sources, R.string.giang_about_summary) { showSources() }
         design.action(card, R.string.giang_licences, R.string.giang_licences_summary) { open(SettingsRoute.License) }
     }

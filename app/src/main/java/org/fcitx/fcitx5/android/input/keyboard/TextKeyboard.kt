@@ -49,6 +49,12 @@ class TextKeyboard(
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         broadcastEditorInfo = info
         broadcastCapabilityFlags = capFlags
+        post { refreshAutoCapitalizeLabel() }
+    }
+
+    override fun onSelectionUpdate(start: Int, end: Int) {
+        // Con trỏ đổi vị trí có thể vào/ra đầu dòng/đầu câu; tính lại nhãn ngay.
+        post { refreshAutoCapitalizeLabel() }
     }
 
     enum class CapsState { None, Once, Lock }
@@ -206,9 +212,27 @@ class TextKeyboard(
 
     private fun transformAlphabet(c: String): String {
         return when (capsState) {
-            CapsState.None -> c.lowercase()
+            CapsState.None ->
+                if (autoCapitalizePending) c.uppercase() else c.lowercase()
             else -> c.uppercase()
         }
+    }
+
+    // Nhãn phím HOA chỉ khi CapsLock/Shift đang bật, hoặc Giang vừa xác định con trỏ
+    // ở đầu dòng/đầu câu cần tự viết hoa. Không lưu cờ chốt cứng: mỗi lần cập nhật nhãn
+    // đều tính lại từ ngữ cảnh hiện tại nên di chuyển con trỏ/xóa chữ vẫn đúng.
+    private var autoCapitalizePending: Boolean = false
+
+    private fun refreshAutoCapitalizeLabel() {
+        val next = capsState == CapsState.None && shouldAutoCapitalize()
+        if (next == autoCapitalizePending) return
+        autoCapitalizePending = next
+        if (next) {
+            caps.img.imageResource = R.drawable.ic_capslock_once
+        } else {
+            updateCapsButtonIcon()
+        }
+        updateAlphabetKeys()
     }
 
     /**
@@ -274,14 +298,12 @@ class TextKeyboard(
                             act = action.act.uppercase(),
                             states = KeyStates(KeyState.Virtual, KeyState.Shift)
                         )
-                        // Phím chữ của chữ vừa viết hoa không tự đổi sang HOA (chỉ đúng một chữ);
-                        // chỉ sáng biểu tượng Shift tạm thời cho khớp chế độ vừa nhập.
-                        showTransientShiftIcon()
+                        // Đã gõ chữ đầu HOA: tính lại nhãn ngay, ngữ cảnh mới ở giữa từ/câu
+                        // nên nhãn quay về thường thay vì giữ HOA như bản trước.
+                        post { refreshAutoCapitalizeLabel() }
                     } else when (capsState) {
                         CapsState.None -> {
                             transformed = action.copy(act = action.act.lowercase())
-                            // Trả icon Shift tạm thời của lần tự-viết-hoa trước về trạng thái thường.
-                            updateCapsButtonIcon()
                         }
                         CapsState.Once -> {
                             transformed = action.copy(
@@ -312,9 +334,11 @@ class TextKeyboard(
 
     override fun onAttach() {
         capsState = CapsState.None
+        autoCapitalizePending = false
         updateCapsButtonIcon()
         updateAlphabetKeys()
         updateGiangNumberRow(giangNumberRowPref.getValue())
+        post { refreshAutoCapitalizeLabel() }
     }
 
     override fun onReturnDrawableUpdate(returnDrawable: Int) {
@@ -378,8 +402,12 @@ class TextKeyboard(
                     else -> CapsState.None
                 }
             }
+        if (capsState != CapsState.None) autoCapitalizePending = false
         updateCapsButtonIcon()
         updateAlphabetKeys()
+        if (capsState == CapsState.None) {
+            post { refreshAutoCapitalizeLabel() }
+        }
     }
 
     private fun updateCapsButtonIcon() {
@@ -411,13 +439,6 @@ class TextKeyboard(
             keyView.mainText.text =
                 if (keepLettersUppercase) str.uppercase() else transformAlphabet(str)
         }
-    }
-
-    // Đồng bộ hình Shift khi tự viết hoa kích hoạt ở đầu dòng/đầu câu mà không đổi capsState thật:
-    // chỉ đổi icon tạm thời cho phím vừa bấm. Ngay phím chữ tiếp theo, updateCapsButtonIcon()
-    // trong nhánh CapsState.None sẽ đưa icon về đúng trạng thái thường.
-    private fun showTransientShiftIcon() {
-        caps.img.imageResource = R.drawable.ic_capslock_once
     }
 
     private fun updatePunctuationKeys() {
