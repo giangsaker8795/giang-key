@@ -484,36 +484,45 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val ic = currentInputConnection ?: return
         // Giang Key: khi dấu chấm đầu tiên của tên miền vừa vào, hạ chữ đầu nhãn miền
         // đã bị tự viết hoa ở đầu dòng để "giang.pro.vn" giữ nguyên chữ thường.
-        if (text == "." && cursor == -1 && composing.isEmpty() &&
+        // Dấu chấm đi qua engine nên composing có thể chưa trống; xét trên text đã commit
+        // trước con trỏ, không đòi composing trống, rồi để nhánh thường phía dưới chốt preedit.
+        if (text == "." && cursor == -1 &&
             AppPrefs.getInstance().keyboard.autoCapitalize.getValue() &&
             !giangIsExcludedEditorForAutoFix()
         ) {
-            val beforeWithDot = try {
-                ic.getTextBeforeCursor(GiangAutoCapRules.CONTEXT_LENGTH, 0)
+            // Ngữ cảnh hiệu dụng gồm cả composing hiện tại (UniKey đang giữ "Giang" trong preedit).
+            val composingNow = try {
+                if (composing.isNotEmpty()) composingText.toString() else ""
             } catch (_: Exception) {
-                null
+                ""
             }
-            // getTextBeforeCursor chưa gồm dấu chấm sắp commit; ghép thủ công để xét luật.
-            val contextForRule = (beforeWithDot?.toString().orEmpty()) + "."
+            val committedBefore = try {
+                ic.getTextBeforeCursor(GiangAutoCapRules.CONTEXT_LENGTH, 0)?.toString().orEmpty()
+            } catch (_: Exception) {
+                ""
+            }
+            // getTextBeforeCursor có thể đã gồm composing; chỉ ghép khi phần đã commit chưa chứa nó.
+            val effectiveBefore = when {
+                composingNow.isEmpty() -> committedBefore
+                committedBefore.endsWith(composingNow) -> committedBefore
+                else -> committedBefore + composingNow
+            }
+            val contextForRule = effectiveBefore + "."
             val lowerCount = GiangAutoCapRules.domainLeadingLowercaseCount(contextForRule)
-            if (lowerCount > 0) {
-                val before = beforeWithDot?.toString().orEmpty()
-                if (before.length >= lowerCount) {
-                    val after = before.dropLast(lowerCount) +
-                        before.takeLast(lowerCount).lowercase() + "."
-                    val start = selection.latest.start
-                    resetComposingState()
-                    selection.predict(start + 1)
-                    ic.withBatchEdit {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                            deleteSurroundingTextInCodePoints(lowerCount, 0)
-                        } else {
-                            deleteSurroundingText(lowerCount, 0)
-                        }
-                        commitText(after.takeLast(lowerCount + 1), 1)
+            if (lowerCount > 0 && effectiveBefore.length >= lowerCount) {
+                val loweredTail = effectiveBefore.takeLast(lowerCount).lowercase()
+                val start = if (composing.isEmpty()) selection.latest.start else composing.start
+                resetComposingState()
+                selection.predict(start + 1)
+                ic.withBatchEdit {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                        deleteSurroundingTextInCodePoints(lowerCount, 0)
+                    } else {
+                        deleteSurroundingText(lowerCount, 0)
                     }
-                    return
+                    commitText(loweredTail + ".", 1)
                 }
+                return
             }
         }
         // Giang Key: phím cách thứ hai (chuỗi commit đúng một space, không còn preedit)
