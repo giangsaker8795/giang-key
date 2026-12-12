@@ -150,7 +150,7 @@ class TextKeyboard(
     // Hàng số Giang là một BaseKeyboard con riêng đặt phía trên TextKeyboard.
     // Không chèn vào cùng ConstraintLayout của BaseKeyboard vì chuỗi ràng buộc
     // below/above trong đó sẽ đè/mất thân bàn phím khi hàng đầu bị ẩn hiện.
-    private val giangNumberRowView: android.view.View by lazy {
+    private val giangNumberRowView: BaseKeyboard by lazy {
         object : BaseKeyboard(context, theme, NumberRowLayout) {}
     }
 
