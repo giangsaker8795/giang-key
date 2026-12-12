@@ -182,15 +182,13 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Install Android build-tools for signature check
-        uses: android-actions/setup-android@v3
-
       - name: Verify APK signature (no secret output)
         shell: bash
         env:
           APK_PATH: ${{ steps.meta.outputs.apk_path }}
         run: |
           set -euo pipefail
+          test -x "$ANDROID_HOME/build-tools/36.1.0/apksigner"
           apksigner="$ANDROID_HOME/build-tools/36.1.0/apksigner"
           "$apksigner" verify --verbose --print-certs "$APK_PATH" > signature-report.txt || {
             echo "::error::APK signature verification failed"; exit 1; }
