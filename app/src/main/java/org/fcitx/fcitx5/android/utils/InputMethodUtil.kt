@@ -54,6 +54,36 @@ object InputMethodUtil {
     }
 
     /**
+     * Chọn subtype giọng nói của hệ thống/Google theo chế độ Giang:
+     * "vi" ưu tiên locale tiếng Việt, "en" ưu tiên English, còn lại ("auto") giữ
+     * hành vi hệ thống hiện có. Chỉ chuyển sang IME giọng nói đã bật trên máy,
+     * không đóng gói mô hình nhận dạng và không tự ghi âm.
+     */
+    fun findGiangVoiceSubtype(
+        preferredVoiceInput: String,
+        giangMode: String
+    ): Pair<String, InputMethodSubtype>? {
+        val mode = giangMode.trim().lowercase()
+        if (mode == "auto") return findVoiceSubtype(preferredVoiceInput)
+        val voiceMethods = listVoiceInputMethods()
+        fun localeOf(subtype: InputMethodSubtype): String =
+            subtype.locale?.lowercase().orEmpty()
+        val scored = voiceMethods.map { (info, subtype) ->
+            val isPreferred = info.id == preferredVoiceInput
+            val loc = localeOf(subtype)
+            val matches = when (mode) {
+                "vi" -> loc.startsWith("vi")
+                "en" -> loc.startsWith("en")
+                else -> false
+            }
+            Triple(info, subtype, (if (matches) 2 else 0) + (if (isPreferred) 1 else 0))
+        }.sortedByDescending { it.third }
+        val best = scored.firstOrNull() ?: return null
+        val (info, subtype, _) = best
+        return info.id to subtype
+    }
+
+    /**
      * Find input method with `"voice"` subtype, preferring one with [id]
      */
     fun findVoiceSubtype(id: String): Pair<String, InputMethodSubtype>? {

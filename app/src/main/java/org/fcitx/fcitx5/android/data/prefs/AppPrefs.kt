@@ -162,6 +162,21 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             "giang_number_row",
             false
         )
+        val giangSpacebarLabel = voiceInputPreference(
+            R.string.giang_spacebar_label,
+            "giang_spacebar_label",
+            "Giang.Pro.VN"
+        )
+        val giangVoiceMode = switch(
+            R.string.giang_voice_mode,
+            "giang_voice_mode",
+            true
+        )
+        val giangVoiceLanguage = voiceInputPreference(
+            R.string.giang_voice_language,
+            "giang_voice_language",
+            "auto"
+        )
 
         val showVoiceInputButton =
             switch(R.string.show_voice_input_button, "show_voice_input_button", false)

@@ -36,6 +36,7 @@ TECHNICAL_ONLY = frozenset({
     "UTF-8", "ASCII", "Unicode", "API", "JSON", "Git", "GitHub",
     "EditorInfo", "EditText", "WindowInsets", "libime", "sogou", "RIME",
     "English",  # Tên tự gọi của ngôn ngữ trong bộ chọn ngôn ngữ.
+    "Giang.Pro.VN",  # Tên riêng Giang.Pro.VN giữ nguyên ở mọi ngôn ngữ.
     "Fcitx5 for Android: LGPL-2.1-or-later. UniKey engine: LGPL-2.0-or-later. "
     "Wrapper UniKey cho Fcitx: GPL-2.0-or-later.",
 })

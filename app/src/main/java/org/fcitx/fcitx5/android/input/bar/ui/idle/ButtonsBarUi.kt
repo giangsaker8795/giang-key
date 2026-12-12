@@ -18,14 +18,31 @@ import splitties.views.dsl.core.view
 
 class ButtonsBarUi(override val ctx: Context, private val theme: Theme) : Ui {
 
-    override val root = view(::FlexboxLayout) {
-        alignItems = AlignItems.CENTER
-        justifyContent = JustifyContent.SPACE_AROUND
+    // Hàng chức năng nhanh cuộn ngang khi tràn (nút logo trái vẫn mở/thu hàng này,
+    // nút ba chấm ở cuối vẫn mở bảng công cụ đầy đủ qua StatusAreaWindow).
+    override val root = android.widget.HorizontalScrollView(ctx).apply {
+        isHorizontalScrollBarEnabled = false
+        overScrollMode = android.view.View.OVER_SCROLL_NEVER
+        val flex = FlexboxLayout(ctx).apply {
+            alignItems = AlignItems.CENTER
+            justifyContent = JustifyContent.SPACE_AROUND
+        }
+        addView(
+            flex,
+            android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        tag = flex
     }
+
+    private val flexRoot: FlexboxLayout
+        get() = root.tag as FlexboxLayout
 
     private fun toolButton(@DrawableRes icon: Int) = ToolButton(ctx, icon, theme).also {
         val size = ctx.dp(40)
-        root.addView(it, FlexboxLayout.LayoutParams(size, size))
+        flexRoot.addView(it, FlexboxLayout.LayoutParams(size, size))
     }
 
     val undoButton = toolButton(R.drawable.ic_baseline_undo_24).apply {

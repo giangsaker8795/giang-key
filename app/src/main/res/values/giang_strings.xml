@@ -3,7 +3,7 @@
     <string name="giang_name" translatable="false">Giang Key</string>
     <string name="giang_monogram" translatable="false">G</string>
     <string name="giang_slogan">Nghề bánh · Tư duy mới</string>
-    <string name="giang_version">Version %1$s · Phase A</string>
+    <string name="giang_version">Version %1$s · Phase B</string>
     <string name="giang_home_intro">A familiar Vietnamese keyboard. A quieter place to make it yours.</string>
     <string name="giang_setup_title">Start typing</string>
     <string name="giang_setup_note">Android will ask you to enable and choose your keyboard. You stay in control.</string>
@@ -52,11 +52,11 @@
     <string name="giang_clipboard_retention">Unpinned clipboard history is automatically deleted after 24 hours.</string>
     <string name="giang_clipboard_settings">Clipboard settings</string>
     <string name="giang_clipboard_settings_summary">Review history limits, suggestions and sensitive content.</string>
-    <string name="giang_voice_title">Voice · Phase B</string>
-    <string name="giang_voice_note">Audio is processed only by the system/Google service when you tap the microphone. No background recording, no audio files saved. The microphone/wave button belongs to Phase B and is not enabled in Phase A.</string>
+    <string name="giang_voice_title">Voice</string>
+    <string name="giang_voice_note">Uses the system/Google voice service only when you tap the microphone. No background recording and no audio files are stored.</string>
     <string name="giang_privacy_title">Privacy, by design</string>
     <string name="giang_privacy_note">Typing is processed on your device. Giang Key has no Internet permission, advertising or analytics. Nothing you type in the test area is saved by this page.</string>
-    <string name="giang_privacy_voice">Voice is a separate system/Google service in Phase B; it may require a network connection and follows that service’s privacy policy. Offline voice recognition is not guaranteed.</string>
+    <string name="giang_privacy_voice">Voice follows the system/Google service privacy policy after you tap the microphone; offline recognition is not guaranteed.</string>
     <string name="giang_test_title">Try typing now</string>
     <string name="giang_test_note">Uses your real Android keyboard. Test text is not saved or automatically copied.</string>
     <string name="giang_test_hint">Try: Nghề bánh · Tư duy mới</string>
@@ -94,7 +94,7 @@
     <string name="giang_action_unavailable">Android could not open this action on your device.</string>
     <string name="giang_brand">Giang Key</string>
     <string name="giang_cover_slogan">Nghề bánh · Tư duy mới</string>
-    <string name="giang_voice_policy">Audio is processed by the system/Google speech service only when you tap the microphone. No background recording and no audio files are stored. Typing is processed on device.</string>
+    <string name="giang_voice_policy">Typing is processed fully on this device. Only audio after you actively tap the microphone is handled by Google/system voice recognition.</string>
     <string name="giang_privacy_line">No Internet, no ads, no analytics, and no collection of typed content.</string>
     <string name="giang_licenses_note">Fcitx5 for Android: LGPL-2.1-or-later. UniKey engine: LGPL-2.0-or-later. UniKey Fcitx wrapper: GPL-2.0-or-later.</string>
     <string name="giang_macros">Shortcuts</string>
@@ -106,4 +106,4 @@
     <string name="giang_macro_keyword_required">Enter a shortcut keyword</string>
     <string name="giang_macro_replacement_required">Enter replacement text</string>
     <string name="giang_macro_keyword_invalid">Invalid shortcut keyword. Use up to 15 bytes, without colons or line breaks.</string>
-<string name="giang_auto_capitalize">Auto-capitalize first letters</string><string name="giang_auto_capitalize_note">Capitalize the first letter of a line and after sentence-ending punctuation. Domains and web addresses stay lowercase.</string><string name="giang_double_space">Double-tap Space for a period</string><string name="giang_double_space_note">Pressing Space twice in a row becomes “. ”; the next letter follows the auto-capitalize setting above.</string><string name="giang_number_row">Show number row</string><string name="giang_number_row_note">Show a 1–0 row above the keyboard. Turn it off to return to the normal toolbar.</string><string name="giang_search_title">Search settings</string><string name="giang_search_hint">Search settings…</string><string name="giang_search_empty">No matching settings.</string></resources>
+<string name="giang_auto_capitalize">Auto-capitalize first letters</string><string name="giang_auto_capitalize_note">Capitalize the first letter of a line and after sentence-ending punctuation. Domains and web addresses stay lowercase.</string><string name="giang_double_space">Double-tap Space for a period</string><string name="giang_double_space_note">Pressing Space twice in a row becomes “. ”; the next letter follows the auto-capitalize setting above.</string><string name="giang_number_row">Show number row</string><string name="giang_number_row_note">Show a 1–0 row above the keyboard. Turn it off to return to the normal toolbar.</string><string name="giang_search_title">Search settings</string><string name="giang_search_hint">Search settings…</string><string name="giang_search_empty">No matching settings.</string><string name="giang_spacebar_label">Spacebar label</string><string name="giang_spacebar_label_hint">Giang.Pro.VN</string><string name="giang_spacebar_label_note">Text shown on the spacebar. Default Giang.Pro.VN; leave empty to show nothing.</string><string name="giang_voice_mode">Voice input</string><string name="giang_voice_language_note">Vietnamese, English, or automatic English–Vietnamese through the system/Google voice service.</string><string name="giang_voice_vi">Tiếng Việt</string><string name="giang_voice_en">English</string><string name="giang_voice_auto">Automatic EN–VI</string></resources>

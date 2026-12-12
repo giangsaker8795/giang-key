@@ -71,8 +71,19 @@ class IdleUi(
             else -> -90f * translateDirection
         }
 
-    val menuButton = ToolButton(ctx, R.drawable.ic_baseline_expand_more_24, theme).apply {
-        iconRotation = menuButtonRotation
+    val menuButton = ToolButton(ctx, R.drawable.giang_logo, theme).apply {
+        setLogoIcon()
+        // Logo không xoay như mũi tên cũ; giữ nguyên hướng để nhận diện rõ ở kích thước nhỏ.
+        iconRotation = 0f
+    }
+
+    val giangBrandLabel = android.widget.TextView(ctx).apply {
+        text = "Giang.Pro.VN"
+        setTextColor(theme.altKeyTextColor)
+        textSize = 11f
+        typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        isSingleLine = true
+        contentDescription = "Giang.Pro.VN"
     }
 
     val hideKeyboardButton = ToolButton(ctx, R.drawable.ic_baseline_arrow_drop_down_24, theme)
@@ -119,12 +130,16 @@ class IdleUi(
             startOfParent()
             centerVertically()
         })
+        add(giangBrandLabel, lParams(wrapContent, wrapContent) {
+            after(menuButton)
+            centerVertically()
+        })
         add(hideKeyboardButton, lParams(size, size) {
             endOfParent()
             centerVertically()
         })
         add(animator, lParams(matchConstraints, matchParent) {
-            after(menuButton)
+            after(giangBrandLabel)
             before(hideKeyboardButton)
             centerVertically()
         })
@@ -144,10 +159,12 @@ class IdleUi(
     }
 
     private fun updateMenuButtonIcon() {
-        menuButton.setIcon(
-            if (inPrivate) R.drawable.ic_view_private
-            else R.drawable.ic_baseline_expand_more_24
-        )
+        if (inPrivate) {
+            menuButton.setIcon(R.drawable.ic_view_private)
+        } else {
+            menuButton.setLogoIcon()
+        }
+        menuButton.iconRotation = 0f
     }
 
     private fun updateMenuButtonContentDescription() {
@@ -159,25 +176,22 @@ class IdleUi(
     }
 
     private fun updateMenuButtonRotation(instant: Boolean = false) {
-        val targetRotation = menuButtonRotation
-        menuButton.apply {
-            if (targetRotation == iconRotation) return
-            iconAnimate().cancel()
-            if (!instant && !disableAnimation) {
-                iconAnimate().setDuration(200L).rotation(targetRotation)
-            } else {
-                iconRotation = targetRotation
-            }
-        }
+        // Logo Giang đứng yên để nhận diện rõ; không xoay như mũi tên cũ khi mở/thu toolbar.
+        menuButton.iconAnimate().cancel()
+        menuButton.iconRotation = 0f
     }
 
     fun setHideKeyboardIsVoiceInput(isVoiceInput: Boolean, callback: View.OnClickListener) {
         if (isVoiceInput) {
             hideKeyboardButton.setIcon(R.drawable.ic_baseline_keyboard_voice_24)
             hideKeyboardButton.contentDescription = ctx.getString(R.string.switch_to_voice_input)
+            // Sóng neon vàng đồng chỉ là hiệu ứng nhìn trên thanh công cụ sau khi người dùng
+            // chủ động mở micro hệ thống; bản thân Giang Key không ghi âm và không lưu âm thanh.
+            giangBrandLabel.text = "♪ Giang.Pro.VN ♪"
         } else {
             hideKeyboardButton.setIcon(R.drawable.ic_baseline_arrow_drop_down_24)
             hideKeyboardButton.contentDescription = ctx.getString(R.string.hide_keyboard)
+            giangBrandLabel.text = "Giang.Pro.VN"
         }
         hideKeyboardButton.setOnClickListener(callback)
     }

@@ -356,10 +356,10 @@ class TextKeyboard(
 
     override fun onInputMethodUpdate(ime: InputMethodEntry) {
         currentLanguageCode = ime.languageCode
-        space.mainText.text = buildString {
-            append(ime.displayName)
-            ime.subMode.run { label.ifEmpty { name.ifEmpty { null } } }?.let { append(" ($it)") }
-        }
+        // Nhịp B: bỏ nhãn "Unikey (Telex)"; phím cách hiện chữ Giang tự đặt trong thiết lập
+        // (mặc định Giang.Pro.VN, được để trống). Không lấy displayName/subMode nữa.
+        space.mainText.text = AppPrefs.getInstance().keyboard.giangSpacebarLabel.getValue()
+            .trim()
         if (capsState != CapsState.None) {
             switchCapsState()
         }

@@ -143,6 +143,16 @@ class MainFragment : Fragment() {
         autoCapSwitch?.isChecked = AppPrefs.getInstance().keyboard.autoCapitalize.getValue()
         doubleSpaceSwitch?.isChecked = AppPrefs.getInstance().keyboard.doubleSpaceToPeriod.getValue()
         numberRowSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangNumberRow.getValue()
+        voiceModeSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangVoiceMode.getValue()
+        selectChoice(
+            voiceLanguageGroup,
+            AppPrefs.getInstance().keyboard.giangVoiceLanguage.getValue()
+        )
+        val spaceLabel = AppPrefs.getInstance().keyboard.giangSpacebarLabel.getValue()
+        if (spacebarLabelField?.text?.toString() != spaceLabel) {
+            spacebarLabelField?.setText(spaceLabel)
+            spacebarLabelField?.setSelection(spacebarLabel.length)
+        }
         bindingControls = false
         // Đồng bộ cả khi người dùng vừa chọn theme trong màn hình Fcitx chi tiết.
         GiangPreferences.applySavedAppearance()
@@ -180,6 +190,10 @@ class MainFragment : Fragment() {
         autoCapSwitch = null
         doubleSpaceSwitch = null
         numberRowSwitch = null
+        spacebarLabelField = null
+        voiceModeSwitch = null
+        voiceLanguageGroup = null
+        settingsSearchResults = null
         pageScroll = null
         currentInputMethod = null
         super.onDestroyView()
@@ -233,6 +247,9 @@ class MainFragment : Fragment() {
             SettingsSearchItem(s(R.string.giang_number_row), s(R.string.giang_number_row_note), listOf("hang so", "phim so", "number row", "1-0")) {
                 scrollToViewTag("giang_number_row")
             },
+            SettingsSearchItem(s(R.string.giang_spacebar_label), s(R.string.giang_spacebar_label_note), listOf("phim cach", "spacebar", "giang.pro.vn", "nhan phim cach")) {
+                scrollToViewTag("giang_spacebar_label")
+            },
             SettingsSearchItem(s(R.string.giang_appearance_title), s(R.string.giang_appearance_note), listOf("giao dien", "sang toi", "theme", "appearance")) {
                 open(SettingsRoute.Theme)
             },
@@ -254,8 +271,11 @@ class MainFragment : Fragment() {
             SettingsSearchItem(s(R.string.giang_clipboard_settings), s(R.string.giang_clipboard_settings_summary), listOf("cai dat bo nho tam", "clipboard settings")) {
                 open(SettingsRoute.Clipboard)
             },
-            SettingsSearchItem(s(R.string.giang_voice_title), s(R.string.giang_voice_note), listOf("giong noi", "voice", "micro", "nhan dang giong noi")) {
+            SettingsSearchItem(s(R.string.giang_voice_title), s(R.string.giang_voice_note), listOf("giong noi", "voice", "micro", "nhan dang giong noi", "google", "tieng viet", "english", "tu dong")) {
                 scrollToViewTag("giang_voice_title")
+            },
+            SettingsSearchItem(s(R.string.giang_voice_mode), s(R.string.giang_voice_policy), listOf("bat giong noi", "micro", "google", "voice mode")) {
+                scrollToViewTag("giang_voice_mode")
             },
             SettingsSearchItem(s(R.string.giang_privacy_title), s(R.string.giang_privacy_note), listOf("rieng tu", "privacy", "khong internet", "analytics")) {
                 scrollToViewTag("giang_privacy_title")
@@ -364,28 +384,38 @@ class MainFragment : Fragment() {
     }
 
     private fun addCover(parent: LinearLayout) {
+        // Nhịp B: thẻ giới thiệu sáng kem/xanh rêu nhạt ngay cả khi hệ thống đang tối,
+        // để đầu trang không còn mảng tối lớn. Vẫn dùng nền/chữ theo tông sáng Giang.
+        val lightForest = android.graphics.Color.rgb(0x1E, 0x46, 0x34)
         val cover = design.column().apply {
-            background = design.shape(design.forest, 24, design.border)
+            background = design.shape(
+                android.graphics.Color.rgb(0xEE, 0xF1, 0xE4), 24, design.border
+            )
             setPadding(design.dp(22), design.dp(24), design.dp(22), design.dp(24))
         }
         val row = LinearLayout(requireContext()).apply { gravity = Gravity.CENTER_VERTICAL }
-        val monogram = design.text(R.string.giang_monogram, 52f, design.gold, serif = true).apply {
-            gravity = Gravity.CENTER
-            background = design.shape(design.forest, 16, design.gold)
+        val logo = android.widget.ImageView(requireContext()).apply {
+            setImageResource(R.drawable.giang_logo)
+            contentDescription = getString(R.string.giang_name)
+            background = design.shape(
+                android.graphics.Color.rgb(0xFA, 0xF6, 0xEA), 18, design.border
+            )
+            setPadding(design.dp(6), design.dp(6), design.dp(6), design.dp(6))
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
         }
-        row.addView(monogram, LinearLayout.LayoutParams(design.dp(76), design.dp(80)).apply {
+        row.addView(logo, LinearLayout.LayoutParams(design.dp(76), design.dp(80)).apply {
             marginEnd = design.dp(18)
         })
         val labels = design.column()
-        val name = design.text(R.string.giang_name, 32f, design.cream, serif = true)
+        val name = design.text(R.string.giang_name, 32f, lightForest, serif = true)
         ViewCompat.setAccessibilityHeading(name, true)
         labels.addView(name)
-        labels.addView(design.text(R.string.giang_cover_slogan, 15f, design.cream).apply {
+        labels.addView(design.text(R.string.giang_cover_slogan, 15f, lightForest).apply {
             setTypeface(typeface, Typeface.ITALIC)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = design.dp(6) })
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         cover.addView(row)
-        cover.addView(design.text(R.string.giang_version, 12f, design.cream).apply {
+        cover.addView(design.text(R.string.giang_version, 12f, lightForest).apply {
             text = getString(R.string.giang_version, BuildConfig.VERSION_NAME)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = design.dp(18) })
         parent.addView(cover, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = design.dp(16) })
@@ -597,6 +627,29 @@ class MainFragment : Fragment() {
                 if (!bindingControls) numberRowPref.setValue(enabled)
             }
         }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(card, R.string.giang_spacebar_label_note)
+        val spaceLabelPref = AppPrefs.getInstance().keyboard.giangSpacebarLabel
+        spacebarLabelField = AppCompatEditText(requireContext()).apply {
+            tag = "giang_spacebar_label"
+            contentDescription = "giang_spacebar_label"
+            hint = getString(R.string.giang_spacebar_label_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            textSize = 16f
+            setTextColor(design.ink)
+            setHintTextColor(design.muted)
+            background = design.shape(design.background, 12, design.border)
+            setPadding(design.dp(14), design.dp(12), design.dp(14), design.dp(12))
+            isSingleLine = true
+            setText(spaceLabelPref.getValue())
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                override fun afterTextChanged(s: Editable?) {
+                    if (!bindingControls) spaceLabelPref.setValue(s?.toString().orEmpty())
+                }
+            })
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
     }
 
     private fun addAppearance(parent: LinearLayout) {
@@ -650,9 +703,37 @@ class MainFragment : Fragment() {
         }
     }
 
+    private var spacebarLabelField: AppCompatEditText? = null
+    private var voiceModeSwitch: SwitchCompat? = null
+    private var voiceLanguageGroup: RadioGroup? = null
+
     private fun addVoiceAndPrivacy(parent: LinearLayout) {
         val voice = design.card(parent, R.drawable.ic_baseline_keyboard_voice_24, R.string.giang_voice_title).apply { tag = "giang_voice_title" }
         design.note(voice, R.string.giang_voice_note)
+        val voicePref = AppPrefs.getInstance().keyboard.giangVoiceMode
+        voiceModeSwitch = SwitchCompat(requireContext()).apply {
+            tag = "giang_voice_mode"
+            setText(R.string.giang_voice_mode)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = voicePref.getValue()
+            setOnCheckedChangeListener { _, enabled ->
+                if (!bindingControls) voicePref.setValue(enabled)
+            }
+        }.also { voice.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(voice, R.string.giang_voice_language_note)
+        voiceLanguageGroup = choices(voice, listOf(
+            Choice("vi", R.string.giang_voice_vi),
+            Choice("en", R.string.giang_voice_en),
+            Choice("auto", R.string.giang_voice_auto)
+        ), AppPrefs.getInstance().keyboard.giangVoiceLanguage.getValue(), false) { value ->
+            AppPrefs.getInstance().keyboard.giangVoiceLanguage.setValue(value)
+        }
+        design.note(voice, R.string.giang_voice_policy)
         val privacy = design.card(parent, R.drawable.ic_baseline_info_24, R.string.giang_privacy_title).apply { tag = "giang_privacy_title" }
         design.note(privacy, R.string.giang_privacy_note)
         design.note(privacy, R.string.giang_privacy_voice)

@@ -50,6 +50,14 @@ class ToolButton(context: Context) : CustomGestureView(context) {
         add(image, lParams(wrapContent, wrapContent, gravityCenter))
     }
 
+    // Logo Giang không nhuộm màu theo theme: giữ nguyên sắc đen/vàng của ảnh mẫu ở kích thước nhỏ.
+    fun setLogoIcon() {
+        image.imageTintList = null
+        image.setPadding(dp(4), dp(4), dp(4), dp(4))
+        image.scaleType = ImageView.ScaleType.FIT_CENTER
+        setIcon(R.drawable.giang_logo)
+    }
+
     fun iconAnimate(): ViewPropertyAnimator = image.animate()
 
     fun setIcon(@DrawableRes icon: Int) {

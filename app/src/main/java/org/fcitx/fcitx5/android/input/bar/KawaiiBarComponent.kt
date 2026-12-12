@@ -106,6 +106,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     private val showVoiceInputButton by prefs.keyboard.showVoiceInputButton
     private val preferredVoiceInput by prefs.keyboard.preferredVoiceInput
+    private val giangVoiceMode by prefs.keyboard.giangVoiceMode
+    private val giangVoiceLanguage by prefs.keyboard.giangVoiceLanguage
 
     private var clipboardTimeoutJob: Job? = null
 
@@ -445,9 +447,12 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             idleUi.inlineSuggestionsBar.clear()
         }
-        voiceInputSubtype = InputMethodUtil.findVoiceSubtype(preferredVoiceInput)
+        voiceInputSubtype = InputMethodUtil.findGiangVoiceSubtype(
+            preferredVoiceInput = preferredVoiceInput,
+            giangMode = giangVoiceLanguage
+        )
         val shouldShowVoiceInput =
-            showVoiceInputButton && voiceInputSubtype != null && !capFlags.has(CapabilityFlag.Password)
+            giangVoiceMode && voiceInputSubtype != null && !capFlags.has(CapabilityFlag.Password)
         idleUi.setHideKeyboardIsVoiceInput(
             shouldShowVoiceInput,
             if (shouldShowVoiceInput) switchToVoiceInputCallback else hideKeyboardCallback
