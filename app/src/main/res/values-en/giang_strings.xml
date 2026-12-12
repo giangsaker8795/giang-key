@@ -13,4 +13,4 @@
     <string name="giang_macro_replacement_hint">Replacement text</string>
     <string name="giang_macro_keyword_required">Enter a shortcut keyword</string>
     <string name="giang_macro_replacement_required">Enter replacement text</string>
-<string name="giang_macro_keyword_invalid">Invalid shortcut keyword. Use up to 15 bytes, without colons or line breaks.</string></resources>
+<string name="giang_macro_keyword_invalid">Invalid shortcut keyword. Use up to 15 bytes, without colons or line breaks.</string><string name="giang_auto_capitalize">Auto-capitalize first letters</string><string name="giang_auto_capitalize_note">Capitalize the first letter of a line and after sentence-ending punctuation. Domains and web addresses stay lowercase.</string><string name="giang_double_space">Double-tap Space for a period</string><string name="giang_double_space_note">Pressing Space twice in a row becomes “. ”; the next letter follows the auto-capitalize setting above.</string></resources>

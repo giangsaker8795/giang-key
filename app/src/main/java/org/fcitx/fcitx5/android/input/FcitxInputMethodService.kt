@@ -58,6 +58,7 @@ import org.fcitx.fcitx5.android.core.SubtypeManager
 import org.fcitx.fcitx5.android.daemon.FcitxConnection
 import org.fcitx.fcitx5.android.daemon.FcitxDaemon
 import org.fcitx.fcitx5.android.data.InputFeedbacks
+import org.fcitx.fcitx5.android.data.giang.GiangAutoCapRules
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
@@ -420,8 +421,65 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         currentInputConnection.setSelection(target, target)
     }
 
+    private fun shouldConvertSecondSpaceCommit(ic: android.view.inputmethod.InputConnection): Boolean {
+        if (!AppPrefs.getInstance().keyboard.doubleSpaceToPeriod.getValue()) return false
+        val lang = try {
+            fcitx.runImmediately { inputMethodEntryCached.languageCode }
+        } catch (_: Exception) {
+            ""
+        }.lowercase()
+        if (lang.isNotEmpty() && !(lang.startsWith("vi") || lang.startsWith("en"))) return false
+        val info = currentInputEditorInfo
+        val inputType = info.inputType
+        val typeClass = inputType and InputType.TYPE_MASK_CLASS
+        if (typeClass == InputType.TYPE_NULL ||
+            typeClass == InputType.TYPE_CLASS_NUMBER ||
+            typeClass == InputType.TYPE_CLASS_PHONE ||
+            typeClass == InputType.TYPE_CLASS_DATETIME
+        ) return false
+        if (typeClass == InputType.TYPE_CLASS_TEXT) {
+            val variation = inputType and InputType.TYPE_MASK_VARIATION
+            if (variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ||
+                variation == InputType.TYPE_TEXT_VARIATION_URI
+            ) return false
+            if (info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0) return false
+        }
+        if (capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Password) ||
+            capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Sensitive)
+        ) return false
+        val before = try {
+            ic.getTextBeforeCursor(GiangAutoCapRules.CONTEXT_LENGTH, 0)
+        } catch (_: Exception) {
+            null
+        }
+        return GiangAutoCapRules.shouldConvertSecondSpace(before)
+    }
+
     fun commitText(text: String, cursor: Int = -1) {
         val ic = currentInputConnection ?: return
+        // Giang Key: phím cách thứ hai (chuỗi commit đúng một space, không còn preedit)
+        // thành ". " ngay tại tầng commit, sau khi engine đã chốt từ hiện tại.
+        if (text == " " && cursor == -1 && composing.isEmpty() &&
+            selection.latest.start == selection.latest.end &&
+            shouldConvertSecondSpaceCommit(ic)
+        ) {
+            val start = selection.latest.start
+            resetComposingState()
+            selection.predict(start + 1)
+            ic.withBatchEdit {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    deleteSurroundingTextInCodePoints(1, 0)
+                } else {
+                    deleteSurroundingText(1, 0)
+                }
+                commitText(". ", 1)
+            }
+            return
+        }
         // when composing text equals commit content, finish composing text as-is
         if (composing.isNotEmpty() && composingText.toString() == text) {
             val c = if (cursor == -1) text.length else cursor

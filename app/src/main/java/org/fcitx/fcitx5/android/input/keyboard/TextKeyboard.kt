@@ -6,16 +6,22 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.text.InputType
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import androidx.annotation.Keep
 import androidx.core.view.allViews
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyState
 import org.fcitx.fcitx5.android.core.KeyStates
+import org.fcitx.fcitx5.android.data.giang.GiangAutoCapRules
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.core.CapabilityFlags
+import org.fcitx.fcitx5.android.input.broadcast.InputBroadcastReceiver
+import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.popup.PopupAction
 import splitties.views.imageResource
 
@@ -23,7 +29,17 @@ import splitties.views.imageResource
 class TextKeyboard(
     context: Context,
     theme: Theme
-) : BaseKeyboard(context, theme, Layout) {
+) : BaseKeyboard(context, theme, Layout), InputBroadcastReceiver {
+
+    private val service by manager.inputMethodService()
+    private var editorInfo: EditorInfo? = null
+    private var capabilityFlags: CapabilityFlags = CapabilityFlags.DefaultFlags
+    private var currentLanguageCode: String = ""
+
+    override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
+        editorInfo = info
+        capabilityFlags = capFlags
+    }
 
     enum class CapsState { None, Once, Lock }
 
@@ -110,6 +126,51 @@ class TextKeyboard(
         }
     }
 
+    /**
+     * Tự viết hoa chỉ khi: công tắc Giang bật, IME đang là tiếng Việt/Anh (Latin),
+     * ô không thuộc nhóm cấm sửa (mật khẩu/email/URI/số/điện thoại/ngày giờ/TYPE_NULL),
+     * và ngữ cảnh ngay trước con trỏ thuộc đầu dòng/đầu câu. Tính lại mỗi phím bấm
+     * nên đúng cả khi di chuyển con trỏ/xóa chữ; không dùng cờ pending chốt cứng.
+     */
+    private fun shouldAutoCapitalize(): Boolean {
+        if (!AppPrefs.getInstance().keyboard.autoCapitalize.getValue()) return false
+        val lang = currentLanguageCode.lowercase()
+        if (lang.isNotEmpty() && !(lang.startsWith("vi") || lang.startsWith("en"))) return false
+        val info = editorInfo ?: return false
+        val inputType = info.inputType
+        val typeClass = inputType and InputType.TYPE_MASK_CLASS
+        if (typeClass == InputType.TYPE_NULL ||
+            typeClass == InputType.TYPE_CLASS_NUMBER ||
+            typeClass == InputType.TYPE_CLASS_PHONE ||
+            typeClass == InputType.TYPE_CLASS_DATETIME
+        ) return false
+        if (typeClass == InputType.TYPE_CLASS_TEXT) {
+            val variation = inputType and InputType.TYPE_MASK_VARIATION
+            if (variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ||
+                variation == InputType.TYPE_TEXT_VARIATION_URI
+            ) return false
+            val flags = inputType and InputType.TYPE_MASK_FLAGS
+            if (flags and InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS != 0) return false
+            if (info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0) return false
+        }
+        if (capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Password) ||
+            capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Sensitive) ||
+            capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.NoAutoUpperCase)
+        ) return false
+        val before = try {
+            service.currentInputConnection?.getTextBeforeCursor(
+                GiangAutoCapRules.CONTEXT_LENGTH, 0
+            )
+        } catch (_: Exception) {
+            null
+        }
+        return GiangAutoCapRules.shouldCapitalize(before)
+    }
+
     private var punctuationMapping: Map<String, String> = mapOf()
     private fun transformPunctuation(p: String) = punctuationMapping.getOrDefault(p, p)
 
@@ -118,7 +179,15 @@ class TextKeyboard(
         when (action) {
             is KeyAction.FcitxKeyAction -> when (source) {
                 KeyActionListener.Source.Keyboard -> {
-                    when (capsState) {
+                    val autoCaps = capsState == CapsState.None &&
+                        action.act.length == 1 && action.act.single().isLetter() &&
+                        shouldAutoCapitalize()
+                    if (autoCaps) {
+                        transformed = action.copy(
+                            act = action.act.uppercase(),
+                            states = KeyStates(KeyState.Virtual, KeyState.Shift)
+                        )
+                    } else when (capsState) {
                         CapsState.None -> {
                             transformed = action.copy(act = action.act.lowercase())
                         }
@@ -165,6 +234,7 @@ class TextKeyboard(
     }
 
     override fun onInputMethodUpdate(ime: InputMethodEntry) {
+        currentLanguageCode = ime.languageCode
         space.mainText.text = buildString {
             append(ime.displayName)
             ime.subMode.run { label.ifEmpty { name.ifEmpty { null } } }?.let { append(" ($it)") }

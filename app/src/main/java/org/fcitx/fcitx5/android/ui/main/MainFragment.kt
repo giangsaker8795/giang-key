@@ -60,6 +60,11 @@ class MainFragment : Fragment() {
     private var appearanceGroup: RadioGroup? = null
     private var languageGroup: RadioGroup? = null
     private var clipboardSwitch: SwitchCompat? = null
+    private var autoCapSwitch: SwitchCompat? = null
+    private var doubleSpaceSwitch: SwitchCompat? = null
+    private var pageScroll: NestedScrollView? = null
+    private var savedScrollY = 0
+    private var savedAdvancedExpanded = false
     private var testEditor: AppCompatEditText? = null
     private var sourcesDialog: AlertDialog? = null
     private var configJob: Job? = null
@@ -71,12 +76,14 @@ class MainFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         design = GiangDesign(requireContext())
         val scroll = NestedScrollView(requireContext()).apply {
+            id = R.id.giang_home_scroll
             isFillViewport = true
             setBackgroundColor(design.background)
             isFocusableInTouchMode = true
             descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
             clipToPadding = false
         }
+        pageScroll = scroll
         val content = design.column().apply {
             setPadding(design.dp(16), design.dp(18), design.dp(16), design.dp(20))
         }
@@ -86,6 +93,7 @@ class MainFragment : Fragment() {
         addSetup(content)
         addTypingStyle(content)
         addTestEditor(content)
+        addTypingHelpers(content)
         addAppearance(content)
         addMacrosAndQuickPhrases(content)
         addClipboard(content)
@@ -105,6 +113,11 @@ class MainFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         ViewCompat.requestApplyInsets(view)
+        // Khôi phục vị trí cuộn sau khi layout xong (trước layout sẽ bị clamp về 0).
+        // Chỉ giữ trong instance của fragment, không ghi prefs nên mở lạnh vẫn về đầu trang.
+        if (savedScrollY > 0) {
+            view.post { pageScroll?.scrollTo(0, savedScrollY) }
+        }
     }
 
     override fun onStart() {
@@ -120,6 +133,8 @@ class MainFragment : Fragment() {
         selectChoice(languageGroup, GiangPreferences.language(requireContext()))
         bindingControls = true
         clipboardSwitch?.isChecked = AppPrefs.getInstance().clipboard.clipboardListening.getValue()
+        autoCapSwitch?.isChecked = AppPrefs.getInstance().keyboard.autoCapitalize.getValue()
+        doubleSpaceSwitch?.isChecked = AppPrefs.getInstance().keyboard.doubleSpaceToPeriod.getValue()
         bindingControls = false
         // Đồng bộ cả khi người dùng vừa chọn theme trong màn hình Fcitx chi tiết.
         GiangPreferences.applySavedAppearance()
@@ -133,6 +148,7 @@ class MainFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        savedScrollY = pageScroll?.scrollY ?: savedScrollY
         configJob?.cancel()
         configJob = null
         sourcesDialog?.dismiss()
@@ -153,6 +169,9 @@ class MainFragment : Fragment() {
         appearanceGroup = null
         languageGroup = null
         clipboardSwitch = null
+        autoCapSwitch = null
+        doubleSpaceSwitch = null
+        pageScroll = null
         currentInputMethod = null
         super.onDestroyView()
     }
@@ -341,6 +360,40 @@ class MainFragment : Fragment() {
         design.button(card, R.string.giang_test_clear) { editor.text?.clear() }
     }
 
+    private fun addTypingHelpers(parent: LinearLayout) {
+        val card = design.card(parent, R.drawable.ic_baseline_edit_24, R.string.giang_auto_capitalize)
+        design.note(card, R.string.giang_auto_capitalize_note)
+        val autoCapPref = AppPrefs.getInstance().keyboard.autoCapitalize
+        autoCapSwitch = SwitchCompat(requireContext()).apply {
+            setText(R.string.giang_auto_capitalize)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = autoCapPref.getValue()
+            setOnCheckedChangeListener { _, enabled ->
+                if (!bindingControls) autoCapPref.setValue(enabled)
+            }
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(card, R.string.giang_double_space_note)
+        val doublePref = AppPrefs.getInstance().keyboard.doubleSpaceToPeriod
+        doubleSpaceSwitch = SwitchCompat(requireContext()).apply {
+            setText(R.string.giang_double_space)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = doublePref.getValue()
+            setOnCheckedChangeListener { _, enabled ->
+                if (!bindingControls) doublePref.setValue(enabled)
+            }
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+    }
+
     private fun addAppearance(parent: LinearLayout) {
         val card = design.card(parent, R.drawable.ic_baseline_palette_24, R.string.giang_appearance_title)
         design.note(card, R.string.giang_appearance_note)
@@ -434,10 +487,16 @@ class MainFragment : Fragment() {
     private fun addAdvanced(parent: LinearLayout) {
         val card = design.card(parent, R.drawable.ic_baseline_settings_24, R.string.giang_advanced_title)
         design.note(card, R.string.giang_advanced_note)
-        val options = design.column().apply { visibility = View.GONE }
-        val toggle = design.button(card, R.string.giang_advanced_expand) {}
+        val options = design.column().apply {
+            visibility = if (savedAdvancedExpanded) View.VISIBLE else View.GONE
+        }
+        val toggle = design.button(
+            card,
+            if (savedAdvancedExpanded) R.string.giang_advanced_collapse else R.string.giang_advanced_expand
+        ) {}
         toggle.setOnClickListener {
             val expanded = options.visibility != View.VISIBLE
+            savedAdvancedExpanded = expanded
             options.visibility = if (expanded) View.VISIBLE else View.GONE
             toggle.setText(if (expanded) R.string.giang_advanced_collapse else R.string.giang_advanced_expand)
         }

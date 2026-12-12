@@ -147,6 +147,16 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             "keep_keyboard_letters_uppercase",
             false
         )
+        val autoCapitalize = switch(
+            R.string.giang_auto_capitalize,
+            "giang_auto_capitalize",
+            true
+        )
+        val doubleSpaceToPeriod = switch(
+            R.string.giang_double_space,
+            "giang_double_space_to_period",
+            true
+        )
 
         val showVoiceInputButton =
             switch(R.string.show_voice_input_button, "show_voice_input_button", false)
