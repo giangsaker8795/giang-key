@@ -400,12 +400,15 @@ class TextKeyboard(
         // Nhãn phím chữ luôn đổi theo chế độ Caps hiện tại (None=thường, Once/Lock=HOA).
         // Chỉ khi người dùng tự bật "luôn hiện chữ hoa" trong cài đặt nâng cao mới ép HOA cố định;
         // mặc định của Giang là tắt nên gõ thường nhìn thấy chữ thường, bấm Shift nhìn thấy chữ HOA.
-        textKeys.forEach {
-            if (it.def !is KeyDef.Appearance.AltText) return
-            it.mainText.text = it.def.displayText.let { str ->
-                if (str.length != 1 || !str[0].isLetter()) return@forEach
+        // Lỗi cũ: dùng `return` trong forEach khi gặp phím không phải AltText sẽ thoát khỏi callback
+        // của phím đó nhưng vẫn bỏ qua việc cập nhật các phím chữ chính nếu thứ tự lặp không đúng;
+        // thực tế AltTextKeyView kế thừa TextKeyView nên phải xử lý mọi TextKeyView có nhãn 1 chữ cái.
+        textKeys.forEach { keyView ->
+            val str = keyView.def.displayText
+            if (str.length != 1 || !str[0].isLetter()) return@forEach
+            keyView.mainText.isAllCaps = false
+            keyView.mainText.text =
                 if (keepLettersUppercase) str.uppercase() else transformAlphabet(str)
-            }
         }
     }
 
