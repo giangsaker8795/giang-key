@@ -57,6 +57,21 @@ class TextKeyboard(
         const val Name = "Text"
 
         val Layout: List<List<KeyDef>> = listOf(
+            // Hàng phím số Giang (hiện/ẩn theo công tắc giang_number_row):
+            // thêm vào chính layout của TextKeyboard để nó nằm ngay trên hàng Q,
+            // không thay thế thanh công cụ phía trên bàn phím.
+            listOf(
+                SymbolKey("1", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
+                SymbolKey("2", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
+                SymbolKey("3", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
+                SymbolKey("4", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
+                SymbolKey("5", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
+                SymbolKey("6", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
+                SymbolKey("7", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
+                SymbolKey("8", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
+                SymbolKey("9", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
+                SymbolKey("0", 0.1f, KeyDef.Appearance.Variant.Alternative, null)
+            ),
             listOf(
                 AlphabetKey("Q", "1"),
                 AlphabetKey("W", "2"),
@@ -118,9 +133,28 @@ class TextKeyboard(
 
     private val keepLettersUppercase by AppPrefs.getInstance().keyboard.keepLettersUppercase
 
+    private val giangNumberRowPref = AppPrefs.getInstance().keyboard.giangNumberRow
+
+    @Keep
+    private val giangNumberRowListener = ManagedPreference.OnChangeListener<Boolean> { _, v ->
+        updateGiangNumberRow(v)
+    }
+
     init {
         updateLangSwitchKey(showLangSwitchKey.getValue())
         showLangSwitchKey.registerOnChangeListener(showLangSwitchKeyListener)
+        giangNumberRowPref.registerOnChangeListener(giangNumberRowListener)
+    }
+
+    // Hàng đầu tiên của layout là hàng số Giang. BaseKeyboard thêm các hàng theo thứ tự
+    // trong list nên con trực tiếp đầu tiên trong số các ConstraintLayout là hàng số;
+    // ẩn nó sẽ tự thu chiều cao và các hàng còn lại dịch lên trong ConstraintLayout.
+    private fun updateGiangNumberRow(enabled: Boolean) {
+        val row = children.filterIsInstance<androidx.constraintlayout.widget.ConstraintLayout>()
+            .firstOrNull()
+            ?: return
+        row.visibility = if (enabled) View.VISIBLE else View.GONE
+        requestLayout()
     }
 
     private val textKeys: List<TextKeyView> by lazy {
@@ -234,6 +268,7 @@ class TextKeyboard(
         capsState = CapsState.None
         updateCapsButtonIcon()
         updateAlphabetKeys()
+        updateGiangNumberRow(giangNumberRowPref.getValue())
     }
 
     override fun onReturnDrawableUpdate(returnDrawable: Int) {
