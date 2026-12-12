@@ -56,10 +56,7 @@ class TextKeyboard(
     companion object {
         const val Name = "Text"
 
-        val Layout: List<List<KeyDef>> = listOf(
-            // Hàng phím số Giang (hiện/ẩn theo công tắc giang_number_row):
-            // thêm vào chính layout của TextKeyboard để nó nằm ngay trên hàng Q,
-            // không thay thế thanh công cụ phía trên bàn phím.
+        val NumberRowLayout: List<List<KeyDef>> = listOf(
             listOf(
                 SymbolKey("1", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
                 SymbolKey("2", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
@@ -71,7 +68,10 @@ class TextKeyboard(
                 SymbolKey("8", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
                 SymbolKey("9", 0.1f, KeyDef.Appearance.Variant.Alternative, null),
                 SymbolKey("0", 0.1f, KeyDef.Appearance.Variant.Alternative, null)
-            ),
+            )
+        )
+
+        val Layout: List<List<KeyDef>> = listOf(
             listOf(
                 AlphabetKey("Q", "1"),
                 AlphabetKey("W", "2"),
@@ -144,19 +144,57 @@ class TextKeyboard(
         updateLangSwitchKey(showLangSwitchKey.getValue())
         showLangSwitchKey.registerOnChangeListener(showLangSwitchKeyListener)
         giangNumberRowPref.registerOnChangeListener(giangNumberRowListener)
+        attachGiangNumberRowAboveKeyboard()
     }
 
-    // Hàng đầu tiên của layout là hàng số Giang. BaseKeyboard thêm các hàng theo thứ tự
-    // trong list; gắn nhãn riêng cho hàng số để hiện/ẩn không chọn nhầm sang hàng chữ.
+    // Hàng số Giang là một BaseKeyboard con riêng đặt phía trên TextKeyboard.
+    // Không chèn vào cùng ConstraintLayout của BaseKeyboard vì chuỗi ràng buộc
+    // below/above trong đó sẽ đè/mất thân bàn phím khi hàng đầu bị ẩn hiện.
+    private val giangNumberRowView: android.view.View by lazy {
+        object : BaseKeyboard(context, theme, NumberRowLayout) {}
+    }
+
     private fun updateGiangNumberRow(enabled: Boolean) {
+        giangNumberRowView.visibility = if (enabled) View.VISIBLE else View.GONE
+        giangNumberRowView.keyActionListener = keyActionListener
+        giangNumberRowView.popupActionListener = popupActionListener
+        requestLayout()
+    }
+
+    // Bọc hàng số + thân bàn phím trong một cột dọc độc lập. Không chèn hàng số vào
+    // ConstraintLayout của BaseKeyboard vì chuỗi below/above ở đó sẽ vỡ khi ẩn/hiện hàng đầu.
+    private fun attachGiangNumberRowAboveKeyboard() {
+        if (parent is android.widget.LinearLayout) return
         val rows = (0 until childCount)
             .map { getChildAt(it) }
             .filterIsInstance<androidx.constraintlayout.widget.ConstraintLayout>()
-        rows.firstOrNull()?.let { numberRow ->
-            numberRow.id = R.id.giang_number_row
-            numberRow.visibility = if (enabled) View.VISIBLE else View.GONE
+            .toList()
+        if (rows.isEmpty()) return
+        rows.forEach { removeView(it) }
+        val wrapper = android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            layoutParams = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(
+                androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.MATCH_PARENT,
+                androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topToTop = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
+                startToStart = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
+                endToEnd = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
+                bottomToBottom = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
+            }
         }
-        requestLayout()
+        addView(wrapper)
+        wrapper.addView(giangNumberRowView)
+        rows.forEach { row ->
+            wrapper.addView(
+                row,
+                android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+        updateGiangNumberRow(giangNumberRowPref.getValue())
     }
 
     private val textKeys: List<TextKeyView> by lazy {
