@@ -28,7 +28,7 @@ import splitties.views.imageResource
 class TextKeyboard(
     context: Context,
     theme: Theme,
-    private val service: org.fcitx.fcitx5.android.input.FcitxInputMethodService
+    private val service: org.fcitx.fcitx5.android.input.FcitxInputMethodService? = null
 ) : BaseKeyboard(context, theme, Layout), InputBroadcastReceiver {
 
     private var editorInfo: EditorInfo? = null
@@ -161,7 +161,7 @@ class TextKeyboard(
             capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.NoAutoUpperCase)
         ) return false
         val before = try {
-            service.currentInputConnection?.getTextBeforeCursor(
+            service?.currentInputConnection?.getTextBeforeCursor(
                 GiangAutoCapRules.CONTEXT_LENGTH, 0
             )
         } catch (_: Exception) {
