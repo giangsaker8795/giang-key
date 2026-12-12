@@ -148,10 +148,10 @@ class MainFragment : Fragment() {
             voiceLanguageGroup,
             AppPrefs.getInstance().keyboard.giangVoiceLanguage.getValue()
         )
-        val spaceLabel = AppPrefs.getInstance().keyboard.giangSpacebarLabel.getValue()
-        if (spacebarLabelField?.text?.toString() != spaceLabel) {
-            spacebarLabelField?.setText(spaceLabel)
-            spacebarLabelField?.setSelection(spacebarLabel.length)
+        val spaceLabelText = AppPrefs.getInstance().keyboard.giangSpacebarLabel.getValue()
+        if (spacebarLabelField?.text?.toString() != spaceLabelText) {
+            spacebarLabelField?.setText(spaceLabelText)
+            spacebarLabelField?.setSelection(spaceLabelText.length)
         }
         bindingControls = false
         // Đồng bộ cả khi người dùng vừa chọn theme trong màn hình Fcitx chi tiết.
