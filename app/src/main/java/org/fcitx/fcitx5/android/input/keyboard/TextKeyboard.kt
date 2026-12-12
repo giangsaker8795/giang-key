@@ -159,8 +159,9 @@ class TextKeyboard(
         requestLayout()
     }
 
-    // Bọc hàng số + thân bàn phím trong một cột dọc độc lập. Không chèn hàng số vào
-    // ConstraintLayout của BaseKeyboard vì chuỗi below/above ở đó sẽ vỡ khi ẩn/hiện hàng đầu.
+    // Bọc hàng số + thân bàn phím trong một cột dọc có trọng số chiều cao bằng nhau.
+    // Không dùng WRAP_CONTENT cho các hàng con: ConstraintLayout con tự nó không có
+    // chiều cao nội tại và sẽ sập xuống 0 khi nằm trong LinearLayout wrap-content.
     private fun attachGiangNumberRowAboveKeyboard() {
         if (parent is android.widget.LinearLayout) return
         val rows = (0 until childCount)
@@ -173,7 +174,7 @@ class TextKeyboard(
             orientation = android.widget.LinearLayout.VERTICAL
             layoutParams = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(
                 androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.MATCH_PARENT,
-                androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.WRAP_CONTENT
+                androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.MATCH_CONSTRAINT
             ).apply {
                 topToTop = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
                 startToStart = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
@@ -182,16 +183,18 @@ class TextKeyboard(
             }
         }
         addView(wrapper)
-        wrapper.addView(giangNumberRowView)
-        rows.forEach { row ->
+        fun weightedChild(child: android.view.View) {
             wrapper.addView(
-                row,
+                child,
                 android.widget.LinearLayout.LayoutParams(
                     android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                    0,
+                    1f
                 )
             )
         }
+        weightedChild(giangNumberRowView)
+        rows.forEach { weightedChild(it) }
         updateGiangNumberRow(giangNumberRowPref.getValue())
     }
 
