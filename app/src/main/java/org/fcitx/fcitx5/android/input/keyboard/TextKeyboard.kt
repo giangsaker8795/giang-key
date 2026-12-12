@@ -31,13 +31,24 @@ class TextKeyboard(
     private val service: org.fcitx.fcitx5.android.input.FcitxInputMethodService? = null
 ) : BaseKeyboard(context, theme, Layout), InputBroadcastReceiver {
 
-    private var editorInfo: EditorInfo? = null
-    private var capabilityFlags: CapabilityFlags = CapabilityFlags.DefaultFlags
+    private var broadcastEditorInfo: EditorInfo? = null
+    private var broadcastCapabilityFlags: CapabilityFlags = CapabilityFlags.DefaultFlags
     private var currentLanguageCode: String = ""
 
+    // TextKeyboard không nằm trong danh sách receiver của InputBroadcaster,
+    // nên đọc EditorInfo/CapabilityFlags trực tiếp từ service đang chạy.
+    private val editorInfo: EditorInfo?
+        get() = try {
+            service?.currentInputEditorInfo ?: broadcastEditorInfo
+        } catch (_: Exception) {
+            broadcastEditorInfo
+        }
+    private val capabilityFlags: CapabilityFlags
+        get() = broadcastCapabilityFlags
+
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
-        editorInfo = info
-        capabilityFlags = capFlags
+        broadcastEditorInfo = info
+        broadcastCapabilityFlags = capFlags
     }
 
     enum class CapsState { None, Once, Lock }

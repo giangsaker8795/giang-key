@@ -41,6 +41,18 @@ class GiangAutoCapRulesTest {
     }
 
     @Test
+    fun domainLeadingLowercaseOnlyAtLineStart() {
+        assertTrueInt(GiangAutoCapRules.domainLeadingLowercaseCount("Giang."), 1)
+        assertTrueInt(GiangAutoCapRules.domainLeadingLowercaseCount("\nGiang."), 1)
+        assertTrueInt(GiangAutoCapRules.domainLeadingLowercaseCount("giang."), 0)
+        assertTrueInt(GiangAutoCapRules.domainLeadingLowercaseCount("Vào Giang."), 0)
+        assertTrueInt(GiangAutoCapRules.domainLeadingLowercaseCount("Bánh mì."), 0)
+    }
+
+    private fun assertTrueInt(actual: Int, expected: Int) =
+        org.junit.Assert.assertEquals(expected, actual)
+
+    @Test
     fun secondSpaceOnlyAfterLetterAndSingleSpace() {
         assertTrue(GiangAutoCapRules.shouldConvertSecondSpace("bánh "))
         assertTrue(GiangAutoCapRules.shouldConvertSecondSpace("Bánh mì "))

@@ -48,6 +48,33 @@ object GiangAutoCapRules {
     }
 
     /**
+     * Số ký tự cần xóa ngược từ đầu token hiện tại khi token vừa trở thành tên miền/web.
+     * Ví dụ đầu dòng gõ liền "Giang" rồi "." -> token "Giang" ở đầu dòng là nhãn miền,
+     * cần hạ chữ đầu thành "giang...". Chỉ trả số > 0 cho nhãn ASCII ở đầu dòng/đầu ô
+     * hoặc ngay sau khoảng trắng, không đụng văn bản thường giữa câu đã có dấu tiếng Việt.
+     */
+    fun domainLeadingLowercaseCount(beforeCursor: CharSequence?): Int {
+        if (beforeCursor.isNullOrEmpty()) return 0
+        val text = beforeCursor.toString()
+        val tokenStart = text.indexOfLast { it.isWhitespace() } + 1
+        val token = text.substring(tokenStart)
+        val dot = token.indexOf('.')
+        if (dot <= 0) return 0
+        val label = token.substring(0, dot)
+        if (label.isEmpty() || !label.all { it.isLetter() && it.code < 128 }) return 0
+        if (!label.first().isUpperCase()) return 0
+        // Chỉ sửa khi nhãn nằm ở đầu ô/đầu dòng (trước token không còn ký tự không phải khoảng trắng).
+        val prefix = text.substring(0, tokenStart)
+        if (prefix.any { !it.isWhitespace() } && !prefix.endsWith('\n') && !prefix.endsWith('\r')) {
+            // Sau khoảng trắng giữa câu cũng là đầu "từ" mới; trường hợp "Vào Giang.pro"
+            // không phải yêu cầu bắt buộc, nhưng hạ 1 ký tự đầu nhãn vẫn giữ đúng tên miền.
+            // Chỉ áp dụng khi toàn bộ prefix trước token là khoảng trắng/xuống dòng để bảo thủ.
+            if (prefix.trim().isNotEmpty()) return 0
+        }
+        return 1
+    }
+
+    /**
      * True khi chuỗi commit " " thứ hai phải thành ". ":
      * văn bản trước con trỏ kết thúc đúng bằng một chữ cái rồi một khoảng trắng duy nhất.
      * Chốt theo text thay vì cửa sổ thời gian nên không phụ thuộc tốc độ gõ.

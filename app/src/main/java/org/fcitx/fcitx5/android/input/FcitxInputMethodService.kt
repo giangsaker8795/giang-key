@@ -459,8 +459,66 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         return GiangAutoCapRules.shouldConvertSecondSpace(before)
     }
 
+    private fun giangIsExcludedEditorForAutoFix(): Boolean {
+        val info = currentInputEditorInfo
+        val inputType = info.inputType
+        val typeClass = inputType and InputType.TYPE_MASK_CLASS
+        if (typeClass == InputType.TYPE_NULL ||
+            typeClass == InputType.TYPE_CLASS_NUMBER ||
+            typeClass == InputType.TYPE_CLASS_PHONE ||
+            typeClass == InputType.TYPE_CLASS_DATETIME
+        ) return true
+        if (typeClass == InputType.TYPE_CLASS_TEXT) {
+            val variation = inputType and InputType.TYPE_MASK_VARIATION
+            if (variation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+                variation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS ||
+                variation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS ||
+                variation == InputType.TYPE_TEXT_VARIATION_URI
+            ) return true
+            if (info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0) return true
+        }
+        return capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Password) ||
+            capabilityFlags.has(org.fcitx.fcitx5.android.core.CapabilityFlag.Sensitive)
+    }
+
     fun commitText(text: String, cursor: Int = -1) {
         val ic = currentInputConnection ?: return
+        // Giang Key: khi dấu chấm đầu tiên của tên miền vừa vào, hạ chữ đầu nhãn miền
+        // đã bị tự viết hoa ở đầu dòng để "giang.pro.vn" giữ nguyên chữ thường.
+        if (text == "." && cursor == -1 && composing.isEmpty() &&
+            AppPrefs.getInstance().keyboard.autoCapitalize.getValue() &&
+            !giangIsExcludedEditorForAutoFix()
+        ) {
+            val beforeWithDot = try {
+                ic.getTextBeforeCursor(GiangAutoCapRules.CONTEXT_LENGTH, 0)
+            } catch (_: Exception) {
+                null
+            }
+            // getTextBeforeCursor chưa gồm dấu chấm sắp commit; ghép thủ công để xét luật.
+            val contextForRule = (beforeWithDot?.toString().orEmpty()) + "."
+            val lowerCount = GiangAutoCapRules.domainLeadingLowercaseCount(contextForRule)
+            if (lowerCount > 0) {
+                val before = beforeWithDot?.toString().orEmpty()
+                if (before.length >= lowerCount) {
+                    val after = before.dropLast(lowerCount) +
+                        before.takeLast(lowerCount).lowercase() + "."
+                    val start = selection.latest.start
+                    resetComposingState()
+                    selection.predict(start + 1)
+                    ic.withBatchEdit {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            deleteSurroundingTextInCodePoints(lowerCount, 0)
+                        } else {
+                            deleteSurroundingText(lowerCount, 0)
+                        }
+                        commitText(after.takeLast(lowerCount + 1), 1)
+                    }
+                    return
+                }
+            }
+        }
         // Giang Key: phím cách thứ hai (chuỗi commit đúng một space, không còn preedit)
         // thành ". " ngay tại tầng commit, sau khi engine đã chốt từ hiện tại.
         if (text == " " && cursor == -1 && composing.isEmpty() &&
