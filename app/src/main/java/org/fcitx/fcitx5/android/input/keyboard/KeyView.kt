@@ -255,6 +255,9 @@ open class TextKeyView(ctx: Context, theme: Theme, def: KeyDef.Appearance.Text) 
         isClickable = false
         isFocusable = false
         background = null
+        // TextView kế thừa textAllCaps từ style mặc định của nút bấm, khiến nhãn luôn HOA
+        // dù code đặt chữ thường. Tắt ép hoa để TextKeyboard điều khiển hoa/thường theo Caps.
+        isAllCaps = false
         text = def.displayText
         setTextSize(TypedValue.COMPLEX_UNIT_DIP, def.textSize)
         textDirection = View.TEXT_DIRECTION_FIRST_STRONG_LTR
@@ -284,6 +287,7 @@ class AltTextKeyView(ctx: Context, theme: Theme, def: KeyDef.Appearance.AltText)
     val altText = view(::AutoScaleTextView) {
         isClickable = false
         isFocusable = false
+        isAllCaps = false
         // TODO hardcoded alt text size
         setTextSize(TypedValue.COMPLEX_UNIT_DIP, 10.666667f)
         setTypeface(typeface, Typeface.BOLD)
