@@ -196,10 +196,11 @@ jobs:
           apksigner="$ANDROID_HOME/build-tools/36.1.0/apksigner"
           "$apksigner" verify --verbose --print-certs "$APK_PATH" > signature-report.txt || {
             echo "::error::APK signature verification failed"; exit 1; }
+          cat signature-report.txt
           grep -qi 'verified using v2 scheme (APK Signature Scheme v2): true' signature-report.txt
           grep -qi 'verified using v3 scheme (APK Signature Scheme v3): true' signature-report.txt
-          # Đối chiếu đúng chứng thư khóa Giang Key đã sao lưu (SHA-256 của chứng thư DER).
-          grep -qi 'e0ee3848f7d71622a504cd6f785530b67c2b54bfcc5dfd5113a7f992f5f0f37e' signature-report.txt
+          # apksigner in SHA-256 chứng thư dạng hex có dấu cách/ngắt dòng; chuẩn hóa trước khi đối chiếu.
+          tr -d ' :\t\r' < signature-report.txt | grep -qi 'e0ee3848f7d71622a504cd6f785530b67c2b54bfcc5dfd5113a7f992f5f0f37e'
           echo 'APK signature v2/v3 verification passed; certificate matches Giang Key release key.'
 
   release:
