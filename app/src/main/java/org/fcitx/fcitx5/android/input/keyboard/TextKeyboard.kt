@@ -404,7 +404,8 @@ class TextKeyboard(
         // của phím đó nhưng vẫn bỏ qua việc cập nhật các phím chữ chính nếu thứ tự lặp không đúng;
         // thực tế AltTextKeyView kế thừa TextKeyView nên phải xử lý mọi TextKeyView có nhãn 1 chữ cái.
         textKeys.forEach { keyView ->
-            val str = keyView.def.displayText
+            val appearance = keyView.def as? KeyDef.Appearance.AltText ?: return@forEach
+            val str = appearance.displayText
             if (str.length != 1 || !str[0].isLetter()) return@forEach
             keyView.mainText.isAllCaps = false
             keyView.mainText.text =
