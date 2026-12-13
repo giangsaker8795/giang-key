@@ -24,8 +24,8 @@ data class SwipeMetrics(
 
 sealed class SwipeAction {
     data class MoveCursor(val steps: Int) : SwipeAction()
-    data class DeleteWord : SwipeAction()
-    data class DeleteLine : SwipeAction()
+    data object DeleteWord : SwipeAction()
+    data object DeleteLine : SwipeAction()
     data object None : SwipeAction()
 }
 
@@ -38,7 +38,7 @@ object GiangSwipeRules {
 
     /** Số ký tự di chuyển từ khoảng vuốt ngang; dấu phụ thuộc hướng vuốt. */
     fun cursorSteps(deltaXDp: Float): Int {
-        if (!deltaXDp.isFinite() || deltaXDp.absoluteValue < SPACE_SWIPE_THRESHOLD_DP) return 0
+        if (!deltaXDp.isFinite() || kotlin.math.abs(deltaXDp) < SPACE_SWIPE_THRESHOLD_DP) return 0
         return (deltaXDp / SPACE_DP_PER_CHAR).toInt().coerceIn(-50, 50)
     }
 
@@ -59,17 +59,14 @@ object GiangSwipeRules {
         isHorizontal: Boolean
     ): SwipeAction {
         if (!isHorizontal || density <= 0f) return SwipeAction.None
-        return when (val d = metrics.distanceDp(density)) {
-            else -> when {
-                !d.isFinite() || d < BACKSPACE_WORD_THRESHOLD_DP -> SwipeAction.None
-                d < BACKSPACE_LINE_THRESHOLD_DP -> SwipeAction.DeleteWord
-                else -> SwipeAction.DeleteLine
-            }
+        val d = metrics.distanceDp(density)
+        return when {
+            !d.isFinite() || d < BACKSPACE_WORD_THRESHOLD_DP -> SwipeAction.None
+            d < BACKSPACE_LINE_THRESHOLD_DP -> SwipeAction.DeleteWord
+            else -> SwipeAction.DeleteLine
         }
     }
 
     fun shouldHapticAtDeleteThreshold(metrics: SwipeMetrics, density: Float): Boolean =
         density > 0f && metrics.distanceDp(density) >= HAPTIC_THRESHOLD_DP
 }
-
-private fun Float.absoluteValue(): Float = if (this < 0f) -this else this

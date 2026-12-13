@@ -26,13 +26,9 @@ import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.mechdancer.dependency.manager.must
 import splitties.dimensions.dp
-import splitties.views.dsl.core.add
-import splitties.views.dsl.core.lParams
-import splitties.views.dsl.core.matchParent
-import splitties.views.dsl.core.wrapContent
 import java.util.Locale
 
-class GiangVoiceWindow : InputWindow.SimpleInputWindow<GiangVoiceWindow>() {
+class GiangVoiceWindow : InputWindow.ExtendedInputWindow<GiangVoiceWindow>() {
     private val service: FcitxInputMethodService by manager.inputMethodService()
     private val windowManager: InputWindowManager by manager.must()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -87,15 +83,15 @@ class GiangVoiceWindow : InputWindow.SimpleInputWindow<GiangVoiceWindow>() {
         waveView.paintPink.color = Color.parseColor("#FF2E88")
         waveView.paintBlue.color = Color.parseColor("#22D3EE")
         waveView.paintGold.color = Color.parseColor("#C9A227")
-        root.add(statusView, lParams(matchParent, wrapContent))
-        root.add(partialView, lParams(matchParent, wrapContent))
-        root.add(waveView, lParams(matchParent, dp(72)))
+        root.addView(statusView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        root.addView(partialView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        root.addView(waveView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(72)))
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         row.addView(button(R.string.giang_mic_stop) { stopListening() })
         row.addView(button(R.string.giang_mic_cancel) { cancelListening(); closeToKeyboard() })
         row.addView(button(R.string.giang_mic_clear) { clearDictated() })
         row.addView(button(R.string.giang_mic_insert) { insertDictated() })
-        root.add(row, lParams(matchParent, wrapContent))
+        root.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         return root
     }
 

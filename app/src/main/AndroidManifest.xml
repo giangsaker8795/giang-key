@@ -58,6 +58,12 @@
             android:exported="false"
             android:launchMode="singleTask" />
         <activity
+            android:name=".input.voice.GiangMicPermissionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
             android:name=".ui.main.LogActivity"
             android:directBootAware="true"
             android:exported="false"

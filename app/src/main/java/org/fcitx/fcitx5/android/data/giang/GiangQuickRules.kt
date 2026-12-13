@@ -89,10 +89,10 @@ object GiangQuickRules {
      * Từ 96dp trở lên: xóa cả dòng trước con trỏ.
      */
     fun backspaceSwipeAction(distanceDp: Float): BackspaceSwipeAction {
-        val distance = distanceDp.absoluteValue
+        val distance = kotlin.math.abs(distanceDp)
         return when {
-            !distance.isFinite() || distance < 36f -> BackspaceSwipeAction.None
-            distance < 96f -> BackspaceSwipeAction.Word
+            !distance.isFinite() || distance < BACKSPACE_WORD_THRESHOLD_DP -> BackspaceSwipeAction.None
+            distance < BACKSPACE_LINE_THRESHOLD_DP -> BackspaceSwipeAction.Word
             else -> BackspaceSwipeAction.Line
         }
     }
@@ -101,5 +101,3 @@ object GiangQuickRules {
     const val BACKSPACE_LINE_THRESHOLD_DP = 96f
     const val SPACE_CURSOR_DP_PER_CHAR = 24f
 }
-
-private fun Float.absoluteValue(): Float = if (this < 0f) -this else this

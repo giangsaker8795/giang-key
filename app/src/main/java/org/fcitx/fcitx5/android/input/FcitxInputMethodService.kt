@@ -134,26 +134,13 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
     }
 
-    @Volatile
-    private var pendingGiangVoicePermission: (() -> Unit)? = null
-
+    // InputMethodService không có requestPermissions()/onRequestPermissionsResult của Activity.
+    // Xin quyền qua GiangMicPermissionActivity trong suốt rồi gọi callback khi được cấp.
     fun requestGiangVoicePermission(onGranted: () -> Unit) {
-        pendingGiangVoicePermission = onGranted
-        requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 4101)
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode != 4101) return
-        val granted = grantResults.isNotEmpty() &&
-            grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
-        val callback = pendingGiangVoicePermission
-        pendingGiangVoicePermission = null
-        if (granted) callback?.invoke()
+        org.fcitx.fcitx5.android.input.voice.GiangMicPermissionActivity.request(
+            this,
+            onGranted
+        )
     }
 
     fun learnGiangNextWord(previous: String, next: String) {

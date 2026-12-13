@@ -14,18 +14,17 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.giang.GiangNextWordLearner
 import org.fcitx.fcitx5.android.data.giang.GiangNextWords
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.input.dependency.context
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.theme
 import org.fcitx.fcitx5.android.input.dependency.UniqueViewComponent
 import org.mechdancer.dependency.manager.must
 import splitties.dimensions.dp
-import splitties.views.dsl.core.add
 import splitties.views.dsl.core.lParams
-import splitties.views.dsl.core.matchParent
-import splitties.views.dsl.core.wrapContent
 
 class GiangNextWordComponent : UniqueViewComponent<GiangNextWordComponent, View>() {
 
+    private val context by manager.context()
     private val service by manager.inputMethodService()
     private val theme by manager.theme()
     private val learner by lazy { GiangNextWordLearner(context) }
