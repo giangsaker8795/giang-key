@@ -63,7 +63,7 @@ object GiangCorrectionRules {
         val lower = word.lowercase()
         if (lower in personalWords) return true
         if (word.contains('@') || word.contains("://") || word.contains("www.")) return true
-        if (word.count { it == '.' } >= 1 && word.any { it.isDigit() }) return true
+        if (word.contains('.')) return true
         if (word.all { it.isDigit() }) return true
         if (word.length > 1 && word.all { it.isUpperCase() || !it.isLetter() }) return true
         // Tên riêng/kỹ thuật chuỗi lẫn chữ+số giữ nguyên.

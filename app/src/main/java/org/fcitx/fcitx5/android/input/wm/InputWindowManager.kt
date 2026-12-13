@@ -38,6 +38,7 @@ class InputWindowManager : UniqueViewComponent<InputWindowManager, FrameLayout>(
     private var currentView: View? = null
 
     private val disableAnimation by AppPrefs.getInstance().advanced.disableAnimation
+    private val giangLightMode by AppPrefs.getInstance().keyboard.giangLightMode
 
     private fun prepareAnimation(
         exitAnimation: Transition?,
@@ -45,8 +46,7 @@ class InputWindowManager : UniqueViewComponent<InputWindowManager, FrameLayout>(
         remove: View,
         add: View
     ) {
-        if (disableAnimation)
-            return
+        if (disableAnimation || giangLightMode) return
         enterAnimation?.addTarget(add)
         exitAnimation?.addTarget(remove)
         TransitionManager.beginDelayedTransition(view, TransitionSet().apply {

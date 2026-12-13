@@ -29,6 +29,7 @@ class ToolButton(context: Context) : CustomGestureView(context) {
 
     companion object {
         val disableAnimation by AppPrefs.getInstance().advanced.disableAnimation
+        val giangLightMode by AppPrefs.getInstance().keyboard.giangLightMode
     }
 
     private val image = imageView {
@@ -66,7 +67,7 @@ class ToolButton(context: Context) : CustomGestureView(context) {
     }
 
     fun setPressHighlightColor(@ColorInt color: Int) {
-        background = if (disableAnimation) {
+        background = if (disableAnimation || giangLightMode) {
             circlePressHighlightDrawable(color)
         } else {
             borderlessRippleDrawable(color, dp(20))

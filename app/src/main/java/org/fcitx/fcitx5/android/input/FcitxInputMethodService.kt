@@ -202,6 +202,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     fun applyGiangSmartCorrectionAfterSpace(): Boolean {
         val prefs = AppPrefs.getInstance().keyboard
         if (!prefs.giangSmartCorrection.getValue()) return false
+        val profile = org.fcitx.fcitx5.android.data.giang.GiangContextProfile.classify(
+            currentInputEditorInfo.inputType,
+            currentInputEditorInfo.imeOptions
+        )
+        if (!org.fcitx.fcitx5.android.data.giang.GiangContextProfile.allowsLearning(profile)) return false
         if (giangIsExcludedEditorForAutoFix()) return false
         val ic = currentInputConnection ?: return false
         val beforeWithSpace = try {
@@ -526,6 +531,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     private fun handleBackspaceKey() {
+        // Hoàn tác sửa lỗi thông minh: phím xóa ngay sau một lần sửa sẽ khôi phục từ gốc
+        // thay vì chỉ xóa một ký tự. Chỉ áp dụng một lần rồi xóa trạng thái hoàn tác.
+        if (giangLastCorrection != null && giangUndoCorrection()) return
         val lastSelection = selection.latest
         if (lastSelection.isNotEmpty()) {
             selection.predict(lastSelection.start)
