@@ -11,7 +11,10 @@ class GiangVoiceWaveView(ctx: Context) : View(ctx) {
     val paintPink = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 5f }
     val paintBlue = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f }
     val paintGold = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f }
-    @Volatile var level: Float = 0f
+    @Volatile private var levelValue: Float = 0f
+    var level: Float
+        get() = levelValue
+        set(value) { levelValue = value.coerceIn(0f, 1f) }
     private var phase = 0f
     private val tick = object : Runnable {
         override fun run() { phase += 0.22f; invalidate(); postDelayed(this, 33L) }
@@ -36,5 +39,5 @@ class GiangVoiceWaveView(ctx: Context) : View(ctx) {
         }
         canvas.drawPath(path, paint)
     }
-    fun setLevel(v: Float) { level = v.coerceIn(0f, 1f) }
+    fun updateLevel(v: Float) { level = v.coerceIn(0f, 1f) }
 }

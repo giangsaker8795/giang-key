@@ -44,19 +44,19 @@ class GiangVoiceWindow : InputWindow.ExtendedInputWindow<GiangVoiceWindow>() {
         override fun onBeginningOfSpeech() { listening = true }
         override fun onRmsChanged(rmsdB: Float) {
             val normalized = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f)
-            mainHandler.post { waveView.setLevel(normalized) }
+            mainHandler.post { waveView.updateLevel(normalized) }
         }
         override fun onBufferReceived(buffer: ByteArray?) = Unit
         override fun onEndOfSpeech() { listening = false }
         override fun onError(error: Int) {
             listening = false
-            mainHandler.post { waveView.setLevel(0f); setStatus(if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) R.string.giang_mic_denied else R.string.giang_mic_unavailable) }
+            mainHandler.post { waveView.updateLevel(0f); setStatus(if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) R.string.giang_mic_denied else R.string.giang_mic_unavailable) }
         }
         override fun onResults(results: Bundle?) {
             val rawBest = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
             if (org.fcitx.fcitx5.android.data.giang.GiangVoiceCommands.isStopCommand(rawBest)) {
                 listening = false
-                mainHandler.post { waveView.setLevel(0f) }
+                mainHandler.post { waveView.updateLevel(0f) }
                 return
             }
             if (org.fcitx.fcitx5.android.data.giang.GiangVoiceCommands.isClearCommand(rawBest)) {
@@ -70,7 +70,7 @@ class GiangVoiceWindow : InputWindow.ExtendedInputWindow<GiangVoiceWindow>() {
                 dictatedText = if (dictatedText.isBlank()) best else "$dictatedText $best"
             }
             listening = false
-            mainHandler.post { waveView.setLevel(0f); partialView.text = dictatedText; startListening() }
+            mainHandler.post { waveView.updateLevel(0f); partialView.text = dictatedText; startListening() }
         }
         override fun onPartialResults(partialResults: Bundle?) {
             val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
@@ -160,7 +160,7 @@ class GiangVoiceWindow : InputWindow.ExtendedInputWindow<GiangVoiceWindow>() {
     private fun stopListening() {
         try { recognizer?.stopListening() } catch (_: Exception) {}
         listening = false
-        if (::waveView.isInitialized) waveView.setLevel(0f)
+        if (::waveView.isInitialized) waveView.updateLevel(0f)
     }
 
     private fun cancelListening() {
