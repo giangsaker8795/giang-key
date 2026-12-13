@@ -153,7 +153,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon :app:testReleaseUnitTest :app:assembleRelease
+          ./gradlew --no-daemon :app:test :app:assembleRelease
 
       - name: Collect RELEASE APK metadata
         id: meta
