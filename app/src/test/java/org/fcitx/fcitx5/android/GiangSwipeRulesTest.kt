@@ -4,8 +4,8 @@
 package org.fcitx.fcitx5.android
 
 import org.fcitx.fcitx5.android.data.giang.GiangSwipeRules
-import org.fcitx.fcitx5.android.data.giang.GiangSwipeRules.SwipeAction
-import org.fcitx.fcitx5.android.data.giang.GiangSwipeRules.SwipeMetrics
+import org.fcitx.fcitx5.android.data.giang.SwipeAction
+import org.fcitx.fcitx5.android.data.giang.SwipeMetrics
 import org.junit.Assert
 import org.junit.Test
 
