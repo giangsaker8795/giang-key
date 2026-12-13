@@ -96,7 +96,13 @@ class GiangVoiceWindow : InputWindow.ExtendedInputWindow<GiangVoiceWindow>() {
         waveView.paintGold.color = Color.parseColor("#C9A227")
         root.addView(statusView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         root.addView(partialView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        root.addView(waveView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(72)))
+        root.addView(
+            waveView,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                resources.displayMetrics.density.times(72).toInt()
+            )
+        )
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         row.addView(button(R.string.giang_mic_stop) { stopListening() })
         row.addView(button(R.string.giang_mic_cancel) { cancelListening(); closeToKeyboard() })

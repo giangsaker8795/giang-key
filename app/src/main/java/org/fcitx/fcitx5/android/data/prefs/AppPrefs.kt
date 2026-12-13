@@ -197,10 +197,11 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             "giang_smart_correction",
             false
         )
-        val giangOneHandMode = string(
+        val giangOneHandMode = ManagedPreference.PString(
+            sharedPreferences,
             "giang_one_hand_mode",
             "none"
-        )
+        ).apply { register() }
         val giangFloatingKeyboard = switch(
             R.string.giang_floating_keyboard,
             "giang_floating_keyboard",

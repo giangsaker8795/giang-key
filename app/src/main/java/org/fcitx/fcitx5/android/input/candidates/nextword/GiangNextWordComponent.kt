@@ -79,13 +79,12 @@ class GiangNextWordComponent : UniqueViewComponent<GiangNextWordComponent, View>
                 isSingleLine = true
             }
             chip.addView(label)
-            container.addView(
-                chip,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { setMargins(0, 0, dp(6), 0) }
+            val chipParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
             )
+            chipParams.setMargins(0, 0, dp(6), 0)
+            container.addView(chip, chipParams)
         }
         container.visibility = View.VISIBLE
         // Chỉ báo chiều cao cần thiết cho khung chứa; không đo lại toàn bàn phím.
