@@ -6,6 +6,8 @@ package org.fcitx.fcitx5.android.input.clipboard
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -82,9 +84,23 @@ class ClipboardWindow : InputWindow.ExtendedInputWindow<ClipboardWindow>() {
 
     private val clipboardEntryRadius by ThemeManager.prefs.clipboardEntryRadius
 
-    private val clipboardEntriesPager by lazy {
-        Pager(PagingConfig(pageSize = 16)) { ClipboardManager.allEntries() }
+    private var clipboardSearchQuery: String = ""
+    private var clipboardSearchVersion = 0
+
+    private fun clipboardPagerFor(query: String) =
+        Pager(PagingConfig(pageSize = 16)) { ClipboardManager.searchEntries(query) }
+
+    private fun submitClipboardQuery(query: String) {
+        clipboardSearchQuery = query
+        val version = ++clipboardSearchVersion
+        adapterSubmitJob?.cancel()
+        adapterSubmitJob = service.lifecycleScope.launch {
+            clipboardPagerFor(query).flow.collect {
+                if (version == clipboardSearchVersion) adapter.submitData(it)
+            }
+        }
     }
+
     private var adapterSubmitJob: Job? = null
 
     private val adapter: ClipboardAdapter by lazy {
@@ -163,6 +179,13 @@ class ClipboardWindow : InputWindow.ExtendedInputWindow<ClipboardWindow>() {
             enableUi.enableButton.setOnClickListener {
                 clipboardEnabledPref.setValue(true)
             }
+            searchField.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+                override fun afterTextChanged(s: Editable?) {
+                    submitClipboardQuery(s?.toString().orEmpty())
+                }
+            })
             deleteAllButton.setOnClickListener {
                 service.lifecycleScope.launch {
                     promptDeleteAll(ClipboardManager.haveUnpinned())
@@ -268,11 +291,7 @@ class ClipboardWindow : InputWindow.ExtendedInputWindow<ClipboardWindow>() {
             val empty = it.append.endOfPaginationReached && adapter.itemCount < 1
             stateMachine.push(ClipboardDbUpdated, ClipboardDbEmpty to empty)
         }
-        adapterSubmitJob = service.lifecycleScope.launch {
-            clipboardEntriesPager.flow.collect {
-                adapter.submitData(it)
-            }
-        }
+        submitClipboardQuery(clipboardSearchQuery)
         clipboardEnabledPref.registerOnChangeListener(clipboardEnabledListener)
     }
 

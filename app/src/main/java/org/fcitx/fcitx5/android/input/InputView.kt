@@ -279,8 +279,10 @@ class InputView(
             centerHorizontally()
         })
         add(keyboardView, lParams(matchParent, wrapContent) {
-            centerHorizontally()
+            centerVertically()
             bottomOfParent()
+            startOfParent()
+            endOfParent()
         })
         // Hàng gợi ý từ tiếp theo nằm ngay trên bàn phím với chiều cao cố định 40dp.
         // Khi GONE, khung này thu về 0 nên không che phím và không làm nhảy bố cục.
@@ -298,6 +300,26 @@ class InputView(
     }
 
     private fun updateKeyboardSize() {
+        val giangOneHand = AppPrefs.getInstance().keyboard.giangOneHandMode.getValue()
+        val giangFloating = AppPrefs.getInstance().keyboard.giangFloatingKeyboard.getValue()
+        // Một tay/nổi chỉ thu hẹp vùng bàn phím, không đổi chiều cao hay thứ tự hàng phím.
+        val widthFraction = when {
+            giangFloating -> 0.82f
+            giangOneHand == "left" || giangOneHand == "right" -> 0.82f
+            else -> 1f
+        }
+        keyboardView.updateLayoutParams<androidx.constraintlayout.widget.ConstraintLayout.LayoutParams> {
+            horizontalBias = when (giangOneHand) {
+                "left" -> 0f
+                "right" -> 1f
+                else -> 0.5f
+            }
+            if (widthFraction < 1f) {
+                matchConstraintPercentWidth = widthFraction
+            } else {
+                matchConstraintPercentWidth = 1f
+            }
+        }
         windowManager.view.updateLayoutParams {
             height = keyboardHeightPx
         }

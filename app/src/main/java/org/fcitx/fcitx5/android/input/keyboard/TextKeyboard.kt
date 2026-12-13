@@ -374,11 +374,13 @@ class TextKeyboard(
         // Enter, Backspace, di chuyển/xóa vùng chọn...). Tính lại nhãn sau khi phím đã
         // được chuyển xuống tầng dưới để nhãn HOA/thường luôn khớp chữ sắp gõ tiếp theo.
         post { refreshAutoCapitalizeLabel() }
-        // Gợi ý từ tiếp theo chỉ hiện sau phím cách hoàn chỉnh; mọi phím khác đều ẩn hàng.
-        // Phím cách do double-space chuyển thành ". " cũng là phím cách ở tầng phím, nhưng
-        // service sẽ tự kiểm tra ngữ cảnh và không gợi ý sau dấu chấm.
+        // Gợi ý từ tiếp theo chỉ hiện sau phím cách hoàn chỉnh; sửa lỗi an toàn cũng chạy
+        // ngay sau phím cách. Mọi phím khác đều ẩn gợi ý để không gợi ý giữa từ.
         if (transformed is KeyAction.FcitxKeyAction && transformed.act == " ") {
-            post { service?.showGiangNextWordSuggestions() }
+            post {
+                val corrected = service?.applyGiangSmartCorrectionAfterSpace() == true
+                if (!corrected) service?.showGiangNextWordSuggestions()
+            }
         } else {
             post { service?.hideGiangNextWordSuggestions() }
         }

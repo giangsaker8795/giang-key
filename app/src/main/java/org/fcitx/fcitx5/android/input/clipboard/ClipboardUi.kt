@@ -5,7 +5,10 @@
 package org.fcitx.fcitx5.android.input.clipboard
 
 import android.content.Context
+import android.text.InputType
 import android.view.View
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ViewAnimator
 import androidx.transition.Fade
 import androidx.transition.TransitionManager
@@ -33,12 +36,25 @@ class ClipboardUi(override val ctx: Context, private val theme: Theme) : Ui {
         addItemDecoration(SpacesItemDecoration(dp(4)))
     }
 
+    val searchField = EditText(ctx).apply {
+        hint = ctx.getString(R.string.giang_clipboard_search_hint)
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        isSingleLine = true
+        setPadding(dp(12), dp(8), dp(12), dp(8))
+        contentDescription = "giang_clipboard_search"
+    }
+
     val enableUi = ClipboardInstructionUi.Enable(ctx, theme)
 
     val emptyUi = ClipboardInstructionUi.Empty(ctx, theme)
 
-    val viewAnimator =  view(::ViewAnimator) {
-        add(recyclerView, lParams(matchParent, matchParent))
+    val viewAnimator = view(::ViewAnimator) {
+        val listPage = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(searchField, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            addView(recyclerView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        }
+        add(listPage, lParams(matchParent, matchParent))
         add(emptyUi.root, lParams(matchParent, matchParent))
         add(enableUi.root, lParams(matchParent, matchParent))
     }

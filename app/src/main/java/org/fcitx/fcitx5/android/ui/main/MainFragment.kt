@@ -147,6 +147,13 @@ class MainFragment : Fragment() {
         advancedTelexSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangAdvancedTelex.getValue()
         consonantShortcutSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangConsonantShortcut.getValue()
         nextWordSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangNextWordSuggestions.getValue()
+        smartCorrectionSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangSmartCorrection.getValue()
+        floatingSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangFloatingKeyboard.getValue()
+        lightModeSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangLightMode.getValue()
+        selectChoice(
+            oneHandGroup,
+            AppPrefs.getInstance().keyboard.giangOneHandMode.getValue()
+        )
         selectChoice(
             voiceLanguageGroup,
             AppPrefs.getInstance().keyboard.giangVoiceLanguage.getValue()
@@ -199,6 +206,11 @@ class MainFragment : Fragment() {
         advancedTelexSwitch = null
         consonantShortcutSwitch = null
         nextWordSwitch = null
+        smartCorrectionSwitch = null
+        oneHandGroup = null
+        floatingSwitch = null
+        lightModeSwitch = null
+        personalWordField = null
         settingsSearchResults = null
         pageScroll = null
         currentInputMethod = null
@@ -717,6 +729,95 @@ class MainFragment : Fragment() {
             org.fcitx.fcitx5.android.data.giang.GiangNextWordLearner(requireContext()).clear()
             toast(R.string.giang_next_word_cleared)
         }
+        design.note(card, R.string.giang_smart_correction_note)
+        val smartPref = AppPrefs.getInstance().keyboard.giangSmartCorrection
+        smartCorrectionSwitch = SwitchCompat(requireContext()).apply {
+            tag = "giang_smart_correction"
+            setText(R.string.giang_smart_correction)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = smartPref.getValue()
+            setOnCheckedChangeListener { _, enabled ->
+                if (!bindingControls) smartPref.setValue(enabled)
+            }
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(card, R.string.giang_personal_dict_note)
+        personalWordField = AppCompatEditText(requireContext()).apply {
+            tag = "giang_personal_dict"
+            contentDescription = "giang_personal_dict"
+            hint = getString(R.string.giang_personal_dict_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            textSize = 16f
+            setTextColor(design.ink)
+            setHintTextColor(design.muted)
+            background = design.shape(design.background, 12, design.border)
+            setPadding(design.dp(14), design.dp(12), design.dp(14), design.dp(12))
+            isSingleLine = true
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.button(card, R.string.giang_personal_dict_add) {
+            val word = personalWordField?.text?.toString().orEmpty()
+            if (word.isNotBlank()) {
+                org.fcitx.fcitx5.android.data.giang.GiangPersonalDictionary(requireContext()).add(word)
+                personalWordField?.text?.clear()
+            }
+        }
+        design.button(card, R.string.giang_personal_dict_clear) {
+            org.fcitx.fcitx5.android.data.giang.GiangPersonalDictionary(requireContext()).clear()
+            toast(R.string.giang_personal_dict_cleared)
+        }
+        design.note(card, R.string.giang_local_data_note)
+        design.button(card, R.string.giang_local_clear_all) {
+            org.fcitx.fcitx5.android.data.giang.GiangNextWordLearner(requireContext()).clear()
+            org.fcitx.fcitx5.android.data.giang.GiangPersonalDictionary(requireContext()).clear()
+            toast(R.string.giang_local_cleared)
+        }
+        design.note(card, R.string.giang_local_diagnostics)
+        design.note(card, R.string.giang_one_hand_note)
+        oneHandGroup = choices(card, listOf(
+            Choice("none", R.string.giang_one_hand_none),
+            Choice("left", R.string.giang_one_hand_left),
+            Choice("right", R.string.giang_one_hand_right)
+        ), AppPrefs.getInstance().keyboard.giangOneHandMode.getValue(), false) { value ->
+            AppPrefs.getInstance().keyboard.giangOneHandMode.setValue(value)
+        }.apply { tag = "giang_one_hand" }
+        design.note(card, R.string.giang_floating_keyboard_note)
+        val floatingPref = AppPrefs.getInstance().keyboard.giangFloatingKeyboard
+        floatingSwitch = SwitchCompat(requireContext()).apply {
+            tag = "giang_floating_keyboard"
+            setText(R.string.giang_floating_keyboard)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = floatingPref.getValue()
+            setOnCheckedChangeListener { _, enabled ->
+                if (!bindingControls) floatingPref.setValue(enabled)
+            }
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(card, R.string.giang_light_mode_note)
+        val lightPref = AppPrefs.getInstance().keyboard.giangLightMode
+        lightModeSwitch = SwitchCompat(requireContext()).apply {
+            tag = "giang_light_mode"
+            setText(R.string.giang_light_mode)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = lightPref.getValue()
+            setOnCheckedChangeListener { _, enabled ->
+                if (!bindingControls) lightPref.setValue(enabled)
+            }
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(card, R.string.giang_context_note)
     }
 
     private fun addAppearance(parent: LinearLayout) {
@@ -776,6 +877,11 @@ class MainFragment : Fragment() {
     private var advancedTelexSwitch: SwitchCompat? = null
     private var consonantShortcutSwitch: SwitchCompat? = null
     private var nextWordSwitch: SwitchCompat? = null
+    private var smartCorrectionSwitch: SwitchCompat? = null
+    private var oneHandGroup: RadioGroup? = null
+    private var floatingSwitch: SwitchCompat? = null
+    private var lightModeSwitch: SwitchCompat? = null
+    private var personalWordField: AppCompatEditText? = null
 
     private fun addVoiceAndPrivacy(parent: LinearLayout) {
         val voice = design.card(parent, R.drawable.ic_baseline_keyboard_voice_24, R.string.giang_voice_title).apply { tag = "giang_voice_title" }

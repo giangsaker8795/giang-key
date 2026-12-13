@@ -64,7 +64,9 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.data.giang.GiangCorrectionRules
 import org.fcitx.fcitx5.android.data.giang.GiangNextWordLearner
+import org.fcitx.fcitx5.android.data.giang.GiangPersonalDictionary
 import org.fcitx.fcitx5.android.data.giang.GiangQuickTransform
 import org.fcitx.fcitx5.android.input.candidates.nextword.GiangNextWordComponent
 import org.fcitx.fcitx5.android.input.cursor.CursorRange
@@ -113,6 +115,14 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             hideGiangNextWordSuggestions()
             return
         }
+        val profile = org.fcitx.fcitx5.android.data.giang.GiangContextProfile.classify(
+            currentInputEditorInfo.inputType,
+            currentInputEditorInfo.imeOptions
+        )
+        if (!org.fcitx.fcitx5.android.data.giang.GiangContextProfile.allowsNextWord(profile)) {
+            hideGiangNextWordSuggestions()
+            return
+        }
         if (composing.isNotEmpty()) {
             hideGiangNextWordSuggestions()
             return
@@ -137,14 +147,81 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     // InputMethodService không có requestPermissions()/onRequestPermissionsResult của Activity.
     // Xin quyền qua GiangMicPermissionActivity trong suốt rồi gọi callback khi được cấp.
     fun requestGiangVoicePermission(onGranted: () -> Unit) {
-        org.fcitx.fcitx5.android.input.voice.GiangMicPermissionActivity.request(
-            this,
-            onGranted
-        )
+        org.fcitx.fcitx5.android.input.voice.GiangMicPermissionActivity.request(this) { granted ->
+            if (granted) onGranted()
+        }
     }
 
     fun learnGiangNextWord(previous: String, next: String) {
         GiangNextWordLearner(this).learn(previous, next)
+    }
+
+    private data class GiangCorrectionUndo(
+        val originalWord: String,
+        val correctedWord: String,
+        val cursorAfterCorrection: Int
+    )
+
+    @Volatile
+    private var giangLastCorrection: GiangCorrectionUndo? = null
+
+    private fun deleteGiangSurrounding(ic: android.view.inputmethod.InputConnection, before: Int, after: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            ic.deleteSurroundingTextInCodePoints(before, after)
+        } else {
+            ic.deleteSurroundingText(before, after)
+        }
+    }
+
+    fun giangUndoCorrection(): Boolean {
+        val undo = giangLastCorrection ?: return false
+        val ic = currentInputConnection ?: return false
+        val before = try {
+            ic.getTextBeforeCursor(128, 0)?.toString().orEmpty()
+        } catch (_: Exception) {
+            ""
+        }
+        val span = GiangCorrectionRules.lastWordSpan(before) ?: return false
+        if (span.text != undo.correctedWord) return false
+        ic.withBatchEdit {
+            deleteGiangSurrounding(this, span.text.length, 0)
+            ic.commitText(undo.originalWord, 1)
+        }
+        giangLastCorrection = null
+        return true
+    }
+
+    fun clearGiangLearnedData() {
+        GiangNextWordLearner(this).clear()
+        GiangPersonalDictionary(this).clear()
+        giangLastCorrection = null
+    }
+
+    fun giangPersonalWords(): Set<String> = GiangPersonalDictionary(this).words()
+
+    fun applyGiangSmartCorrectionAfterSpace(): Boolean {
+        val prefs = AppPrefs.getInstance().keyboard
+        if (!prefs.giangSmartCorrection.getValue()) return false
+        if (giangIsExcludedEditorForAutoFix()) return false
+        val ic = currentInputConnection ?: return false
+        val beforeWithSpace = try {
+            ic.getTextBeforeCursor(128, 0)?.toString().orEmpty()
+        } catch (_: Exception) {
+            ""
+        }
+        if (!beforeWithSpace.endsWith(" ")) return false
+        val before = beforeWithSpace.dropLast(1)
+        val personal = giangPersonalWords()
+        val (span, corrected) = GiangCorrectionRules.correctedSpan(before, personal) ?: return false
+        val original = span.text
+        val cursorAfter = selection.latest.start
+        ic.withBatchEdit {
+            deleteGiangSurrounding(this, span.text.length + 1, 0)
+            ic.commitText("$corrected ", 1)
+        }
+        selection.predict(cursorAfter - span.text.length - 1 + corrected.length + 1)
+        giangLastCorrection = GiangCorrectionUndo(original, corrected, cursorAfter)
+        return true
     }
 
     fun postQuickTransform(transform: GiangQuickTransform) {

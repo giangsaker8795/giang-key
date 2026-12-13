@@ -104,6 +104,9 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
 
     fun allEntries() = clbDao.allEntries()
 
+    fun searchEntries(query: String) =
+        if (query.isBlank()) clbDao.allEntries() else clbDao.searchEntries(query.trim())
+
     suspend fun pin(id: Int) = clbDao.updatePinStatus(id, true)
 
     suspend fun unpin(id: Int) = clbDao.updatePinStatus(id, false)

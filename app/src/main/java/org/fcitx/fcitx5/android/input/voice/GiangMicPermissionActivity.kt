@@ -17,12 +17,12 @@ class GiangMicPermissionActivity : Activity() {
         const val EXTRA_GRANTED = "giang_mic_granted"
         var pendingCallback: ((Boolean) -> Unit)? = null
 
-        fun request(activity: Activity, callback: (Boolean) -> Unit) {
+        fun request(from: android.content.Context, callback: (Boolean) -> Unit) {
             pendingCallback = callback
-            val intent = Intent(activity, GiangMicPermissionActivity::class.java).apply {
+            val intent = Intent(from, GiangMicPermissionActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
             }
-            activity.startActivity(intent)
+            from.startActivity(intent)
         }
 
         fun deliver(granted: Boolean) {

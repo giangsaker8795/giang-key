@@ -188,7 +188,12 @@ class IdleUi(
             hideKeyboardButton.contentDescription = ctx.getString(R.string.switch_to_voice_input)
             // Sóng neon vàng đồng chỉ là hiệu ứng nhìn trên thanh công cụ sau khi người dùng
             // chủ động mở micro hệ thống; bản thân Giang Key không ghi âm và không lưu âm thanh.
-            giangBrandLabel.text = "♪ Giang.Pro.VN ♪"
+            // Chế độ nhẹ của Giang tắt ký hiệu sóng này để giảm việc vẽ lại không cần thiết.
+            giangBrandLabel.text = if (AppPrefs.getInstance().keyboard.giangLightMode.getValue()) {
+                "Giang.Pro.VN"
+            } else {
+                "♪ Giang.Pro.VN ♪"
+            }
         } else {
             hideKeyboardButton.setIcon(R.drawable.ic_baseline_arrow_drop_down_24)
             hideKeyboardButton.contentDescription = ctx.getString(R.string.hide_keyboard)

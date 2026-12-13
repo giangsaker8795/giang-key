@@ -53,10 +53,21 @@ class GiangVoiceWindow : InputWindow.ExtendedInputWindow<GiangVoiceWindow>() {
             mainHandler.post { waveView.setLevel(0f); setStatus(if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) R.string.giang_mic_denied else R.string.giang_mic_unavailable) }
         }
         override fun onResults(results: Bundle?) {
-            val best = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+            val rawBest = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+            if (org.fcitx.fcitx5.android.data.giang.GiangVoiceCommands.isStopCommand(rawBest)) {
+                listening = false
+                mainHandler.post { waveView.setLevel(0f) }
+                return
+            }
+            if (org.fcitx.fcitx5.android.data.giang.GiangVoiceCommands.isClearCommand(rawBest)) {
+                mainHandler.post { clearDictated() }
+                return
+            }
+            val best = org.fcitx.fcitx5.android.data.giang.GiangVoiceCommands.applyPunctuationCommands(rawBest)
             if (best.isNotBlank()) {
+                // Chỉ giữ văn bản để hiển thị/xóa; không commit ở đây vì insertDictated()
+                // mới là điểm chèn một lần, tránh trùng nội dung khi nhận dạng lặp lại.
                 dictatedText = if (dictatedText.isBlank()) best else "$dictatedText $best"
-                service.commitText(best)
             }
             listening = false
             mainHandler.post { waveView.setLevel(0f); partialView.text = dictatedText; startListening() }
@@ -76,7 +87,7 @@ class GiangVoiceWindow : InputWindow.ExtendedInputWindow<GiangVoiceWindow>() {
             setBackgroundColor(Color.parseColor("#FFFDF6"))
         }
         statusView = TextView(context).apply { textSize = 16f; setTextColor(Color.parseColor("#1E4634")) }
-        partialView = TextView(context).apply { textSize = 18f; setTextColor(Color.parseColor("#12291E")); minHeight = dp(28) }
+        partialView = TextView(context).apply { textSize = 18f; setTextColor(Color.parseColor("#12291E")); minimumHeight = dp(28) }
         waveView = GiangVoiceWaveView(context).apply {
             setBackgroundColor(Color.parseColor("#12291E"))
         }

@@ -192,6 +192,25 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             "giang_next_word_suggestions",
             true
         )
+        val giangSmartCorrection = switch(
+            R.string.giang_smart_correction,
+            "giang_smart_correction",
+            false
+        )
+        val giangOneHandMode = string(
+            "giang_one_hand_mode",
+            "none"
+        )
+        val giangFloatingKeyboard = switch(
+            R.string.giang_floating_keyboard,
+            "giang_floating_keyboard",
+            false
+        )
+        val giangLightMode = switch(
+            R.string.giang_light_mode,
+            "giang_light_mode",
+            false
+        )
 
         val showVoiceInputButton =
             switch(R.string.show_voice_input_button, "show_voice_input_button", false)

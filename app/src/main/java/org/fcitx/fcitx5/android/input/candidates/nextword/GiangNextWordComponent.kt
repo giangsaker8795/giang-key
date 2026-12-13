@@ -84,7 +84,7 @@ class GiangNextWordComponent : UniqueViewComponent<GiangNextWordComponent, View>
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { marginEnd = dp(6) }
+                ).apply { setMargins(0, 0, dp(6), 0) }
             )
         }
         container.visibility = View.VISIBLE
