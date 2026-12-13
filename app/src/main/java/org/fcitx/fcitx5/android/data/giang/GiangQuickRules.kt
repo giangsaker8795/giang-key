@@ -39,9 +39,9 @@ object GiangQuickRules {
         val suffix = candidate.takeLast(2)
         val insertion = advancedTelex[suffix] ?: return null
         // Chỉ kích hoạt khi hai phím giống nhau tạo thành cụm: cc, gg, kk, nn, qq, pp, tt, uu.
-        // Cụm xuất hiện ở cuối một từ dài hơn (ví dụ "acc") vẫn hợp lệ và xóa đúng 2 ký tự cuối.
+        // typedWord chưa gồm phím vừa bấm nên chỉ xóa đúng 1 ký tự đã gõ trước đó.
         if (suffix[0] != suffix[1]) return null
-        return GiangQuickTransform(deleteCount = 2, insertion = insertion)
+        return GiangQuickTransform(deleteCount = 1, insertion = insertion)
     }
 
     /**

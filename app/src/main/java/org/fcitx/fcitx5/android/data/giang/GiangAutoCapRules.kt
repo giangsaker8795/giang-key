@@ -28,14 +28,14 @@ object GiangAutoCapRules {
         val currentToken = if (lastBoundary >= 0) text.substring(lastBoundary + 1) else text
         if (currentToken.contains('@') || currentToken.contains("://")) return false
 
+        // Đầu dòng: tính trên văn bản gốc vì trimEnd() sẽ xóa luôn ký tự xuống dòng ở cuối.
+        // Sau \n/\r cuối cùng chỉ còn khoảng trắng (kể cả rỗng) nghĩa là con trỏ đang ở đầu dòng mới.
+        val lastNewline = maxOf(text.lastIndexOf('\n'), text.lastIndexOf('\r'))
+        if (lastNewline >= 0 && text.substring(lastNewline + 1).all { it.isWhitespace() }) return true
+
         val trimmedEnd = text.trimEnd()
         if (trimmedEnd.isEmpty()) return true
         if (trimmedEnd.endsWith('\n') || trimmedEnd.endsWith('\r')) return true
-        // Sau xuống dòng có thể có khoảng trắng đệm (thụt đầu dòng): phần sau \n cuối chỉ là khoảng trắng.
-        val lastNewline = trimmedEnd.lastIndexOf('\n')
-        if (lastNewline >= 0 && trimmedEnd.substring(lastNewline + 1).all { it.isWhitespace() }) return true
-        val lastCR = trimmedEnd.lastIndexOf('\r')
-        if (lastCR >= 0 && trimmedEnd.substring(lastCR + 1).all { it.isWhitespace() }) return true
         val last = trimmedEnd.last()
         if (last == '.' || last == '!' || last == '?' || last == '…') {
             // Bắt buộc có khoảng trắng/xuống dòng sau dấu kết câu (phân biệt với tên miền/số thập phân).
