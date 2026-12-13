@@ -36,7 +36,11 @@ object GiangQuickRules {
         if (!nextChar.isLetter() || nextChar.isUpperCase()) return null
         if (typedWord.any { !it.isLetter() || it.code >= 128 }) return null
         val candidate = typedWord.lowercase() + nextChar.lowercase()
-        val insertion = advancedTelex[candidate.takeLast(2)] ?: return null
+        val suffix = candidate.takeLast(2)
+        val insertion = advancedTelex[suffix] ?: return null
+        // Chỉ kích hoạt khi hai phím giống nhau tạo thành cụm: cc, gg, kk, nn, qq, pp, tt, uu.
+        // Cụm xuất hiện ở cuối một từ dài hơn (ví dụ "acc") vẫn hợp lệ và xóa đúng 2 ký tự cuối.
+        if (suffix[0] != suffix[1]) return null
         return GiangQuickTransform(deleteCount = 2, insertion = insertion)
     }
 
@@ -54,7 +58,8 @@ object GiangQuickRules {
         nextIsWordBoundary: Boolean
     ): GiangQuickTransform? {
         if (!nextChar.isLetter() || nextChar.isUpperCase()) return null
-        if (typedWord.any { !it.isLetter() || it.code >= 128 }) return null
+        // typedWord ở tầng gọi là các phím ASCII của từ hiện tại; không chứa dấu do UniKey tạo.
+        // Test gọi thẳng với từ đã có dấu ("sáng") phải vẫn nhận diện được phần cuối.
         val lower = nextChar.lowercaseChar()
         if (typedWord.isEmpty()) {
             val insertion = when (lower) {

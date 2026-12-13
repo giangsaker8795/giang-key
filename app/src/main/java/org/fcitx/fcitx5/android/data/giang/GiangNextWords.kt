@@ -64,7 +64,7 @@ object GiangNextWords {
         "có" to listOf("không", "còn", "đã", "này"),
         "không" to listOf("còn", "đang", "vừa", "đó"),
         "còn" to listOf("đang", "sẽ", "mới", "các"),
-        "đang" to listOf("sẽ", "đã", "sắp", "những"),
+        "đang" to listOf("làm", "ở", "đi", "ăn"),
         "sẽ" to listOf("đã", "vừa", "rồi", "về"),
         "đã" to listOf("vừa", "mới", "lại", "đi"),
         "vừa" to listOf("mới", "sắp", "nữa", "làm"),
