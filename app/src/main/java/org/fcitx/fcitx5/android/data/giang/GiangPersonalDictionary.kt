@@ -27,6 +27,17 @@ class GiangPersonalDictionary(context: Context) {
         prefs.edit().clear().apply()
     }
 
+    fun snapshot(): Map<String, Boolean> = prefs.all.mapValues { it.value == true }
+
+    fun restore(values: Map<String, Boolean>) {
+        val editor = prefs.edit().clear()
+        values.keys.forEach { word ->
+            val normalized = normalize(word)
+            if (normalized.isNotEmpty()) editor.putBoolean(key(normalized), true)
+        }
+        editor.apply()
+    }
+
     fun count(): Int = words().size
 
     companion object {

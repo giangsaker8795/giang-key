@@ -26,6 +26,23 @@ class GiangNextWordLearner(context: Context) {
         prefs.edit().clear().apply()
     }
 
+    fun snapshot(): Map<String, Int> =
+        prefs.all.mapValues { (_, value) -> (value as? Int) ?: ((value as? Number)?.toInt() ?: 0) }
+
+    fun restore(values: Map<String, Int>) {
+        val editor = prefs.edit().clear()
+        values.forEach { (rawKey, count) ->
+            val parts = rawKey.split('\u0001')
+            if (parts.size == 2) {
+                val prev = normalize(parts[0]); val next = normalize(parts[1])
+                if (prev.isNotEmpty() && next.isNotEmpty()) {
+                    editor.putInt(key(prev, next), count.coerceIn(0, MAX_COUNT))
+                }
+            }
+        }
+        editor.apply()
+    }
+
     companion object {
         private const val MAX_COUNT = 99
 

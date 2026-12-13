@@ -32,6 +32,7 @@ import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.NestedScrollView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -66,6 +67,30 @@ class MainFragment : Fragment() {
     private var autoCapSwitch: SwitchCompat? = null
     private var doubleSpaceSwitch: SwitchCompat? = null
     private var numberRowSwitch: SwitchCompat? = null
+    private val exportLocalLauncher =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            if (uri == null) return@registerForActivityResult
+            try {
+                requireContext().contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(org.fcitx.fcitx5.android.data.giang.GiangLocalBackup.exportJson(requireContext()).toByteArray())
+                }
+                toast(R.string.giang_local_exported)
+            } catch (_: Exception) {
+                toast(R.string.giang_local_import_failed)
+            }
+        }
+    private val importLocalLauncher =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri == null) return@registerForActivityResult
+            try {
+                val text = requireContext().contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                val ok = text != null && org.fcitx.fcitx5.android.data.giang.GiangLocalBackup.importJson(requireContext(), text)
+                toast(if (ok) R.string.giang_local_imported else R.string.giang_local_import_failed)
+            } catch (_: Exception) {
+                toast(R.string.giang_local_import_failed)
+            }
+        }
+
     private var pageScroll: NestedScrollView? = null
     private var savedScrollY = 0
     private var savedAdvancedExpanded = false
@@ -775,6 +800,12 @@ class MainFragment : Fragment() {
             org.fcitx.fcitx5.android.data.giang.GiangNextWordLearner(requireContext()).clear()
             org.fcitx.fcitx5.android.data.giang.GiangPersonalDictionary(requireContext()).clear()
             toast(R.string.giang_local_cleared)
+        }
+        design.button(card, R.string.giang_local_export) {
+            exportLocalLauncher.launch("giang-key-local-backup.json")
+        }
+        design.button(card, R.string.giang_local_import) {
+            importLocalLauncher.launch("application/json")
         }
         design.note(card, R.string.giang_local_diagnostics)
         design.note(card, R.string.giang_one_hand_note)
