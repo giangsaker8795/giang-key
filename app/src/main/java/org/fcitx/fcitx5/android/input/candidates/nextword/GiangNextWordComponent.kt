@@ -83,7 +83,7 @@ class GiangNextWordComponent : UniqueViewComponent<GiangNextWordComponent, View>
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
-            chipParams.setMargins(0, 0, dp(6), 0)
+            chipParams.setMargins(0, 0, (6f * context.resources.displayMetrics.density).toInt(), 0)
             container.addView(chip, chipParams)
         }
         container.visibility = View.VISIBLE

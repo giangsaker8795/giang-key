@@ -100,7 +100,7 @@ class GiangVoiceWindow : InputWindow.ExtendedInputWindow<GiangVoiceWindow>() {
             waveView,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                resources.displayMetrics.density.times(72).toInt()
+                (72f * context.resources.displayMetrics.density).toInt()
             )
         )
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
