@@ -16,6 +16,8 @@ import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyState
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.data.giang.GiangAutoCapRules
+import org.fcitx.fcitx5.android.data.giang.GiangQuickRules
+import org.fcitx.fcitx5.android.data.giang.GiangQuickTransform
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
@@ -218,6 +220,34 @@ class TextKeyboard(
         }
     }
 
+    private fun giangQuickTransformFor(action: KeyAction.FcitxKeyAction): GiangQuickTransform? {
+        if (action.act.length != 1) return null
+        val nextChar = action.act.single()
+        if (!nextChar.isLetter() || nextChar.isUpperCase()) return null
+        val typedWord = giangCurrentAsciiWord()
+        val prefs = AppPrefs.getInstance().keyboard
+        if (prefs.giangAdvancedTelex.getValue()) {
+            GiangQuickRules.advancedTelexTransform(typedWord, nextChar)?.let { return it }
+        }
+        if (prefs.giangConsonantShortcut.getValue()) {
+            // Đầu từ: áp dụng ngay. Cuối từ chỉ áp khi phím hiện tại tự nó là phím cuối,
+            // tức người dùng vừa gõ một phụ âm có thể kết thúc từ; ở bàn phím ảo không có
+            // tín hiệu biên từ tiếp theo nên chỉ áp dụng ở đầu từ để tránh biến đổi sai.
+            GiangQuickRules.consonantShortcutTransform(typedWord, nextChar, false)?.let { return it }
+        }
+        return null
+    }
+
+    private fun giangCurrentAsciiWord(): String {
+        val before = try {
+            service?.currentInputConnection?.getTextBeforeCursor(96, 0)?.toString().orEmpty()
+        } catch (_: Exception) {
+            ""
+        }
+        val start = before.indexOfLast { it.isWhitespace() } + 1
+        return before.substring(start).takeWhile { it.isLetter() && it.code < 128 }
+    }
+
     // Nhãn phím HOA chỉ khi CapsLock/Shift đang bật, hoặc Giang vừa xác định con trỏ
     // ở đầu dòng/đầu câu cần tự viết hoa. Không lưu cờ chốt cứng: mỗi lần cập nhật nhãn
     // đều tính lại từ ngữ cảnh hiện tại nên di chuyển con trỏ/xóa chữ vẫn đúng.
@@ -290,6 +320,16 @@ class TextKeyboard(
         when (action) {
             is KeyAction.FcitxKeyAction -> when (source) {
                 KeyActionListener.Source.Keyboard -> {
+                    val quick = giangQuickTransformFor(action)
+                    if (quick != null) {
+                        transformed = KeyAction.CommitAction(quick.insertion)
+                        // Xóa các ký tự ASCII đã gõ của quy tắc ngay trên máy rồi chèn kết quả;
+                        // không gửi chuỗi thô xuống engine để Telex chuẩn không xử lý lại.
+                        service?.postQuickTransform(quick)
+                        post { refreshAutoCapitalizeLabel() }
+                        post { service?.hideGiangNextWordSuggestions() }
+                        return
+                    }
                     val autoCaps = capsState == CapsState.None &&
                         action.act.length == 1 && action.act.single().isLetter() &&
                         shouldAutoCapitalize()
@@ -334,6 +374,14 @@ class TextKeyboard(
         // Enter, Backspace, di chuyển/xóa vùng chọn...). Tính lại nhãn sau khi phím đã
         // được chuyển xuống tầng dưới để nhãn HOA/thường luôn khớp chữ sắp gõ tiếp theo.
         post { refreshAutoCapitalizeLabel() }
+        // Gợi ý từ tiếp theo chỉ hiện sau phím cách hoàn chỉnh; mọi phím khác đều ẩn hàng.
+        // Phím cách do double-space chuyển thành ". " cũng là phím cách ở tầng phím, nhưng
+        // service sẽ tự kiểm tra ngữ cảnh và không gợi ý sau dấu chấm.
+        if (transformed is KeyAction.FcitxKeyAction && transformed.act == " ") {
+            post { service?.showGiangNextWordSuggestions() }
+        } else {
+            post { service?.hideGiangNextWordSuggestions() }
+        }
     }
 
     override fun onAttach() {

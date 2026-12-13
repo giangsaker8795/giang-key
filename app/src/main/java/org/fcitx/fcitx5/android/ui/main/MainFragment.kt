@@ -144,6 +144,9 @@ class MainFragment : Fragment() {
         doubleSpaceSwitch?.isChecked = AppPrefs.getInstance().keyboard.doubleSpaceToPeriod.getValue()
         numberRowSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangNumberRow.getValue()
         voiceModeSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangVoiceMode.getValue()
+        advancedTelexSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangAdvancedTelex.getValue()
+        consonantShortcutSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangConsonantShortcut.getValue()
+        nextWordSwitch?.isChecked = AppPrefs.getInstance().keyboard.giangNextWordSuggestions.getValue()
         selectChoice(
             voiceLanguageGroup,
             AppPrefs.getInstance().keyboard.giangVoiceLanguage.getValue()
@@ -193,6 +196,9 @@ class MainFragment : Fragment() {
         spacebarLabelField = null
         voiceModeSwitch = null
         voiceLanguageGroup = null
+        advancedTelexSwitch = null
+        consonantShortcutSwitch = null
+        nextWordSwitch = null
         settingsSearchResults = null
         pageScroll = null
         currentInputMethod = null
@@ -249,6 +255,15 @@ class MainFragment : Fragment() {
             },
             SettingsSearchItem(s(R.string.giang_spacebar_label), s(R.string.giang_spacebar_label_note), listOf("phim cach", "spacebar", "giang.pro.vn", "nhan phim cach")) {
                 scrollToViewTag("giang_spacebar_label")
+            },
+            SettingsSearchItem(s(R.string.giang_advanced_telex), s(R.string.giang_advanced_telex_note), listOf("telex nang cao", "cc", "gg", "kk", "nn", "qq", "pp", "tt", "uu")) {
+                scrollToViewTag("giang_advanced_telex")
+            },
+            SettingsSearchItem(s(R.string.giang_consonant_shortcut), s(R.string.giang_consonant_shortcut_note), listOf("go tat phu am", "consonant", "phu am")) {
+                scrollToViewTag("giang_consonant_shortcut")
+            },
+            SettingsSearchItem(s(R.string.giang_next_word), s(R.string.giang_next_word_note), listOf("goi y tu tiep theo", "next word", "xoa du lieu hoc", "learned")) {
+                scrollToViewTag("giang_next_word")
             },
             SettingsSearchItem(s(R.string.giang_appearance_title), s(R.string.giang_appearance_note), listOf("giao dien", "sang toi", "theme", "appearance")) {
                 open(SettingsRoute.Theme)
@@ -650,6 +665,58 @@ class MainFragment : Fragment() {
                 }
             })
         }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(card, R.string.giang_advanced_telex_note)
+        val advancedPref = AppPrefs.getInstance().keyboard.giangAdvancedTelex
+        advancedTelexSwitch = SwitchCompat(requireContext()).apply {
+            tag = "giang_advanced_telex"
+            setText(R.string.giang_advanced_telex)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = advancedPref.getValue()
+            setOnCheckedChangeListener { _, enabled ->
+                if (!bindingControls) advancedPref.setValue(enabled)
+            }
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(card, R.string.giang_consonant_shortcut_note)
+        val consonantPref = AppPrefs.getInstance().keyboard.giangConsonantShortcut
+        consonantShortcutSwitch = SwitchCompat(requireContext()).apply {
+            tag = "giang_consonant_shortcut"
+            setText(R.string.giang_consonant_shortcut)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = consonantPref.getValue()
+            setOnCheckedChangeListener { _, enabled ->
+                if (!bindingControls) consonantPref.setValue(enabled)
+            }
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(card, R.string.giang_next_word_note)
+        val nextWordPref = AppPrefs.getInstance().keyboard.giangNextWordSuggestions
+        nextWordSwitch = SwitchCompat(requireContext()).apply {
+            tag = "giang_next_word"
+            setText(R.string.giang_next_word)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = nextWordPref.getValue()
+            setOnCheckedChangeListener { _, enabled ->
+                if (!bindingControls) nextWordPref.setValue(enabled)
+            }
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.button(card, R.string.giang_next_word_clear) {
+            org.fcitx.fcitx5.android.data.giang.GiangNextWordLearner(requireContext()).clear()
+            toast(R.string.giang_next_word_cleared)
+        }
     }
 
     private fun addAppearance(parent: LinearLayout) {
@@ -706,6 +773,9 @@ class MainFragment : Fragment() {
     private var spacebarLabelField: AppCompatEditText? = null
     private var voiceModeSwitch: SwitchCompat? = null
     private var voiceLanguageGroup: RadioGroup? = null
+    private var advancedTelexSwitch: SwitchCompat? = null
+    private var consonantShortcutSwitch: SwitchCompat? = null
+    private var nextWordSwitch: SwitchCompat? = null
 
     private fun addVoiceAndPrivacy(parent: LinearLayout) {
         val voice = design.card(parent, R.drawable.ic_baseline_keyboard_voice_24, R.string.giang_voice_title).apply { tag = "giang_voice_title" }

@@ -64,6 +64,9 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.data.giang.GiangNextWordLearner
+import org.fcitx.fcitx5.android.data.giang.GiangQuickTransform
+import org.fcitx.fcitx5.android.input.candidates.nextword.GiangNextWordComponent
 import org.fcitx.fcitx5.android.input.cursor.CursorRange
 import org.fcitx.fcitx5.android.input.cursor.CursorTracker
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
@@ -102,6 +105,114 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private lateinit var contentView: FrameLayout
     private var inputView: InputView? = null
     private var candidatesView: CandidatesView? = null
+
+    // Cầu nối tới hàng gợi ý từ tiếp theo qua InputView (component đã được InputView
+    // đăng ký vào DependencyManager và gắn view trực tiếp, không cần tìm view theo tag).
+    fun showGiangNextWordSuggestions() {
+        if (!AppPrefs.getInstance().keyboard.giangNextWordSuggestions.getValue()) {
+            hideGiangNextWordSuggestions()
+            return
+        }
+        if (composing.isNotEmpty()) {
+            hideGiangNextWordSuggestions()
+            return
+        }
+        val before = try {
+            currentInputConnection?.getTextBeforeCursor(96, 0)
+        } catch (_: Exception) {
+            null
+        }
+        val previous = GiangNextWordComponent.previousWordFromBeforeCursor(before)
+        inputView?.post {
+            inputView?.showGiangNextWordSuggestions(previous)
+        }
+    }
+
+    fun hideGiangNextWordSuggestions() {
+        inputView?.post {
+            inputView?.hideGiangNextWordSuggestions()
+        }
+    }
+
+    @Volatile
+    private var pendingGiangVoicePermission: (() -> Unit)? = null
+
+    fun requestGiangVoicePermission(onGranted: () -> Unit) {
+        pendingGiangVoicePermission = onGranted
+        requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 4101)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != 4101) return
+        val granted = grantResults.isNotEmpty() &&
+            grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val callback = pendingGiangVoicePermission
+        pendingGiangVoicePermission = null
+        if (granted) callback?.invoke()
+    }
+
+    fun learnGiangNextWord(previous: String, next: String) {
+        GiangNextWordLearner(this).learn(previous, next)
+    }
+
+    fun postQuickTransform(transform: GiangQuickTransform) {
+        val ic = currentInputConnection ?: return
+        // Chốt preedit hiện tại trước khi sửa văn bản: sửa trực tiếp trên vùng composing
+        // sẽ bị engine ghi lại đè mất. Xóa đúng số ký tự ASCII của quy tắc rồi chèn kết quả.
+        if (composing.isNotEmpty()) finishComposing()
+        ic.withBatchEdit {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                deleteSurroundingTextInCodePoints(transform.deleteCount, 0)
+            } else {
+                deleteSurroundingText(transform.deleteCount, 0)
+            }
+            commitText(transform.insertion, 1)
+        }
+        selection.predict(selection.latest.start - transform.deleteCount + transform.insertion.length)
+    }
+
+    fun deleteGiangWordBeforeCursor(): Boolean {
+        val ic = currentInputConnection ?: return false
+        val before = try {
+            ic.getTextBeforeCursor(96, 0)?.toString().orEmpty()
+        } catch (_: Exception) {
+            ""
+        }
+        val start = GiangNextWordComponent.wordStartBeforeCursor(before)
+        val count = before.length - start
+        if (count <= 0) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            ic.deleteSurroundingTextInCodePoints(count, 0)
+        } else {
+            ic.deleteSurroundingText(count, 0)
+        }
+        selection.predict(selection.latest.start - count)
+        return true
+    }
+
+    fun deleteGiangLineBeforeCursor(): Boolean {
+        val ic = currentInputConnection ?: return false
+        val before = try {
+            ic.getTextBeforeCursor(512, 0)?.toString().orEmpty()
+        } catch (_: Exception) {
+            ""
+        }
+        val lineStart = before.lastIndexOf('\n') + 1
+        val count = before.length - lineStart
+        if (count <= 0) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            ic.deleteSurroundingTextInCodePoints(count, 0)
+        } else {
+            ic.deleteSurroundingText(count, 0)
+        }
+        selection.predict(selection.latest.start - count)
+        return true
+    }
 
     private val navbarMgr = NavigationBarManager()
     private val inputDeviceMgr = InputDeviceManager { isVirtualKeyboard ->

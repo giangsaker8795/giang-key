@@ -177,6 +177,21 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             "giang_voice_language",
             "auto"
         )
+        val giangAdvancedTelex = switch(
+            R.string.giang_advanced_telex,
+            "giang_advanced_telex",
+            false
+        )
+        val giangConsonantShortcut = switch(
+            R.string.giang_consonant_shortcut,
+            "giang_consonant_shortcut",
+            false
+        )
+        val giangNextWordSuggestions = switch(
+            R.string.giang_next_word,
+            "giang_next_word_suggestions",
+            true
+        )
 
         val showVoiceInputButton =
             switch(R.string.show_voice_input_button, "show_voice_input_button", false)

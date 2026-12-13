@@ -161,6 +161,8 @@ class CommonKeyActionListener :
                     }
                     backspaceSwipeState = Stopped
                 }
+                is KeyAction.GiangDeleteWordAction -> service.deleteGiangWordBeforeCursor()
+                is KeyAction.GiangDeleteLineAction -> service.deleteGiangLineBeforeCursor()
                 is PickerSwitchAction -> {
                     // update lastSymbolType only when specified explicitly
                     val key = action.key?.also { k -> lastPickerType = k.name }

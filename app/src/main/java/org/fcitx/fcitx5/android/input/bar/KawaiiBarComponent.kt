@@ -263,8 +263,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private var voiceInputSubtype: Pair<String, InputMethodSubtype>? = null
 
     private val switchToVoiceInputCallback = View.OnClickListener {
-        val (id, subtype) = voiceInputSubtype ?: return@OnClickListener
-        InputMethodUtil.switchInputMethod(service, id, subtype)
+        // Bảng nghe nằm ngay trong bàn phím (không chuyển sang IME giọng nói khác).
+        windowManager.attachWindow(org.fcitx.fcitx5.android.input.voice.GiangVoiceWindow())
     }
 
     private val idleUi: IdleUi by lazy {
@@ -451,8 +451,11 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             preferredVoiceInput = preferredVoiceInput,
             giangMode = giangVoiceLanguage
         )
+        // Bảng nghe dùng SpeechRecognizer của hệ thống ngay trong bàn phím:
+        // không cần subtype của IME giọng nói khác còn được bật để hiện micro.
+        val hasSystemRecognizer = android.speech.SpeechRecognizer.isRecognitionAvailable(service)
         val shouldShowVoiceInput =
-            giangVoiceMode && voiceInputSubtype != null && !capFlags.has(CapabilityFlag.Password)
+            giangVoiceMode && hasSystemRecognizer && !capFlags.has(CapabilityFlag.Password)
         idleUi.setHideKeyboardIsVoiceInput(
             shouldShowVoiceInput,
             if (shouldShowVoiceInput) switchToVoiceInputCallback else hideKeyboardCallback

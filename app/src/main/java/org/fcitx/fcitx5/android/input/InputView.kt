@@ -31,6 +31,7 @@ import org.fcitx.fcitx5.android.input.broadcast.PreeditEmptyStateComponent
 import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyDrawableComponent
 import org.fcitx.fcitx5.android.input.candidates.horizontal.HorizontalCandidateComponent
+import org.fcitx.fcitx5.android.input.candidates.nextword.GiangNextWordComponent
 import org.fcitx.fcitx5.android.input.keyboard.CommonKeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardHeightPercentBase.DisplayMetrics
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardHeightPercentBase.RealSize
@@ -106,6 +107,7 @@ class InputView(
     private val windowManager = InputWindowManager()
     private val kawaiiBar = KawaiiBarComponent()
     private val horizontalCandidate = HorizontalCandidateComponent()
+    private val giangNextWord = GiangNextWordComponent()
     private val keyboardWindow = KeyboardWindow()
     private val symbolPicker = symbolPicker()
     private val emojiPicker = emojiPicker()
@@ -127,7 +129,16 @@ class InputView(
         scope += windowManager
         scope += kawaiiBar
         scope += horizontalCandidate
+        scope += giangNextWord
         broadcaster.onScopeSetupFinished(scope)
+    }
+
+    fun showGiangNextWordSuggestions(previousWord: String) {
+        giangNextWord.showFor(previousWord)
+    }
+
+    fun hideGiangNextWordSuggestions() {
+        giangNextWord.hide()
     }
 
     private val keyboardPrefs = AppPrefs.getInstance().keyboard
@@ -270,6 +281,12 @@ class InputView(
         add(keyboardView, lParams(matchParent, wrapContent) {
             centerHorizontally()
             bottomOfParent()
+        })
+        // Hàng gợi ý từ tiếp theo nằm ngay trên bàn phím với chiều cao cố định 40dp.
+        // Khi GONE, khung này thu về 0 nên không che phím và không làm nhảy bố cục.
+        add(giangNextWord.view, lParams(matchParent, dp(40)) {
+            above(keyboardView)
+            centerHorizontally()
         })
         add(popup.root, lParams(matchParent, matchParent) {
             centerVertically()

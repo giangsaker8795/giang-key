@@ -17,6 +17,7 @@ import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.data.InputFeedbacks
+import org.fcitx.fcitx5.android.data.giang.GiangSwipeRules
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.theme.Theme
@@ -162,13 +163,10 @@ abstract class BaseKeyboard(
                         GestureType.Move -> when (val count = event.countX) {
                             0 -> false
                             else -> {
-                                val sym =
-                                    if (count > 0) FcitxKeyMapping.FcitxKey_Right else FcitxKeyMapping.FcitxKey_Left
-                                val action = KeyAction.SymAction(KeySym(sym), KeyStates.Virtual)
-                                repeat(count.absoluteValue) {
-                                    onAction(action)
-                                    if (hapticOnRepeat) InputFeedbacks.hapticFeedback(view)
-                                }
+                                // Vuốt phím cách: di chuyển con trỏ theo số ký tự đã tính bằng ngưỡng dp
+                                // trong CustomGestureView; thả tay dừng ngay vì Move chỉ phát khi ngón tay di chuyển.
+                                onAction(KeyAction.MoveSelectionAction(count))
+                                if (hapticOnRepeat) InputFeedbacks.hapticFeedback(view)
                                 true
                             }
                         }
@@ -180,18 +178,53 @@ abstract class BaseKeyboard(
                 swipeRepeatEnabled = true
                 swipeThresholdX = selectionSwipeThreshold
                 swipeThresholdY = disabledSwipeThreshold
+                var backspaceSwipeStartX = 0f
+                var backspaceSwipeStartY = 0f
+                var backspaceSwipeStartTime = 0L
+                var backspaceHapticFired = false
                 onGestureListener = OnGestureListener { view, event ->
                     when (event.type) {
+                        GestureType.Down -> {
+                            backspaceSwipeStartX = event.x
+                            backspaceSwipeStartY = event.y
+                            backspaceSwipeStartTime = System.currentTimeMillis()
+                            backspaceHapticFired = false
+                            false
+                        }
                         GestureType.Move -> {
                             val count = event.countX
                             if (count != 0) {
                                 onAction(KeyAction.MoveSelectionAction(count))
                                 if (hapticOnRepeat) InputFeedbacks.hapticFeedback(view)
                                 true
-                            } else false
+                            } else {
+                                val metrics = org.fcitx.fcitx5.android.data.giang.SwipeMetrics(
+                                    backspaceSwipeStartX, backspaceSwipeStartY,
+                                    event.x, event.y, backspaceSwipeStartTime
+                                )
+                                if (!backspaceHapticFired &&
+                                    GiangSwipeRules.shouldHapticAtDeleteThreshold(metrics, view.resources.displayMetrics.density)
+                                ) {
+                                    backspaceHapticFired = true
+                                    InputFeedbacks.hapticFeedback(view)
+                                }
+                                false
+                            }
                         }
                         GestureType.Up -> {
-                            onAction(KeyAction.DeleteSelectionAction(event.totalX))
+                            val metrics = org.fcitx.fcitx5.android.data.giang.SwipeMetrics(
+                                backspaceSwipeStartX, backspaceSwipeStartY,
+                                event.x, event.y, backspaceSwipeStartTime
+                            )
+                            val horizontal = kotlin.math.abs(event.totalX) >= kotlin.math.abs(event.totalY)
+                            when (GiangSwipeRules.resolveBackspaceSwipe(metrics, view.resources.displayMetrics.density, horizontal)) {
+                                is org.fcitx.fcitx5.android.data.giang.SwipeAction.DeleteWord ->
+                                    onAction(KeyAction.GiangDeleteWordAction())
+                                is org.fcitx.fcitx5.android.data.giang.SwipeAction.DeleteLine ->
+                                    onAction(KeyAction.GiangDeleteLineAction())
+                                else ->
+                                    onAction(KeyAction.DeleteSelectionAction(event.totalX))
+                            }
                             false
                         }
                         else -> false
