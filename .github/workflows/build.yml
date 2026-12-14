@@ -234,7 +234,10 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y extra-cmake-modules gettext
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
+          # Chấp nhận license trước bằng sdkmanager --licenses; không dùng `yes |` vì
+          # khi sdkmanager kết thúc trước, broken pipe làm bước này đỏ dù gói đã cài xong.
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
             "platforms;android-36" "build-tools;36.1.0" "platform-tools" \
             "ndk;28.0.13004108" "cmake;3.31.6" \
             "system-images;android-36;google_apis;arm64-v8a"
@@ -267,7 +270,7 @@ jobs:
 
   release:
     name: Publish GitHub Release and notify Telegram
-    needs: build-release
+    needs: [build-release, android-ui-test]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
