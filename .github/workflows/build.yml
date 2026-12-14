@@ -268,7 +268,7 @@ jobs:
             set -eu
             adb shell settings put secure default_input_method org.fcitx.fcitx5.android.debug/org.fcitx.fcitx5.android.input.FcitxInputMethodService || true
             chmod +x gradlew
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.fcitx.fcitx5.android.GiangSettingsUiTest
+            BUILD_ABI=x86_64 ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.fcitx.fcitx5.android.GiangSettingsUiTest
             adb shell screencap -p /sdcard/giang-ui-test.png || true
             adb pull /sdcard/giang-ui-test.png ./giang-ui-test.png || true
       - name: Upload emulator screenshots
