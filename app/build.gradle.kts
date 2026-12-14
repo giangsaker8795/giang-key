@@ -71,7 +71,13 @@ android {
 
     sourceSets {
         getByName("androidTest") {
-            res.srcDirs("src/main/res", "src/androidTest/res")
+            res.srcDirs(
+                "src/androidTest/res",
+                "src/androidTest/resvalues",
+                "src/main/res/drawable",
+                "src/main/res/mipmap-anydpi",
+                "src/main/res/mipmap-anydpi-v26"
+            )
         }
     }
 }
