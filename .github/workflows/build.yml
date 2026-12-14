@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: giang-key-${{ github.ref }}
@@ -252,6 +253,16 @@ jobs:
             "ndk;28.0.13004108" "cmake;3.31.6" \
             "system-images;android-36;default;x86_64"
           test -d "$ANDROID_HOME/system-images/android-36/default/x86_64"
+      - name: Build x86_64 debug and test APKs before emulator starts
+        shell: bash
+        env:
+          BUILD_ABI: x86_64
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebugAndroidTest
+          test -f app/build/outputs/apk/debug/app-x86_64-debug.apk
+          test -f app/build/outputs/apk/androidTest/debug/app-x86_64-debug-androidTest.apk
       - name: Create and boot Android emulator (API 36, x86_64)
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -266,11 +277,17 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-accel
           script: |
             set -eu
-            adb shell settings put secure default_input_method org.fcitx.fcitx5.android.debug/org.fcitx.fcitx5.android.input.FcitxInputMethodService || true
-            chmod +x gradlew
-            BUILD_ABI=x86_64 ./gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.fcitx.fcitx5.android.GiangSettingsUiTest
+            adb install -r app/build/outputs/apk/debug/app-x86_64-debug.apk
+            adb install -r app/build/outputs/apk/androidTest/debug/app-x86_64-debug-androidTest.apk
+            adb shell ime enable vn.giang.key.debug/org.fcitx.fcitx5.android.input.FcitxInputMethodService
+            adb shell ime set vn.giang.key.debug/org.fcitx.fcitx5.android.input.FcitxInputMethodService
+            adb shell settings put secure default_input_method vn.giang.key.debug/org.fcitx.fcitx5.android.input.FcitxInputMethodService
+            adb shell am instrument -w -r -e class org.fcitx.fcitx5.android.GiangSettingsUiTest vn.giang.key.debug.test/androidx.test.runner.AndroidJUnitRunner > giang-instrumentation.log
+            cat giang-instrumentation.log
+            grep -q 'OK (' giang-instrumentation.log
             adb shell screencap -p /sdcard/giang-ui-test.png || true
             adb pull /sdcard/giang-ui-test.png ./giang-ui-test.png || true
+            adb pull /sdcard/Pictures/giang-key-tests ./giang-key-tests || true
       - name: Upload emulator screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -278,6 +295,7 @@ jobs:
           name: giang-key-emulator-screenshots-${{ github.ref_name }}
           path: |
             giang-ui-test.png
+            giang-key-tests/**/*.png
             app/build/outputs/androidTest-results/**/*.png
           if-no-files-found: warn
           retention-days: 30
