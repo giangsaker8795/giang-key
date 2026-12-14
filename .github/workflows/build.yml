@@ -11,8 +11,8 @@ permissions:
   actions: write
 
 concurrency:
-  group: giang-key-${{ github.ref }}
-  cancel-in-progress: false
+  group: giang-key-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-debug:
