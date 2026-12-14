@@ -90,6 +90,29 @@ class MainFragment : Fragment() {
                 toast(R.string.giang_local_import_failed)
             }
         }
+    private val logoImageLauncher =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            if (uri == null) return@registerForActivityResult
+            logoCropLauncher.launch(
+                org.fcitx.fcitx5.android.ui.main.CropImageActivity.CropOption.Edit(
+                    width = 512,
+                    height = 512,
+                    sourceUri = uri
+                )
+            )
+        }
+    private val logoCropLauncher =
+        registerForActivityResult(org.fcitx.fcitx5.android.ui.main.CropImageActivity.CropContract()) { result ->
+            if (result !is org.fcitx.fcitx5.android.ui.main.CropImageActivity.CropResult.Success) {
+                toast(R.string.giang_logo_failed)
+                return@registerForActivityResult
+            }
+            when (org.fcitx.fcitx5.android.data.giang.GiangKeyboardLogoStore.saveFromUri(requireContext(), android.net.Uri.fromFile(result.file))) {
+                org.fcitx.fcitx5.android.data.giang.GiangKeyboardLogoStore.SaveResult.Success -> toast(R.string.giang_logo_saved)
+                org.fcitx.fcitx5.android.data.giang.GiangKeyboardLogoStore.SaveResult.TooLarge -> toast(R.string.giang_logo_too_large)
+                org.fcitx.fcitx5.android.data.giang.GiangKeyboardLogoStore.SaveResult.Failed -> toast(R.string.giang_logo_failed)
+            }
+        }
 
     private var pageScroll: NestedScrollView? = null
     private var savedScrollY = 0
@@ -808,6 +831,54 @@ class MainFragment : Fragment() {
             importLocalLauncher.launch("application/json")
         }
         design.note(card, R.string.giang_local_diagnostics)
+        design.note(card, R.string.giang_logo_note)
+        android.widget.ImageView(requireContext()).apply {
+            tag = "giang_logo_preview"
+            contentDescription = "giang_logo_preview"
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            val custom = org.fcitx.fcitx5.android.data.giang.GiangKeyboardLogoStore.decoded(requireContext())
+            if (custom != null) setImageBitmap(custom) else setImageResource(R.drawable.giang_logo)
+            layoutParams = LinearLayout.LayoutParams(design.dp(56), design.dp(56)).apply { gravity = Gravity.CENTER_HORIZONTAL }
+        }.also { card.addView(it) }
+        design.button(card, R.string.giang_logo_choose) {
+            logoImageLauncher.launch("image/*")
+        }
+        design.button(card, R.string.giang_logo_restore) {
+            org.fcitx.fcitx5.android.data.giang.GiangKeyboardLogoStore.clear(requireContext())
+            toast(R.string.giang_logo_restored)
+            onResume()
+        }
+        design.note(card, R.string.giang_logo_placement)
+        choices(card, listOf(
+            Choice("toolbar", R.string.giang_logo_toolbar),
+            Choice("spacebar", R.string.giang_logo_spacebar),
+            Choice("both", R.string.giang_logo_both),
+            Choice("hidden", R.string.giang_logo_hidden)
+        ), AppPrefs.getInstance().keyboard.giangLogoPlacement.getValue(), false) { value ->
+            AppPrefs.getInstance().keyboard.giangLogoPlacement.setValue(value)
+        }.apply { tag = "giang_logo_placement" }
+        design.note(card, R.string.giang_logo_size)
+        choices(card, listOf(
+            Choice("small", R.string.giang_logo_small),
+            Choice("medium", R.string.giang_logo_medium),
+            Choice("large", R.string.giang_logo_large)
+        ), AppPrefs.getInstance().keyboard.giangLogoSize.getValue(), false) { value ->
+            AppPrefs.getInstance().keyboard.giangLogoSize.setValue(value)
+        }.apply { tag = "giang_logo_size" }
+        design.note(card, R.string.giang_logo_opacity)
+        val opacityPref = AppPrefs.getInstance().keyboard.giangLogoOpacity
+        val opacityBar = android.widget.SeekBar(requireContext()).apply {
+            tag = "giang_logo_opacity"
+            contentDescription = "giang_logo_opacity"
+            min = 0; max = 100; progress = opacityPref.getValue()
+            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) = Unit
+                override fun onProgressChanged(seekBar: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (fromUser && !bindingControls) opacityPref.setValue(progress)
+                }
+                override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) = Unit
+            })
+        }.also { card.addView(it, LinearLayout.LayoutParams(-1, -2)) }
         design.note(card, R.string.giang_one_hand_note)
         oneHandGroup = choices(card, listOf(
             Choice("none", R.string.giang_one_hand_none),
@@ -940,6 +1011,60 @@ class MainFragment : Fragment() {
         ), AppPrefs.getInstance().keyboard.giangVoiceLanguage.getValue(), false) { value ->
             AppPrefs.getInstance().keyboard.giangVoiceLanguage.setValue(value)
         }
+        val autoPeriodPref = AppPrefs.getInstance().keyboard.giangVoiceAutoPeriod
+        SwitchCompat(requireContext()).apply {
+            tag = "giang_voice_auto_period"
+            setText(R.string.giang_voice_auto_period)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = autoPeriodPref.getValue()
+            setOnCheckedChangeListener { _, enabled -> if (!bindingControls) autoPeriodPref.setValue(enabled) }
+        }.also { voice.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(voice, R.string.giang_voice_auto_period_note)
+        val commandsPref = AppPrefs.getInstance().keyboard.giangVoicePunctuationCommands
+        SwitchCompat(requireContext()).apply {
+            tag = "giang_voice_commands"
+            setText(R.string.giang_voice_commands)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = commandsPref.getValue()
+            setOnCheckedChangeListener { _, enabled -> if (!bindingControls) commandsPref.setValue(enabled) }
+        }.also { voice.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        design.note(voice, R.string.giang_voice_commands_note)
+        val beepPref = AppPrefs.getInstance().keyboard.giangVoiceBeep
+        SwitchCompat(requireContext()).apply {
+            tag = "giang_voice_beep"
+            setText(R.string.giang_voice_beep)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = beepPref.getValue()
+            setOnCheckedChangeListener { _, enabled -> if (!bindingControls) beepPref.setValue(enabled) }
+        }.also { voice.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        val hapticPref = AppPrefs.getInstance().keyboard.giangVoiceHaptic
+        SwitchCompat(requireContext()).apply {
+            tag = "giang_voice_haptic"
+            setText(R.string.giang_voice_haptic)
+            textSize = 16f
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            setTextColor(design.ink)
+            minHeight = design.dp(56)
+            thumbTintList = design.controlTint
+            trackTintList = ColorStateList.valueOf(design.border)
+            isChecked = hapticPref.getValue()
+            setOnCheckedChangeListener { _, enabled -> if (!bindingControls) hapticPref.setValue(enabled) }
+        }.also { voice.addView(it, LinearLayout.LayoutParams(-1, -2)) }
         design.note(voice, R.string.giang_voice_policy)
         val privacy = design.card(parent, R.drawable.ic_baseline_info_24, R.string.giang_privacy_title).apply { tag = "giang_privacy_title" }
         design.note(privacy, R.string.giang_privacy_note)

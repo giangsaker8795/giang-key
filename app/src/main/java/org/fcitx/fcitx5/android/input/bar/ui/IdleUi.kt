@@ -78,13 +78,12 @@ class IdleUi(
         iconRotation = 0f
     }
 
-    val giangBrandLabel = android.widget.TextView(ctx).apply {
-        text = "Giang.Pro.VN"
-        setTextColor(theme.altKeyTextColor)
-        textSize = 11f
-        typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-        isSingleLine = true
-        contentDescription = "Giang.Pro.VN"
+    // Không còn nhãn chữ Giang.Pro.VN trên thanh công cụ theo chốt 14/12:
+    // toàn bộ chiều ngang giữa nút logo và nút phải dành cho phím công cụ/gợi ý.
+    // Chữ Giang.Pro.VN chỉ còn trên phím cách và trong thiết lập.
+    val nextWordHost = android.widget.FrameLayout(ctx).apply {
+        visibility = View.GONE
+        contentDescription = "giang_next_word_host"
     }
 
     val hideKeyboardButton = ToolButton(ctx, R.drawable.ic_baseline_arrow_drop_down_24, theme)
@@ -131,8 +130,9 @@ class IdleUi(
             startOfParent()
             centerVertically()
         })
-        add(giangBrandLabel, lParams(wrapContent, wrapContent) {
+        add(nextWordHost, lParams(matchConstraints, matchParent) {
             after(menuButton)
+            before(hideKeyboardButton)
             centerVertically()
         })
         add(hideKeyboardButton, lParams(size, size) {
@@ -140,7 +140,7 @@ class IdleUi(
             centerVertically()
         })
         add(animator, lParams(matchConstraints, matchParent) {
-            after(giangBrandLabel)
+            after(menuButton)
             before(hideKeyboardButton)
             centerVertically()
         })
@@ -186,20 +186,27 @@ class IdleUi(
         if (isVoiceInput) {
             hideKeyboardButton.setIcon(R.drawable.ic_baseline_keyboard_voice_24)
             hideKeyboardButton.contentDescription = ctx.getString(R.string.switch_to_voice_input)
-            // Sóng neon vàng đồng chỉ là hiệu ứng nhìn trên thanh công cụ sau khi người dùng
-            // chủ động mở micro hệ thống; bản thân Giang Key không ghi âm và không lưu âm thanh.
-            // Chế độ nhẹ của Giang tắt ký hiệu sóng này để giảm việc vẽ lại không cần thiết.
-            giangBrandLabel.text = if (AppPrefs.getInstance().keyboard.giangLightMode.getValue()) {
-                "Giang.Pro.VN"
-            } else {
-                "♪ Giang.Pro.VN ♪"
-            }
         } else {
             hideKeyboardButton.setIcon(R.drawable.ic_baseline_arrow_drop_down_24)
             hideKeyboardButton.contentDescription = ctx.getString(R.string.hide_keyboard)
-            giangBrandLabel.text = "Giang.Pro.VN"
         }
         hideKeyboardButton.setOnClickListener(callback)
+    }
+
+    fun attachNextWordView(view: View) {
+        nextWordHost.removeAllViews()
+        nextWordHost.addView(
+            view,
+            android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+    }
+
+    fun setNextWordVisible(visible: Boolean) {
+        nextWordHost.visibility = if (visible) View.VISIBLE else View.GONE
+        animator.visibility = if (visible) View.GONE else View.VISIBLE
     }
 
     private fun clearAnimation() {

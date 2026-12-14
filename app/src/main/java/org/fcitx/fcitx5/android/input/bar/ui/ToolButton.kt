@@ -55,15 +55,40 @@ class ToolButton(context: Context) : CustomGestureView(context) {
     // Logo Giang không nhuộm màu theo theme: giữ nguyên sắc đen/vàng của ảnh mẫu ở kích thước nhỏ.
     fun setLogoIcon() {
         image.imageTintList = null
-        image.setPadding(dp(4), dp(4), dp(4), dp(4))
         image.scaleType = ImageView.ScaleType.FIT_CENTER
-        setIcon(R.drawable.giang_logo)
+        applyGiangLogoSettings()
+    }
+
+    fun applyGiangLogoSettings() {
+        val prefs = AppPrefs.getInstance().keyboard
+        val placement = prefs.giangLogoPlacement.getValue()
+        val showOnToolbar = placement == "toolbar" || placement == "both"
+        val opacity = prefs.giangLogoOpacity.getValue().coerceIn(0, 100)
+        image.alpha = opacity / 100f
+        val sizeDp = when (prefs.giangLogoSize.getValue()) {
+            "small" -> 2
+            "large" -> 7
+            else -> 4
+        }
+        image.setPadding(dp(sizeDp), dp(sizeDp), dp(sizeDp), dp(sizeDp))
+        if (!showOnToolbar) {
+            image.setImageBitmap(null)
+            return
+        }
+        val custom = org.fcitx.fcitx5.android.data.giang.GiangKeyboardLogoStore.decoded(context)
+        if (custom != null) {
+            image.setImageBitmap(custom)
+        } else {
+            image.imageTintList = null
+            setIcon(R.drawable.giang_logo)
+        }
     }
 
     fun iconAnimate(): ViewPropertyAnimator = image.animate()
 
     fun setIcon(@DrawableRes icon: Int) {
         image.imageResource = icon
+        image.alpha = 1f
     }
 
     fun setPressHighlightColor(@ColorInt color: Int) {

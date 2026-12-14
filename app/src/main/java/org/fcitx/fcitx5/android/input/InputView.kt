@@ -108,6 +108,11 @@ class InputView(
     private val kawaiiBar = KawaiiBarComponent()
     private val horizontalCandidate = HorizontalCandidateComponent()
     private val giangNextWord = GiangNextWordComponent()
+    private val giangVoiceStrip by lazy {
+        org.fcitx.fcitx5.android.input.voice.GiangVoiceStrip(context, service) {
+            hideGiangVoiceStrip()
+        }
+    }
     private val keyboardWindow = KeyboardWindow()
     private val symbolPicker = symbolPicker()
     private val emojiPicker = emojiPicker()
@@ -135,10 +140,20 @@ class InputView(
 
     fun showGiangNextWordSuggestions(previousWord: String) {
         giangNextWord.showFor(previousWord)
+        kawaiiBar.setGiangNextWordVisible(giangNextWord.view.visibility == View.VISIBLE)
     }
 
     fun hideGiangNextWordSuggestions() {
         giangNextWord.hide()
+        kawaiiBar.setGiangNextWordVisible(false)
+    }
+
+    fun showGiangVoiceStrip() {
+        giangVoiceStrip.show()
+    }
+
+    fun hideGiangVoiceStrip() {
+        giangVoiceStrip.hide()
     }
 
     private val keyboardPrefs = AppPrefs.getInstance().keyboard
@@ -284,9 +299,12 @@ class InputView(
             startOfParent()
             endOfParent()
         })
-        // Hàng gợi ý từ tiếp theo nằm ngay trên bàn phím với chiều cao cố định 40dp.
-        // Khi GONE, khung này thu về 0 nên không che phím và không làm nhảy bố cục.
-        add(giangNextWord.view, lParams(matchParent, dp(40)) {
+        // Gợi ý nằm ngay trên thanh công cụ (trong keyboardView), không còn hàng riêng
+        // phía trên bàn phím và không tăng chiều cao tổng thể.
+        kawaiiBar.attachGiangNextWordView(giangNextWord.view)
+        // Dải voice mỏng nằm ngay phía trên bàn phím; bàn phím vẫn hiện đầy đủ bên dưới.
+        // Khung nhập không bị che vì dải này nằm trong vùng bàn phím, không phải màn hình riêng.
+        add(giangVoiceStrip, lParams(matchParent, dp(56)) {
             above(keyboardView)
             centerHorizontally()
         })

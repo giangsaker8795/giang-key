@@ -144,6 +144,14 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
     }
 
+    fun showGiangVoiceStrip() {
+        inputView?.showGiangVoiceStrip()
+    }
+
+    fun hideGiangVoiceStrip() {
+        inputView?.hideGiangVoiceStrip()
+    }
+
     // InputMethodService không có requestPermissions()/onRequestPermissionsResult của Activity.
     // Xin quyền qua GiangMicPermissionActivity trong suốt rồi gọi callback khi được cấp.
     fun requestGiangVoicePermission(onGranted: () -> Unit) {

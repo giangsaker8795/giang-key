@@ -263,30 +263,38 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private var voiceInputSubtype: Pair<String, InputMethodSubtype>? = null
 
     private val switchToVoiceInputCallback = View.OnClickListener {
-        // Bảng nghe nằm ngay trong bàn phím (không chuyển sang IME giọng nói khác).
-        windowManager.attachWindow(org.fcitx.fcitx5.android.input.voice.GiangVoiceWindow())
+        // Dải voice mỏng đẩy ra ngay phía trên bàn phím; bàn phím vẫn hiện đầy đủ bên dưới.
+        service.showGiangVoiceStrip()
     }
 
     private val idleUi: IdleUi by lazy {
         IdleUi(context, theme, popup, commonKeyActionListener).apply {
-            menuButton.setOnClickListener {
-                when (idleUi.currentState) {
-                    IdleUi.State.Empty -> {
-                        isToolbarManuallyToggled = !expandToolbarByDefault
-                        evalIdleUiState(fromUser = true)
+            menuButton.apply {
+                setOnClickListener {
+                    when (idleUi.currentState) {
+                        IdleUi.State.Empty -> {
+                            isToolbarManuallyToggled = !expandToolbarByDefault
+                            evalIdleUiState(fromUser = true)
+                        }
+                        IdleUi.State.Toolbar -> {
+                            isToolbarManuallyToggled = expandToolbarByDefault
+                            evalIdleUiState(fromUser = true)
+                        }
+                        else -> {
+                            isToolbarManuallyToggled = !expandToolbarByDefault
+                            idleUi.updateState(IdleUi.State.Toolbar, fromUser = true)
+                        }
                     }
-                    IdleUi.State.Toolbar -> {
-                        isToolbarManuallyToggled = expandToolbarByDefault
-                        evalIdleUiState(fromUser = true)
-                    }
-                    else -> {
-                        isToolbarManuallyToggled = !expandToolbarByDefault
-                        idleUi.updateState(IdleUi.State.Toolbar, fromUser = true)
+                    if (clipboardTimeoutJob != null) {
+                        launchClipboardTimeoutJob()
                     }
                 }
-                // reset timeout timer (if present) when user switch layout
-                if (clipboardTimeoutJob != null) {
-                    launchClipboardTimeoutJob()
+                setOnLongClickListener {
+                    context.startActivity(
+                        android.content.Intent(context, org.fcitx.fcitx5.android.ui.main.MainActivity::class.java)
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                    true
                 }
             }
             hideKeyboardButton.apply {
@@ -411,6 +419,14 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             titleUi.removeExtension()
         }
         view.displayedChild = index
+    }
+
+    fun attachGiangNextWordView(nextWordView: View) {
+        idleUi.attachNextWordView(nextWordView)
+    }
+
+    fun setGiangNextWordVisible(visible: Boolean) {
+        idleUi.setNextWordVisible(visible)
     }
 
     override val view by lazy {

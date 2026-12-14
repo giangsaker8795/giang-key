@@ -177,6 +177,41 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             "giang_voice_language",
             "auto"
         )
+        val giangVoiceAutoPeriod = switch(
+            R.string.giang_voice_auto_period,
+            "giang_voice_auto_period",
+            false
+        )
+        val giangVoicePunctuationCommands = switch(
+            R.string.giang_voice_commands,
+            "giang_voice_punctuation_commands",
+            true
+        )
+        val giangVoiceBeep = switch(
+            R.string.giang_voice_beep,
+            "giang_voice_beep",
+            false
+        )
+        val giangVoiceHaptic = switch(
+            R.string.giang_voice_haptic,
+            "giang_voice_haptic",
+            true
+        )
+        val giangLogoPlacement = ManagedPreference.PString(
+            sharedPreferences,
+            "giang_logo_placement",
+            "toolbar"
+        ).apply { register() }
+        val giangLogoSize = ManagedPreference.PString(
+            sharedPreferences,
+            "giang_logo_size",
+            "medium"
+        ).apply { register() }
+        val giangLogoOpacity = ManagedPreference.PInt(
+            sharedPreferences,
+            "giang_logo_opacity",
+            100
+        ).apply { register() }
         val giangAdvancedTelex = switch(
             R.string.giang_advanced_telex,
             "giang_advanced_telex",

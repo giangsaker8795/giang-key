@@ -406,12 +406,34 @@ class TextKeyboard(
 
     override fun onInputMethodUpdate(ime: InputMethodEntry) {
         currentLanguageCode = ime.languageCode
-        // Nhịp B: bỏ nhãn "Unikey (Telex)"; phím cách hiện chữ Giang tự đặt trong thiết lập
-        // (mặc định Giang.Pro.VN, được để trống). Không lấy displayName/subMode nữa.
-        space.mainText.text = AppPrefs.getInstance().keyboard.giangSpacebarLabel.getValue()
-            .trim()
+        applyGiangSpacebarLogo()
         if (capsState != CapsState.None) {
             switchCapsState()
+        }
+    }
+
+    private fun applyGiangSpacebarLogo() {
+        val prefs = AppPrefs.getInstance().keyboard
+        val placement = prefs.giangLogoPlacement.getValue()
+        val showOnSpacebar = placement == "spacebar" || placement == "both"
+        val configured = prefs.giangSpacebarLabel.getValue().trim()
+        val custom = if (showOnSpacebar) {
+            org.fcitx.fcitx5.android.data.giang.GiangKeyboardLogoStore.decoded(context)
+        } else null
+        if (custom != null) {
+            val drawable = android.graphics.drawable.BitmapDrawable(resources, custom)
+            val sizeDp = when (prefs.giangLogoSize.getValue()) { "small" -> 18; "large" -> 30; else -> 24 }
+            val sizePx = (sizeDp * resources.displayMetrics.density).toInt()
+            drawable.setBounds(0, 0, sizePx, sizePx)
+            drawable.alpha = (prefs.giangLogoOpacity.getValue().coerceIn(0, 100) * 255 / 100)
+            space.mainText.text = ""
+            space.mainText.setCompoundDrawables(drawable, null, null, null)
+            space.mainText.compoundDrawablePadding = (4 * resources.displayMetrics.density).toInt()
+            space.mainText.alpha = 1f
+        } else {
+            space.mainText.setCompoundDrawables(null, null, null, null)
+            space.mainText.text = configured
+            space.mainText.alpha = 1f
         }
     }
 
