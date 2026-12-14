@@ -259,9 +259,15 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebugAndroidTest
+          ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
           echo '--- Built APK candidates ---'
           find app/build/outputs/apk -type f -name '*.apk' | sort
+          app_apk="$(find app/build/outputs/apk/debug -maxdepth 1 -type f -name '*-debug.apk' | sort | head -n 1)"
+          test_apk="$(find app/build/outputs/apk/androidTest/debug -maxdepth 1 -type f -name '*-debug-androidTest.apk' | sort | head -n 1)"
+          test -n "$app_apk"
+          test -n "$test_apk"
+          cp "$app_apk" app/build/outputs/apk/debug/app-x86_64-debug.apk
+          cp "$test_apk" app/build/outputs/apk/androidTest/debug/app-x86_64-debug-androidTest.apk
           test -f app/build/outputs/apk/debug/app-x86_64-debug.apk
           test -f app/build/outputs/apk/androidTest/debug/app-x86_64-debug-androidTest.apk
       - name: Create and boot Android emulator (API 36, x86_64)
