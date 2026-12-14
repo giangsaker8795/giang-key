@@ -90,9 +90,9 @@ jobs:
 
   build-release:
     name: Build Giang Key RELEASE đã ký (arm64)
-    # Chỉ chạy khi gắn tag v* (bản phát hành). Nhánh main thường chỉ chạy debug ở trên
-    # cho tới khi Chủ Tịch nhập đủ 4 secret ký trong GitHub Settings.
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Chạy cả trên main lẫn khi gắn tag v*: một lần chạy main phải xanh đủ DEBUG,
+    # RELEASE đã ký và kiểm thử máy ảo trước khi xét gắn thẻ phát hành. Publish vẫn
+    # chỉ chạy trên tag và phụ thuộc cả hai job này.
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     outputs:
@@ -207,7 +207,6 @@ jobs:
   android-ui-test:
     name: Kiểm thử Android trên máy ảo (API 36)
     needs: build-debug
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

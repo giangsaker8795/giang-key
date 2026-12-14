@@ -71,13 +71,9 @@ android {
 
     sourceSets {
         getByName("androidTest") {
-            res.srcDirs(
-                "src/androidTest/res",
-                "src/androidTest/resvalues",
-                "src/main/res/drawable",
-                "src/main/res/mipmap-anydpi",
-                "src/main/res/mipmap-anydpi-v26"
-            )
+            // res.srcDirs() mặc định đã gồm src/androidTest/res; qualifier mipmap-* phải nằm
+            // trong cây res này chứ không thể trỏ thẳng tới từng thư mục qualifier của main.
+            res.srcDirs("src/androidTest/resvalues")
         }
     }
 }
