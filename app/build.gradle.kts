@@ -83,12 +83,6 @@ android {
                 "src/main/res/drawable",
                 "src/androidTest/resvalues"
             )
-            res.exclude(
-                "**/ic_launcher.png",
-                "**/ic_launcher.xml",
-                "**/ic_launcher_round.png",
-                "**/ic_launcher_round.xml"
-            )
         }
     }
 }
