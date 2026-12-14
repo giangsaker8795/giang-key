@@ -253,7 +253,7 @@ jobs:
           # Giảm disk-size xuống 2G để emulator khởi động được mà không hạ tiêu chí kiểm thử.
           disk-size: 2G
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-accel
           script: |
             set -euo pipefail
             adb shell settings put secure default_input_method org.fcitx.fcitx5.android.debug/org.fcitx.fcitx5.android.input.FcitxInputMethodService || true
