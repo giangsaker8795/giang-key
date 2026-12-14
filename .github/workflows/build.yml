@@ -240,19 +240,19 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
             "platforms;android-36" "build-tools;36.1.0" "platform-tools" \
             "ndk;28.0.13004108" "cmake;3.31.6" \
-            "system-images;android-36;google_apis;x86_64"
-          test -d "$ANDROID_HOME/system-images/android-36/google_apis/x86_64"
+            "system-images;android-36;default;x86_64"
+          test -d "$ANDROID_HOME/system-images/android-36/default/x86_64"
       - name: Create and boot Android emulator (API 36, x86_64)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
           arch: x86_64
           profile: pixel_6
-          target: google_apis
+          target: default
           # Runner chỉ còn ~2,9GB trống; mặc định AVD cần ~7,3GB cho userdata partition.
           # Giảm disk-size xuống 2G để emulator khởi động được mà không hạ tiêu chí kiểm thử.
           disk-size: 2G
-          emulator-boot-timeout: 900
+          emulator-boot-timeout: 1800
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-accel
           script: |
             set -euo pipefail
