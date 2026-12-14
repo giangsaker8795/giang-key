@@ -70,7 +70,7 @@ android {
     }
 
     sourceSets {
-        getByName("debugAndroidTest") {
+        maybeCreate("debugAndroidTest") {
             res.srcDirs(
                 "src/androidTest/res",
                 "src/main/res/mipmap-anydpi",
