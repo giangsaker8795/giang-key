@@ -68,6 +68,29 @@ android {
         @Suppress("UnstableApiUsage")
         generateLocaleConfig = true
     }
+
+    sourceSets {
+        getByName("debugAndroidTest") {
+            res.srcDirs(
+                "src/androidTest/res",
+                "src/main/res/mipmap-anydpi",
+                "src/main/res/mipmap-anydpi-v26",
+                "src/main/res/mipmap-hdpi",
+                "src/main/res/mipmap-mdpi",
+                "src/main/res/mipmap-xhdpi",
+                "src/main/res/mipmap-xxhdpi",
+                "src/main/res/mipmap-xxxhdpi",
+                "src/main/res/drawable",
+                "src/androidTest/resvalues"
+            )
+            res.exclude(
+                "**/ic_launcher.png",
+                "**/ic_launcher.xml",
+                "**/ic_launcher_round.png",
+                "**/ic_launcher_round.xml"
+            )
+        }
+    }
 }
 
 fcitxComponent {
