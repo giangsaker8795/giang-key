@@ -240,13 +240,13 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
             "platforms;android-36" "build-tools;36.1.0" "platform-tools" \
             "ndk;28.0.13004108" "cmake;3.31.6" \
-            "system-images;android-36;google_apis;arm64-v8a"
-          test -d "$ANDROID_HOME/system-images/android-36/google_apis/arm64-v8a"
-      - name: Create and boot Android emulator (API 36, arm64)
+            "system-images;android-36;google_apis;x86_64"
+          test -d "$ANDROID_HOME/system-images/android-36/google_apis/x86_64"
+      - name: Create and boot Android emulator (API 36, x86_64)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
-          arch: arm64-v8a
+          arch: x86_64
           profile: pixel_6
           target: google_apis
           emulator-option: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim
