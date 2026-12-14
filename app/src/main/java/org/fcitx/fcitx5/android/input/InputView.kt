@@ -308,16 +308,16 @@ class InputView(
             giangOneHand == "left" || giangOneHand == "right" -> 0.82f
             else -> 1f
         }
-        keyboardView.updateLayoutParams<androidx.constraintlayout.widget.ConstraintLayout.LayoutParams> {
-            horizontalBias = when (giangOneHand) {
-                "left" -> 0f
-                "right" -> 1f
-                else -> 0.5f
-            }
-            if (widthFraction < 1f) {
-                matchConstraintPercentWidth = widthFraction
-            } else {
-                matchConstraintPercentWidth = 1f
+        // Lúc khởi tạo keyboardView chưa có parent nên không thể updateLayoutParams tại đây;
+        // giá trị một tay/nổi sẽ được áp ở lần gọi tiếp theo khi bàn phím đã gắn vào cửa sổ.
+        if (keyboardView.parent != null) {
+            keyboardView.updateLayoutParams<androidx.constraintlayout.widget.ConstraintLayout.LayoutParams> {
+                horizontalBias = when (giangOneHand) {
+                    "left" -> 0f
+                    "right" -> 1f
+                    else -> 0.5f
+                }
+                matchConstraintPercentWidth = if (widthFraction < 1f) widthFraction else 1f
             }
         }
         windowManager.view.updateLayoutParams {
