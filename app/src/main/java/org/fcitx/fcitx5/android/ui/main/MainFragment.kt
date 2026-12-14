@@ -325,6 +325,9 @@ class MainFragment : Fragment() {
             SettingsSearchItem(s(R.string.giang_next_word), s(R.string.giang_next_word_note), listOf("goi y tu tiep theo", "next word", "xoa du lieu hoc", "learned")) {
                 scrollToViewTag("giang_next_word")
             },
+            SettingsSearchItem(s(R.string.giang_logo_title), s(R.string.giang_logo_note), listOf("logo", "anh logo", "keyboard logo", "bieu tuong", "giang_logo_preview")) {
+                scrollToViewTag("giang_logo_preview")
+            },
             SettingsSearchItem(s(R.string.giang_appearance_title), s(R.string.giang_appearance_note), listOf("giao dien", "sang toi", "theme", "appearance")) {
                 open(SettingsRoute.Theme)
             },
