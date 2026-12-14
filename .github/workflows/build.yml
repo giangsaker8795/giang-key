@@ -249,7 +249,11 @@ jobs:
           arch: x86_64
           profile: pixel_6
           target: google_apis
-          emulator-option: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim
+          # Runner chỉ còn ~2,9GB trống; mặc định AVD cần ~7,3GB cho userdata partition.
+          # Giảm disk-size xuống 2G để emulator khởi động được mà không hạ tiêu chí kiểm thử.
+          disk-size: 2G
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             set -euo pipefail
             adb shell settings put secure default_input_method org.fcitx.fcitx5.android.debug/org.fcitx.fcitx5.android.input.FcitxInputMethodService || true
