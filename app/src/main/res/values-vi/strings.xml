@@ -293,6 +293,7 @@
     <string name="switch_to_voice_input">Chuyển sang nhập bằng giọng nói</string>
     <string name="hide_keyboard">Ẩn bàn phím</string>
     <string name="private_mode">Chế độ riêng tư (nhấn để ẩn/hiện thanh công cụ)</string>
+    <string name="private_mode_button">Chế độ riêng tư</string>
     <string name="hide_toolbar">Ẩn thanh công cụ</string>
     <string name="expand_toolbar">Mở rộng thanh công cụ</string>
     <string name="back_to_keyboard">Quay lại bàn phím</string>

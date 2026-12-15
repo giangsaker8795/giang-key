@@ -293,6 +293,7 @@
     <string name="switch_to_voice_input">Switch to voice input</string>
     <string name="hide_keyboard">Hide keyboard</string>
     <string name="private_mode">Private mode (tap to toggle toolbar)</string>
+    <string name="private_mode_button">Private mode</string>
     <string name="hide_toolbar">Hide toolbar</string>
     <string name="expand_toolbar">Expand toolbar</string>
     <string name="back_to_keyboard">Back to keyboard</string>

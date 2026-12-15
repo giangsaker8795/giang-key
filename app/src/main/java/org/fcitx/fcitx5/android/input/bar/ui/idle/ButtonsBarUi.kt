@@ -45,6 +45,14 @@ class ButtonsBarUi(override val ctx: Context, private val theme: Theme) : Ui {
         flexRoot.addView(it, FlexboxLayout.LayoutParams(size, size))
     }
 
+    // Chế độ riêng tư kiểu ảnh mẫu: kính/mũ riêng tư ở đầu hàng công cụ.
+    // Bật/tắt do IdleUi/KawaiiBar quyết định (ô mật khẩu/no-personalized-learning);
+    // nút này chỉ là bề mặt hiển thị trong hàng chức năng nhanh.
+    val privateButton = toolButton(R.drawable.ic_view_private).apply {
+        contentDescription = ctx.getString(R.string.private_mode_button)
+        visibility = android.view.View.GONE
+    }
+
     val undoButton = toolButton(R.drawable.ic_baseline_undo_24).apply {
         contentDescription = ctx.getString(R.string.undo)
     }
@@ -63,6 +71,10 @@ class ButtonsBarUi(override val ctx: Context, private val theme: Theme) : Ui {
 
     val moreButton = toolButton(R.drawable.ic_baseline_more_horiz_24).apply {
         contentDescription = ctx.getString(R.string.status_area)
+    }
+
+    fun setPrivateButtonVisible(visible: Boolean) {
+        privateButton.visibility = if (visible) android.view.View.VISIBLE else android.view.View.GONE
     }
 
 }

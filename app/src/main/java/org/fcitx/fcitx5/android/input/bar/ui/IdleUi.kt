@@ -154,6 +154,9 @@ class IdleUi(
     fun privateMode(activate: Boolean = true) {
         if (activate == inPrivate) return
         inPrivate = activate
+        // Ảnh mẫu: nút riêng tư đứng đầu hàng chức năng khi đang ở chế độ riêng tư,
+        // còn nút logo trái giữ vai mở/thu thanh công cụ như trước.
+        buttonsUi.setPrivateButtonVisible(activate)
         updateMenuButtonIcon()
         updateMenuButtonContentDescription()
         updateMenuButtonRotation(instant = true)
