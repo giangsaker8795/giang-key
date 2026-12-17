@@ -42,7 +42,8 @@ internal class KeyboardPanelCoordinator(
         }
         hideEmojiPanel()
         hideClipboardPanel()
-        keyboardSurface.visibility = View.GONE
+        // Voice strip covers only the toolbar row; keyboard stays visible.
+        keyboardSurface.visibility = View.VISIBLE
         panel.visibility = View.VISIBLE
         syncSuggestions()
         onPanelChanged(KeyboardPanel.SPEECH)

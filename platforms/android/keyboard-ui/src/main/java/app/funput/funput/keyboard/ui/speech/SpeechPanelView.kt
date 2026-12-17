@@ -33,7 +33,7 @@ internal class SpeechPanelView(context: Context) : KeyboardPanelComposeView(cont
         motionVisible = mutableStateOf(false)
         setContent {
             palette?.let { colors -> style?.let {
-                SpeechPanelContent(state, colors, it, isMotionVisible, ::dispatch)
+                SpeechStripContent(state, colors, it, isMotionVisible, ::dispatch)
             } }
         }
     }
@@ -60,6 +60,12 @@ internal class SpeechPanelView(context: Context) : KeyboardPanelComposeView(cont
 
     private fun updateMotionVisibility() {
         motionVisible?.value = isAttachedToWindow && isShown && windowVisibility == VISIBLE
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        // Voice strip: top padding (6dp) + toolbar row (34dp), keyboard stays visible below.
+        val stripHeight = (40 * resources.displayMetrics.density).toInt()
+        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(stripHeight, MeasureSpec.EXACTLY))
     }
 
     fun submit(value: SpeechPanelState) { state = value }

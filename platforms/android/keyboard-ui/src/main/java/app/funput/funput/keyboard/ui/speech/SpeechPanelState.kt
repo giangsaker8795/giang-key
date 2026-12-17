@@ -15,3 +15,11 @@ data class SpeechPanelState(
 enum class SpeechPanelStage { PREPARING, LISTENING, FINALIZING, ERROR }
 
 enum class SpeechPanelAction { STOP, CANCEL, RETRY, OPEN_SETUP }
+
+/** Primary strip action per stage; null while preparing/finalizing. */
+internal fun speechStripPrimaryAction(state: SpeechPanelState): SpeechPanelAction? = when {
+    state.stage == SpeechPanelStage.LISTENING -> SpeechPanelAction.STOP
+    state.stage == SpeechPanelStage.ERROR && state.canOpenSetup -> SpeechPanelAction.OPEN_SETUP
+    state.stage == SpeechPanelStage.ERROR && state.canRetry -> SpeechPanelAction.RETRY
+    else -> null
+}
