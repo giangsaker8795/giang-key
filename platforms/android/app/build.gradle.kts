@@ -23,7 +23,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "app.funput.funput"
+        applicationId = "vn.giang.key"
         minSdk = 26
         targetSdk = 37
         // deploy-android.yml passes both: the marketing version you type when you run
@@ -69,10 +69,10 @@ android {
             // Install beside a Play-signed app for device acceptance without replacing its data.
             if (providers.gradleProperty("funput.speechTestApp").orNull.toBoolean()) {
                 applicationIdSuffix = ".speechtest"
-                resValue("string", "app_name", "Funput Speech Test")
-                resValue("string", "funput_ime_name", "Funput Speech Test")
+                resValue("string", "app_name", "Giang Key Speech Test")
+                resValue("string", "funput_ime_name", "Giang Key Speech Test")
             }
-            resValue("string", "debug_application_id", "app.funput.funput${applicationIdSuffix.orEmpty()}")
+            resValue("string", "debug_application_id", "vn.giang.key${applicationIdSuffix.orEmpty()}")
         }
         release {
             optimization {

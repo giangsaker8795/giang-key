@@ -15,7 +15,7 @@ data class RustAndroidTarget(
  */
 val rustAndroidTargets = listOf(
     RustAndroidTarget("Arm64", "aarch64-linux-android", "arm64-v8a"),
-    RustAndroidTarget("Armv7", "armv7-linux-androideabi", "armeabi-v7a"),
+    // Giang Key: arm64 (phone) + x86_64 (emulator) only, lighter build/APK.
     RustAndroidTarget("X8664", "x86_64-linux-android", "x86_64"),
 )
 

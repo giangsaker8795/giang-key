@@ -21,8 +21,6 @@ import app.funput.funput.ui.navigation.AppNavDisplay
 import app.funput.funput.ui.navigation.AppTabBar
 import app.funput.funput.ui.navigation.TopLevelDestination
 import app.funput.funput.ui.navigation.rememberAppNavigator
-import app.funput.funput.ui.news.NewsRoute
-import app.funput.funput.ui.news.rememberNewsModel
 import app.funput.funput.ui.settings.dictionary.PersonalDictionaryRoute
 import app.funput.funput.ui.settings.enterkey.EnterKeyRoute
 import app.funput.funput.ui.settings.pages.SettingsPage
@@ -41,7 +39,6 @@ fun FunputApp() {
     val scope = rememberCoroutineScope()
     val darkTheme = settings.appearanceMode.resolveDarkTheme(isSystemInDarkTheme())
     val navigator = rememberAppNavigator()
-    val news = rememberNewsModel()
     val customThemeStore = remember(context) { context.customKeyboardThemeStore() }
     val themeRepository = remember(customThemeStore) { installedThemeRepository(customThemeStore) }
     val customThemeServices =
@@ -113,7 +110,6 @@ fun FunputApp() {
                         tabBar = { AppTabBar(navigator) },
                     )
                 }
-                AppDestination.NEWS -> NewsRoute(news, tabBar = { AppTabBar(navigator) })
                 AppDestination.ME -> MeRoute(
                     onOpenData = { navigator.navigate(AppDestination.DATA) },
                     onOpenLicenses = { navigator.navigate(AppDestination.THIRD_PARTY_LICENSES) },

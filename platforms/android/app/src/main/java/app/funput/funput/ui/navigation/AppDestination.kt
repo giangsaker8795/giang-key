@@ -11,7 +11,6 @@ internal enum class TopLevelDestination {
     KEYBOARD,
     SHORTCUTS,
     APPEARANCE,
-    NEWS,
     ME,
     ;
 
@@ -45,7 +44,6 @@ internal enum class AppDestination(val tab: TopLevelDestination, val depth: Int)
     SHORTCUTS(tab = TopLevelDestination.SHORTCUTS, depth = 0),
     THEME_GALLERY(tab = TopLevelDestination.APPEARANCE, depth = 0),
     CREATE_CUSTOM_THEME(tab = TopLevelDestination.APPEARANCE, depth = 1),
-    NEWS(tab = TopLevelDestination.NEWS, depth = 0),
     ME(tab = TopLevelDestination.ME, depth = 0),
     DATA(tab = TopLevelDestination.ME, depth = 1),
     THIRD_PARTY_LICENSES(tab = TopLevelDestination.ME, depth = 1),

@@ -37,11 +37,6 @@ internal val TopLevelDestination.ui: TopLevelDestinationUi
             icon = FunputTabIcons.Appearance,
             selectedIcon = FunputTabIcons.AppearanceSelected,
         )
-        TopLevelDestination.NEWS -> TopLevelDestinationUi(
-            label = R.string.nav_news,
-            icon = FunputTabIcons.News,
-            selectedIcon = FunputTabIcons.NewsSelected,
-        )
         TopLevelDestination.ME -> TopLevelDestinationUi(
             label = R.string.nav_me,
             icon = FunputTabIcons.Me,

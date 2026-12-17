@@ -1,0 +1,83 @@
+# Giang Key (Funput cá nhân hoá) — build APK debug trên GitLab CI
+# Tiết kiệm phút free 400/tháng: chỉ chạy khi bấm tay (Run pipeline)
+# hoặc đẩy tag v*. Push thường không chạy gì.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_TAG =~ /^v/'
+    - when: never
+
+stages:
+  - build
+
+variables:
+  GIT_DEPTH: "1"
+  ANDROID_HOME: "$CI_PROJECT_DIR/.android-sdk"
+  ANDROID_SDK_ROOT: "$CI_PROJECT_DIR/.android-sdk"
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  CARGO_HOME: "$CI_PROJECT_DIR/.cargo"
+  RUSTUP_HOME: "$CI_PROJECT_DIR/.rustup"
+  CMDLINE_TOOLS_ZIP: "commandlinetools-linux-11076708_latest.zip"
+
+build-debug:
+  stage: build
+  image: eclipse-temurin:21-jdk-jammy
+  timeout: 1h
+  interruptible: true
+  cache:
+    key:
+      files:
+        - platforms/android/gradle/wrapper/gradle-wrapper.properties
+    paths:
+      - .gradle/caches/
+      - .gradle/wrapper/
+      - .android-sdk/
+      - .cargo/registry/
+      - .rustup/
+  before_script:
+    - |
+      set -euo pipefail
+      apt-get update -qq
+      apt-get install -y -qq unzip curl git build-essential > /dev/null
+      if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+        mkdir -p "$ANDROID_HOME/cmdline-tools"
+        curl -fsSL -o /tmp/cmdline-tools.zip \
+          "https://dl.google.com/android/repository/$CMDLINE_TOOLS_ZIP"
+        unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+        mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+        rm -f /tmp/cmdline-tools.zip
+      fi
+      yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+        --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
+      "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
+        "platforms;android-37.2" "build-tools;37.0.0" "platform-tools" \
+        "ndk;29.0.14206865"
+      if [ ! -x "$CARGO_HOME/bin/rustup" ]; then
+        curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+      fi
+      export PATH="$CARGO_HOME/bin:$PATH"
+      rustup target add aarch64-linux-android x86_64-linux-android
+      java -version
+      rustc --version
+  script:
+    - cd platforms/android
+    - chmod +x gradlew
+    - ./gradlew --no-daemon :app:assembleDebug --console=plain
+    - |
+      set -euo pipefail
+      apk="app/build/outputs/apk/debug/app-debug.apk"
+      test -f "$apk"
+      mkdir -p "$CI_PROJECT_DIR/dist"
+      cp "$apk" "$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
+      ls -lh "$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
+      sha256sum "$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
+      "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump permissions "$apk" || true
+      if "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump permissions "$apk" | grep -q INTERNET; then
+        echo "FAIL: APK con quyen INTERNET"; exit 1
+      fi
+      echo "OK: khong quyen INTERNET"
+  artifacts:
+    name: "giang-key-debug-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - dist/GiangKey-DEBUG.apk
+    expire_in: 30 days

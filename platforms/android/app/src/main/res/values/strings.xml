@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <string name="app_name">Funput</string>
+    <string name="app_name">Giang Key</string>
     <string name="settings_keyboard_hero_hint">Chạm để đổi giao diện bàn phím</string>
     <string name="settings_section_typing">Gõ tiếng Việt</string>
     <string name="settings_section_layout">Bố cục và kích thước</string>
@@ -10,12 +10,12 @@
     <string name="settings_smart_gestures_summary">Gõ đúp phím cách để chấm câu, giữ phím cách rồi kéo để di chuyển con trỏ mọi hướng, vuốt trái phím xóa để xóa cả từ.</string>
     <string name="settings_letter_return_title">Tự về bảng chữ</string>
     <string name="settings_letter_return_summary">Gõ dấu câu ở bảng ký hiệu rồi bấm cách để quay lại bảng chữ cái.</string>
-    <string name="settings_keyboard_setup_enable_action">Bật Funput</string>
+    <string name="settings_keyboard_setup_enable_action">Bật Giang Key</string>
     <string name="settings_keyboard_setup_select_action">Chọn bàn phím</string>
-    <string name="settings_keyboard_setup_heading">Thiết lập Funput</string>
+    <string name="settings_keyboard_setup_heading">Thiết lập Giang Key</string>
     <string name="settings_keyboard_setup_progress">Bước %1$d trên 2</string>
-    <string name="settings_keyboard_setup_step_enable">Bật Funput trong bàn phím</string>
-    <string name="settings_keyboard_setup_step_select">Chọn Funput khi gõ</string>
+    <string name="settings_keyboard_setup_step_enable">Bật Giang Key trong bàn phím</string>
+    <string name="settings_keyboard_setup_step_select">Chọn Giang Key khi gõ</string>
     <string name="settings_input_method_title">Kiểu gõ</string>
     <string name="settings_number_row_title">Hàng phím số</string>
     <string name="settings_number_row_summary">Hiển thị các số từ 0 đến 9 với các kiểu Telex. VNI luôn cần hàng số để nhập dấu.</string>
@@ -177,13 +177,13 @@
     <string name="settings_personal_suggestions_title">Gợi ý từ</string>
     <string name="settings_personal_suggestions_description">Gợi ý từ đã học trên thiết bị và từ điển tiếng Anh đi kèm.</string>
     <string name="settings_personal_suggestions_reset_title">Xóa các từ đã học?</string>
-    <string name="settings_personal_suggestions_reset_body">Funput sẽ xóa toàn bộ từ cá nhân đã học trên thiết bị này. Từ điển tiếng Anh đi kèm vẫn được giữ lại.</string>
+    <string name="settings_personal_suggestions_reset_body">Giang Key sẽ xóa toàn bộ từ cá nhân đã học trên thiết bị này. Từ điển tiếng Anh đi kèm vẫn được giữ lại.</string>
     <string name="settings_personal_suggestions_reset_confirm">Xóa từ</string>
     <string name="settings_clipboard_section">Clipboard</string>
     <string name="settings_clipboard_enabled_title">Lưu lịch sử bảng nhớ tạm</string>
     <string name="settings_clipboard_enabled_summary">Lưu lịch sử trên thiết bị. Tắt để dừng mọi ghi nhận mới.</string>
     <string name="settings_clipboard_capture_title">Lưu mọi nội dung sao chép</string>
-    <string name="settings_clipboard_capture_summary">Ghi cả copy/cut hệ thống khi Funput là bàn phím đang chọn. Có thể gồm mật khẩu hoặc OTP nếu app không đánh dấu nhạy cảm.</string>
+    <string name="settings_clipboard_capture_summary">Ghi cả copy/cut hệ thống khi Giang Key là bàn phím đang chọn. Có thể gồm mật khẩu hoặc OTP nếu app không đánh dấu nhạy cảm.</string>
     <string name="settings_clipboard_expiry_title">Tự xoá sau</string>
     <string name="settings_clipboard_expiry_summary">Mục đã ghim không bao giờ tự xoá</string>
     <string name="settings_clipboard_expiry_hour">1 giờ</string>
@@ -197,10 +197,10 @@
     <string name="settings_clipboard_clear_dialog_body">Xoá ngay lập tức, kể cả những mục đã ghim.</string>
     <string name="settings_clipboard_clear_dialog_cancel">Giữ lại</string>
     <string name="settings_section_hardware_keyboard">Bàn phím rời</string>
-    <string name="settings_hardware_keyboard_show_title">Hiện Funput khi có bàn phím rời</string>
+    <string name="settings_hardware_keyboard_show_title">Hiện Giang Key khi có bàn phím rời</string>
     <string name="settings_hardware_keyboard_show_summary">Android mặc định ẩn bàn phím trên màn hình khi đã kết nối bàn phím rời.</string>
     <string name="settings_hardware_keyboard_hotkey_title">Alt + Space để hiện hoặc ẩn</string>
-    <string name="settings_hardware_keyboard_hotkey_summary">Nhấn trên bàn phím rời để hiện hoặc ẩn Funput. Khi tắt, Alt + Space gõ dấu cách.</string>
+    <string name="settings_hardware_keyboard_hotkey_summary">Nhấn trên bàn phím rời để hiện hoặc ẩn Giang Key. Khi tắt, Alt + Space gõ dấu cách.</string>
     <string name="settings_hardware_keyboard_tile_title">Nút trên Trung tâm điều khiển</string>
     <string name="settings_hardware_keyboard_tile_summary">Thêm nút bật hoặc tắt nhanh bàn phím ảo khi đang ở xa bàn phím rời.</string>
     <string name="settings_hardware_keyboard_tile_added">Đã thêm nút vào Trung tâm điều khiển</string>
@@ -257,7 +257,7 @@
     <string name="shortcuts_add">Thêm gõ tắt</string>
     <string name="shortcuts_enabled">Bật gõ tắt</string>
     <string name="shortcuts_enabled_summary">Gõ chữ tắt rồi dấu cách hoặc dấu câu để thay bằng nội dung đầy đủ.</string>
-    <string name="shortcuts_reopen_hint">Thay đổi có hiệu lực khi mở lại bàn phím Funput.</string>
+    <string name="shortcuts_reopen_hint">Thay đổi có hiệu lực khi mở lại bàn phím Giang Key.</string>
     <string name="shortcuts_search">Tìm chữ tắt hoặc nội dung</string>
     <string name="shortcuts_clear_search">Xoá tìm kiếm</string>
     <string name="shortcuts_list_count">%1$d gõ tắt</string>
@@ -307,7 +307,7 @@
     <string name="settings_enter_key_empty_body">Chọn ứng dụng nhắn tin để phím Enter gửi tin ngay, không cần chạm vào nút gửi.</string>
     <string name="settings_enter_key_add">Thêm ứng dụng</string>
     <string name="settings_enter_key_suggestions_title">Gợi ý</string>
-    <string name="settings_enter_key_suggestion_summary">Đã kiểm tra với Funput</string>
+    <string name="settings_enter_key_suggestion_summary">Đã kiểm tra với Giang Key</string>
     <string name="settings_enter_key_suggestion_add">Thêm</string>
     <string name="settings_enter_key_suggestion_add_description">Thêm %1$s</string>
     <string name="settings_enter_key_not_installed">Chưa cài trên máy này</string>
@@ -316,7 +316,7 @@
     <string name="settings_enter_key_hold_summary">Xuống dòng khi phím Enter đang là nút gửi.</string>
     <string name="settings_enter_key_shift_title">Shift + Enter trên bàn phím rời</string>
     <string name="settings_enter_key_shift_summary">Xuống dòng khi gõ bằng bàn phím rời.</string>
-    <string name="settings_enter_key_new_line_footer">Mỗi ứng dụng tự quyết định phím Enter làm gì. Funput chỉ ra lệnh gửi tin trong những ứng dụng bạn chọn.</string>
+    <string name="settings_enter_key_new_line_footer">Mỗi ứng dụng tự quyết định phím Enter làm gì. Giang Key chỉ ra lệnh gửi tin trong những ứng dụng bạn chọn.</string>
     <string name="settings_enter_key_remove">Bỏ</string>
     <string name="settings_enter_key_remove_title">Bỏ %1$s?</string>
     <string name="settings_enter_key_remove_body">Phím Enter trong %1$s sẽ xuống dòng như trước.</string>
