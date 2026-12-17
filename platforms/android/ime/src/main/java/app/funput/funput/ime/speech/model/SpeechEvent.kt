@@ -6,4 +6,6 @@ internal sealed interface SpeechEvent {
     data class Partial(val text: String) : SpeechEvent
     data class Final(val text: String) : SpeechEvent
     data class Failure(val code: Int) : SpeechEvent
+    /** Recognizer input level, normalized to 0..1; drives the toolbar voice wave. */
+    data class AudioLevel(val level: Float) : SpeechEvent
 }

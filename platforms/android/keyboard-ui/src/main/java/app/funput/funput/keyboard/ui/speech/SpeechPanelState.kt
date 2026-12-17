@@ -7,6 +7,8 @@ data class SpeechPanelState(
     val stage: SpeechPanelStage = SpeechPanelStage.PREPARING,
     val language: KeyboardLanguage = KeyboardLanguage.VIETNAMESE,
     val preview: String = "",
+    /** Real recognizer input level 0..1; the in-toolbar wave follows the voice. */
+    val audioLevel: Float = 0f,
     val message: String? = null,
     val canRetry: Boolean = false,
     val canOpenSetup: Boolean = false,

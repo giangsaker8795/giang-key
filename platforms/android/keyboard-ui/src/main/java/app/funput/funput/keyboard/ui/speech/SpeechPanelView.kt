@@ -63,8 +63,9 @@ internal class SpeechPanelView(context: Context) : KeyboardPanelComposeView(cont
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        // Voice strip: top padding (6dp) + toolbar row (34dp), keyboard stays visible below.
-        val stripHeight = (40 * resources.displayMetrics.density).toInt()
+        // In-toolbar voice row: exactly the toolbar band (34dp) + its 4dp gap, occupying
+        // the toolbar's own place instead of covering it; keyboard stays visible below.
+        val stripHeight = (38 * resources.displayMetrics.density).toInt()
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(stripHeight, MeasureSpec.EXACTLY))
     }
 

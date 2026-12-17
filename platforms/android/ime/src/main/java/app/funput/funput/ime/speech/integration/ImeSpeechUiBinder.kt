@@ -49,7 +49,7 @@ internal class ImeSpeechUiBinder(private val port: SpeechUiPort) {
                 SpeechPhase.PREPARING -> SpeechPanelStage.PREPARING
                 SpeechPhase.LISTENING -> SpeechPanelStage.LISTENING
                 else -> SpeechPanelStage.FINALIZING
-            }, language = language, preview = state.preview))
+            }, language = language, preview = state.preview, audioLevel = state.audioLevel))
         }
     }
 

@@ -18,7 +18,8 @@ internal class MlKitResponseMapper {
         is SpeechRecognizerResponse.CompletedResponse ->
             if (finalSeen) null else SpeechEvent.Failure(Platform.ERROR_NO_MATCH)
         is SpeechRecognizerResponse.ErrorResponse -> SpeechEvent.Failure(MlKitSpeech.errorCode(response.e))
-        // Added in 1.0.0-alpha2. The mic UI does not react to input level, so it is dropped here.
-        is SpeechRecognizerResponse.AudioLevelResponse -> null
+        // audioLevel is scaled 0..100; the toolbar wave reacts to the real voice level.
+        is SpeechRecognizerResponse.AudioLevelResponse ->
+            SpeechEvent.AudioLevel(response.audioLevel.coerceIn(0, 100) / 100f)
     }
 }

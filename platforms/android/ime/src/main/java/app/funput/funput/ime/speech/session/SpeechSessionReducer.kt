@@ -61,6 +61,8 @@ internal object SpeechSessionReducer {
             else -> SpeechTransition(state.copy(phase = SpeechPhase.COMMITTING, preview = ""),
                 listOf(SpeechEffect.Commit(event.text.trim())))
         }
+        is SpeechEvent.AudioLevel -> SpeechTransition(
+            state.copy(audioLevel = event.level.coerceIn(0f, 1f)))
         is SpeechEvent.Failure -> fail(SpeechError.BACKEND, event.code)
     }
 

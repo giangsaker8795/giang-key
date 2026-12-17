@@ -26,6 +26,7 @@ internal enum class SpeechError {
 internal data class SpeechSessionState(
     val phase: SpeechPhase = SpeechPhase.IDLE,
     val preview: String = "",
+    val audioLevel: Float = 0f,
     val error: SpeechError? = null,
     val backendErrorCode: Int? = null,
     val sessionId: Long = 0,

@@ -43,7 +43,7 @@ class MlKitMappingTest {
     @Test fun responsesBecomeSessionEvents() {
         val mapper = MlKitResponseMapper()
         assertEquals(SpeechEvent.Partial("chiều nay"), mapper.map(R.PartialTextResponse("chiều nay")))
-        assertNull(mapper.map(R.AudioLevelResponse(42)))
+        assertEquals(SpeechEvent.AudioLevel(0.42f), mapper.map(R.AudioLevelResponse(42)))
         assertEquals(SpeechEvent.Final("chiều nay gặp"), mapper.map(final("chiều nay gặp")))
         assertNull(mapper.map(R.CompletedResponse))
     }
