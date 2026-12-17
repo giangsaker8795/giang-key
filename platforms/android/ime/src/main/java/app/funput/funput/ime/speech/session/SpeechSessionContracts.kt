@@ -5,6 +5,9 @@ internal data class SpeechEditorAnchor(val generation: Long, val revision: Long,
 internal interface SpeechEditorGateway {
     fun prepareAnchor(listener: (SpeechEditorAnchor?) -> Unit): SpeechCancellation
     fun isValid(anchor: SpeechEditorAnchor): Boolean
+    /** Mẫu A: partial transcript as composing text straight in the input field. */
+    fun preview(anchor: SpeechEditorAnchor, text: String): Boolean
+    fun clearPreview(anchor: SpeechEditorAnchor): Boolean
     fun commit(anchor: SpeechEditorAnchor, text: String): Boolean
 }
 

@@ -88,6 +88,11 @@ internal class ImeTypingHandler(
     /** Composition has already finished during anchor preparation; speech is never authored input. */
     fun commitVoice(text: String): Boolean = text.isNotEmpty() && execute(ImeEditCommand.CommitText(text))
 
+    /** Partial transcript straight into the input field as composing text (Mẫu A). */
+    fun previewVoice(text: String): Boolean = execute(ImeEditCommand.SetComposingText(text))
+
+    fun clearVoicePreview(): Boolean = execute(ImeEditCommand.ClearComposingText)
+
     private fun execute(command: ImeEditCommand) = editor.execute(connection(), command)
 
     private companion object {

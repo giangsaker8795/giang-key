@@ -17,7 +17,7 @@ class SpeechSpikeLifecycleTest {
     }
 
     @Test
-    fun `partials replace preview without editing`() {
+    fun `partials compose straight into the input without committing`() {
         val f = SpeechSpikeFixture()
         val recording = f.start()
         recording.emit(SpeechEvent.Ready)
@@ -25,7 +25,10 @@ class SpeechSpikeLifecycleTest {
         recording.emit(SpeechEvent.Partial("Xin chào Hà Nội"))
         assertEquals(SpeechPhase.LISTENING, f.controller.state.phase)
         assertEquals("Xin chào Hà Nội", f.controller.state.preview)
+        assertEquals(listOf("xin chao", "Xin chào Hà Nội"), f.editor.previews)
         assertEquals(0, f.editor.commitAttempts)
+        f.controller.cancel()
+        assertEquals(1, f.editor.previewClears)
     }
 
     @Test

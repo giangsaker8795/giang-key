@@ -8,6 +8,12 @@ internal sealed interface ImeEditCommand {
         }
     }
 
+    /** Live voice preview in the input field; replaced by the final commit. */
+    data class SetComposingText(val text: String) : ImeEditCommand
+
+    /** Remove the voice preview without committing it (cancel/error). */
+    data object ClearComposingText : ImeEditCommand
+
     data object DeleteBackward : ImeEditCommand
 
     /** Backspace as a key press, for editors that keep no text for [DeleteBackward] to edit. */

@@ -57,10 +57,33 @@ internal class ImeSpeechEditorGateway(
         return available() && tracker.matches(anchor)
     }
 
-    override fun commit(anchor: SpeechEditorAnchor, text: String): Boolean {
+    override fun preview(anchor: SpeechEditorAnchor, text: String): Boolean {
         if (!isValid(anchor)) return false
+        tracker.beginComposing(anchor, text)
+        val shown = session.actionHandler.previewVoiceText(text)
+        if (!shown) tracker.endComposing(anchor)
+        return shown
+    }
+
+    override fun clearPreview(anchor: SpeechEditorAnchor): Boolean {
+        val cleared = session.actionHandler.clearVoicePreview()
+        tracker.endComposing(anchor)
+        return cleared
+    }
+
+    override fun commit(anchor: SpeechEditorAnchor, text: String): Boolean {
+        if (!isValid(anchor)) {
+            clearPreview(anchor)
+            return false
+        }
+        // commitText replaces the composing preview in place.
         val committed = session.actionHandler.commitVoiceText(text)
-        if (committed) session.editorRuntime.updateCapitalization(preserveCapsLock = false)
+        if (committed) {
+            tracker.endComposing(anchor)
+            session.editorRuntime.updateCapitalization(preserveCapsLock = false)
+        } else {
+            clearPreview(anchor)
+        }
         return committed
     }
 }

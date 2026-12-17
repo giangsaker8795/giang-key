@@ -96,6 +96,8 @@ internal class ImeKeyActionHandler(
     fun onEmojiSelected(emoji: String) = typing.commitExternal(emoji)
     fun onClipboardSelected(text: String) = typing.commitExternal(text)
     fun commitVoiceText(text: String): Boolean = typing.commitVoice(text)
+    fun previewVoiceText(text: String): Boolean = typing.previewVoice(text)
+    fun clearVoicePreview(): Boolean = typing.clearVoicePreview()
 
     fun finish() {
         composition.finish(connection())

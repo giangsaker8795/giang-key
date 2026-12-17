@@ -15,6 +15,11 @@ internal class InputConnectionEditor {
 
         return when (command) {
             is ImeEditCommand.CommitText -> connection.commitText(command.text, CursorAfterText)
+            is ImeEditCommand.SetComposingText ->
+                connection.setComposingText(command.text, CursorAfterText)
+            ImeEditCommand.ClearComposingText ->
+                connection.setComposingText("", CursorAfterText) &&
+                    connection.finishComposingText()
             ImeEditCommand.DeleteBackward -> deleteBackward(connection)
             ImeEditCommand.PressDeleteKey -> sendAndroidKeyEventStroke(connection, KeyEventStroke.Delete)
             is ImeEditCommand.DeleteSurrounding -> deleteSurrounding(connection, command.beforeLength)

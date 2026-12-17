@@ -69,6 +69,8 @@ internal class SpikeRecording(
 internal class SpikeEditor : SpeechEditorGateway {
     var anchor: SpeechEditorAnchor? = SpeechEditorAnchor(1, 0, 0)
     val commits = mutableListOf<String>()
+    val previews = mutableListOf<String>()
+    var previewClears = 0
     var commitAttempts = 0
     var accepts = true
     var onCommit: () -> Unit = {}
@@ -88,6 +90,17 @@ internal class SpikeEditor : SpeechEditorGateway {
 
     override fun isValid(anchor: SpeechEditorAnchor): Boolean {
         onValidate()
+        return this.anchor == anchor
+    }
+
+    override fun preview(anchor: SpeechEditorAnchor, text: String): Boolean {
+        if (this.anchor != anchor) return false
+        previews += text
+        return true
+    }
+
+    override fun clearPreview(anchor: SpeechEditorAnchor): Boolean {
+        previewClears++
         return this.anchor == anchor
     }
 

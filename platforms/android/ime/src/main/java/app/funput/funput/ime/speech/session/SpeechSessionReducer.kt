@@ -15,6 +15,7 @@ internal sealed interface SpeechEffect {
     data object AwaitFinal : SpeechEffect
     data object Ready : SpeechEffect
     data object Abort : SpeechEffect
+    data class Preview(val text: String) : SpeechEffect
     data class Commit(val text: String) : SpeechEffect
 }
 
@@ -54,7 +55,8 @@ internal object SpeechSessionReducer {
             else finalize(state, requestStop = false)
         is SpeechEvent.Partial -> if (event.text.length > SpeechFinalDelivery.MAX_TEXT_UNITS) {
             fail(SpeechError.TEXT_TOO_LONG)
-        } else SpeechTransition(state.copy(preview = event.text))
+        } else SpeechTransition(state.copy(preview = event.text),
+            listOf(SpeechEffect.Preview(event.text.trim())))
         is SpeechEvent.Final -> when {
             event.text.length > SpeechFinalDelivery.MAX_TEXT_UNITS -> fail(SpeechError.TEXT_TOO_LONG)
             event.text.isBlank() -> fail(SpeechError.EMPTY_FINAL)

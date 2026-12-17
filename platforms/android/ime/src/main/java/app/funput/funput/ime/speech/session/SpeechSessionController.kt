@@ -16,6 +16,7 @@ internal class SpeechSessionController(
         private set
     private val delivery = SpeechFinalDelivery(editor)
     private var active: SpeechOwnedSession? = null
+    private var previewShown = false
     private var sequence = 0L
     private var closed = false
 
@@ -50,7 +51,7 @@ internal class SpeechSessionController(
     fun cancel() {
         if (closed) return
         val request = ++sequence
-        active?.let { take(it, cancel = true) }
+        active?.let { clearPreview(it); take(it, cancel = true) }
         if (!closed && sequence == request) publish(SpeechSessionState())
     }
 
@@ -58,7 +59,7 @@ internal class SpeechSessionController(
         if (closed) return
         closed = true
         sequence++
-        active?.let { take(it, cancel = true) }
+        active?.let { clearPreview(it); take(it, cancel = true) }
         state = SpeechSessionState()
     }
 
@@ -78,7 +79,10 @@ internal class SpeechSessionController(
             finishCommit(session, transition.state, commit.text)
             return
         }
-        if (SpeechEffect.Abort in transition.effects) take(session, cancel = true)
+        if (SpeechEffect.Abort in transition.effects) {
+            clearPreview(session)
+            take(session, cancel = true)
+        }
         if (closed || sequence != session.id) return
         state = transition.state
         session.updateDeadlines(transition.effects) { fail(session, SpeechError.FINAL_TIMEOUT) }
@@ -89,6 +93,10 @@ internal class SpeechSessionController(
             when (effect) {
                 SpeechEffect.Record -> record(session)
                 SpeechEffect.Stop -> command(session) { session.recording?.stop() }
+                is SpeechEffect.Preview -> command(session) {
+                    val anchor = session.anchor
+                    if (anchor != null) previewShown = editor.preview(anchor, effect.text)
+                }
                 else -> Unit
             }
         }
@@ -108,7 +116,15 @@ internal class SpeechSessionController(
         if (owns(session)) session.recording?.start()
     }
 
+    private fun clearPreview(session: SpeechOwnedSession) {
+        if (!previewShown) return
+        previewShown = false
+        val anchor = session.anchor ?: return
+        runCatching { editor.clearPreview(anchor) }
+    }
+
     private fun finishCommit(session: SpeechOwnedSession, committing: SpeechSessionState, text: String) {
+        previewShown = false
         val anchor = session.anchor ?: return fail(session, SpeechError.COMMIT_REJECTED)
         // Invalidate callback ownership before close, presentation, or any editor write can re-enter.
         take(session, cancel = false)

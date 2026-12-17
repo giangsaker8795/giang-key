@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import app.funput.funput.keyboard.KeyboardHapticType
 import app.funput.funput.keyboard.KeyboardHaptics
 import app.funput.funput.keyboard.KeyboardSounds
-import app.funput.funput.keyboard.ui.speech.visual.SpeechPanelStyle
 import app.funput.funput.keyboard.ui.panel.KeyboardPanelComposeView
 import app.funput.funput.keyboard.ui.panel.KeyboardPanelPalette
 import app.funput.funput.theme.KeyboardTheme
@@ -23,7 +22,6 @@ internal class SpeechPanelView(context: Context) : KeyboardPanelComposeView(cont
         private set
     private var palette by mutableStateOf<KeyboardPanelPalette?>(null)
 
-    private var style by mutableStateOf<SpeechPanelStyle?>(null)
     // Android may dispatch visibility callbacks from the superclass constructor.
     private var motionVisible: MutableState<Boolean>? = null
 
@@ -32,9 +30,9 @@ internal class SpeechPanelView(context: Context) : KeyboardPanelComposeView(cont
     init {
         motionVisible = mutableStateOf(false)
         setContent {
-            palette?.let { colors -> style?.let {
-                SpeechStripContent(state, colors, it, isMotionVisible, ::dispatch)
-            } }
+            palette?.let { colors ->
+                SpeechStripContent(state, colors, isMotionVisible, ::dispatch)
+            }
         }
     }
 
@@ -63,9 +61,9 @@ internal class SpeechPanelView(context: Context) : KeyboardPanelComposeView(cont
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        // In-toolbar voice row: exactly the toolbar band (34dp) + its 4dp gap, occupying
-        // the toolbar's own place instead of covering it; keyboard stays visible below.
-        val stripHeight = (38 * resources.displayMetrics.density).toInt()
+        // Mẫu A: exactly the toolbar's own place — 6dp top padding + 34dp band + 4dp
+        // gap — so the wave sits in the toolbar row itself, keyboard visible below.
+        val stripHeight = (44 * resources.displayMetrics.density).toInt()
         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(stripHeight, MeasureSpec.EXACTLY))
     }
 
@@ -75,7 +73,6 @@ internal class SpeechPanelView(context: Context) : KeyboardPanelComposeView(cont
 
     fun updateTheme(theme: KeyboardTheme) {
         palette = KeyboardPanelPalette.from(theme)
-        style = SpeechPanelStyle.from(theme)
         val orientation = when (theme.backgroundGradientDirection) {
             KeyboardThemeGradientDirection.HORIZONTAL -> GradientDrawable.Orientation.LEFT_RIGHT
             KeyboardThemeGradientDirection.VERTICAL -> GradientDrawable.Orientation.TOP_BOTTOM
