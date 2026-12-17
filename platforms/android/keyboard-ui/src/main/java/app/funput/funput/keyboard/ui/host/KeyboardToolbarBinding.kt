@@ -10,6 +10,8 @@ internal fun bindKeyboardToolbar(
     openEmoji: () -> Unit,
     openClipboard: () -> Unit,
     openPlacement: () -> Unit,
+    speechEngaged: () -> Boolean = { false },
+    onSpeechMicToggle: () -> Unit = {},
 ) {
     surface.callbacks.onEmojiRequested = openEmoji
     surface.callbacks.onClipboardPasteRequested = callbacks::dispatchClipboardPasteRequest
@@ -20,7 +22,10 @@ internal fun bindKeyboardToolbar(
     }
     surface.callbacks.onSettingsRequested = callbacks::dispatchSettingsRequest
     surface.callbacks.onMicrophoneRequested = {
-        if (surface.microphone.visible && surface.editorMode in listOf(
+        if (speechEngaged()) {
+            // Second tap on the microphone: stop and retract the wave into it.
+            onSpeechMicToggle()
+        } else if (surface.microphone.visible && surface.editorMode in listOf(
                 KeyboardEditorMode.TEXT, KeyboardEditorMode.SEARCH, KeyboardEditorMode.URL)) {
             callbacks.dispatchSpeechRequest()
         }

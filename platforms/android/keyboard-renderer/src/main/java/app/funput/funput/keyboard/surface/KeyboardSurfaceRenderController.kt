@@ -15,6 +15,7 @@ import app.funput.funput.keyboard.model.KeyboardLanguage
 import app.funput.funput.keyboard.model.ShiftState
 import app.funput.funput.keyboard.popover.rendering.KeyPopupLayout
 import app.funput.funput.keyboard.rendering.KeyboardCanvasRenderer
+import app.funput.funput.keyboard.utility.KeyboardVoiceWaveState
 
 internal class KeyboardSurfaceRenderController(
     context: Context,
@@ -53,6 +54,12 @@ internal class KeyboardSurfaceRenderController(
     var clipboardHint: KeyboardClipboardHint? by presentation::clipboardHint
     var enterAction by presentation::enterAction
 
+    /** Voice wave in the toolbar row; setting it starts the slide-out/retract frames. */
+    var voiceWave: KeyboardVoiceWaveState
+        get() = renderer.voiceWaveState
+        set(value) { renderer.voiceWaveState = value; invalidate() }
+    val voiceWaveNeedsFrame: Boolean get() = renderer.voiceWaveNeedsFrame
+
     /** The user's "Xem trước phím"; the next press draws with it, so nothing needs redrawing now. */
     var keyPreviewsEnabled = true
 
@@ -90,6 +97,7 @@ internal class KeyboardSurfaceRenderController(
     )
 
     fun clear() {
+        renderer.resetVoiceWave()
         background.clear()
     }
 }

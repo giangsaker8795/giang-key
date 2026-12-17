@@ -1,7 +1,6 @@
 package app.funput.funput.keyboard.ui.panel
 
 import android.view.View
-import app.funput.funput.keyboard.ui.speech.SpeechPanelView
 import app.funput.funput.keyboard.ui.speech.SpeechPanelAction
 import app.funput.funput.keyboard.KeyboardSurfaceView
 import app.funput.funput.keyboard.model.KeyboardLayoutMode
@@ -15,8 +14,8 @@ import app.funput.funput.theme.KeyboardTheme
 internal class KeyboardPanelCoordinator(
     private val keyboardSurface: KeyboardSurfaceView,
     private val createEmojiPanel: () -> EmojiPanelView,
-    private val createSpeechPanel: () -> SpeechPanelView,
     private val onSpeechAction: (SpeechPanelAction) -> Unit,
+    private val onSpeechEngaged: (Boolean) -> Unit,
     private val clearSpeech: () -> Unit,
     private val createClipboardPanel: () -> ClipboardPanelView,
     private val attachPanel: (View) -> Unit,
@@ -25,7 +24,7 @@ internal class KeyboardPanelCoordinator(
     private val syncSuggestions: () -> Unit,
 ) {
     private val state = KeyboardPanelController()
-    private var speechPanel: SpeechPanelView? = null
+    private var speechEngaged = false
     private var emojiPanel: EmojiPanelView? = null
     private var clipboardPanel: ClipboardPanelView? = null
 
@@ -36,15 +35,13 @@ internal class KeyboardPanelCoordinator(
     fun showSpeech() {
         if (activePanel != KeyboardPanel.SPEECH) onPanelChanging(KeyboardPanel.SPEECH)
         if (!state.show(KeyboardPanel.SPEECH)) return
-        val panel = speechPanel ?: createSpeechPanel().also {
-            speechPanel = it
-            attachPanel(it)
-        }
         hideEmojiPanel()
         hideClipboardPanel()
-        // Voice strip covers only the toolbar row; keyboard stays visible.
+        // No overlay: the wave slides out of the microphone inside the toolbar row
+        // of the keyboard surface itself; the keyboard stays visible below it.
         keyboardSurface.visibility = View.VISIBLE
-        panel.visibility = View.VISIBLE
+        speechEngaged = true
+        onSpeechEngaged(true)
         syncSuggestions()
         onPanelChanged(KeyboardPanel.SPEECH)
     }
@@ -105,13 +102,13 @@ internal class KeyboardPanelCoordinator(
     fun updateTheme(theme: KeyboardTheme) {
         emojiPanel?.updateTheme(theme)
         clipboardPanel?.updateTheme(theme)
-        speechPanel?.updateTheme(theme)
     }
 
     private fun hideSpeechPanel(): Boolean {
-        val panel = speechPanel ?: return false
-        if (panel.visibility != View.VISIBLE) return false
-        panel.visibility = View.GONE
+        if (!speechEngaged) return false
+        speechEngaged = false
+        // Retract the wave into the microphone; toolbar icons fade back in.
+        onSpeechEngaged(false)
         clearSpeech()
         return true
     }

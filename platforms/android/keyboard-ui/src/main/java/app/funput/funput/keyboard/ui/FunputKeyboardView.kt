@@ -47,8 +47,8 @@ class FunputKeyboardView @JvmOverloads constructor(
     private val speech = KeyboardSpeechPanelBinding(context, keyboardSurface, callbacks, ::showLettersPanel)
     private val panelCoordinator = KeyboardPanelCoordinator(
         keyboardSurface = keyboardSurface,
-        createSpeechPanel = speech::create,
         onSpeechAction = callbacks::dispatchSpeechAction,
+        onSpeechEngaged = speech::setEngaged,
         clearSpeech = speech::clear,
         createEmojiPanel = panelFactory::createEmoji,
         createClipboardPanel = panelFactory::createClipboard,
@@ -59,7 +59,6 @@ class FunputKeyboardView @JvmOverloads constructor(
     )
     private val feedbackController = KeyboardFeedbackController(
         keyboardSurface, { panelCoordinator.loadedEmojiPanel }, { panelCoordinator.loadedClipboardPanel },
-        speech::updateFeedback,
     )
     val activePanel: KeyboardPanel get() = panelCoordinator.activePanel
     var shiftState: ShiftState by keyboardSurface::shiftState
@@ -114,8 +113,17 @@ class FunputKeyboardView @JvmOverloads constructor(
         contentHost.addView(keyboardSurface, matchParentLayoutParams())
         keyboardSurface.callbacks.onKeyAction = ::routeKeyAction
         callbacks.bindSuggestions(keyboardSurface.callbacks)
-        bindKeyboardToolbar(keyboardSurface, callbacks, ::openEmojiFromKeyboard,
-            ::showClipboardPanel, placement::showPicker)
+        // While voice is engaged the toolbar slots are the wave's own controls:
+        // emoji position is ✓, clipboard position is ✕, placement is displaced,
+        // and tapping the microphone again stops and retracts the wave.
+        bindKeyboardToolbar(keyboardSurface, callbacks,
+            openEmoji = { if (activePanel == KeyboardPanel.SPEECH) speech.primary()
+                else openEmojiFromKeyboard() },
+            openClipboard = { if (activePanel == KeyboardPanel.SPEECH) speech.cancel()
+                else showClipboardPanel() },
+            openPlacement = { if (activePanel != KeyboardPanel.SPEECH) placement.showPicker() },
+            speechEngaged = { activePanel == KeyboardPanel.SPEECH },
+            onSpeechMicToggle = speech::micToggle)
         setBackgroundColor(keyboardTheme.backgroundEndColor)
         safeArea.install()
     }

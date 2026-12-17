@@ -56,6 +56,7 @@ class KeyboardSurfaceView @JvmOverloads constructor(
     var systemInputMethodSwitcherVisible: Boolean by layoutState::systemInputMethodSwitcherVisible
     var clipboardKeyVisible: Boolean by geometry::clipboardKeyVisible
     var microphone by geometry::microphone
+    var voiceWave by render::voiceWave
     var placementKeyVisible: Boolean by geometry::placementKeyVisible
     var toolbarArrangement by geometry::arrangement
     var showsNumberRow: Boolean by layoutState::showsNumberRow
@@ -133,6 +134,8 @@ class KeyboardSurfaceView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         resolvedKeyboard?.let { render.draw(canvas, it, interaction, shiftState, language, editorMode) }
+        // Keep frames coming while the voice wave slides out, listens, or retracts.
+        if (render.voiceWaveNeedsFrame) postInvalidateOnAnimation()
     }
     override fun onTouchEvent(event: MotionEvent): Boolean =
         events.dispatchTouch(event, ::performClick)

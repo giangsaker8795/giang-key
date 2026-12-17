@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Shader
 import app.funput.funput.keyboard.interaction.PressedKeyState
 import app.funput.funput.keyboard.KeyboardClipboardHint
@@ -22,6 +23,11 @@ import app.funput.funput.keyboard.popover.rendering.KeyPopupLayout
 import app.funput.funput.keyboard.popover.rendering.KeyPopupRenderer
 import app.funput.funput.keyboard.rendering.liquid.LiquidGlassBackdropPainter
 import app.funput.funput.keyboard.interaction.KeyboardSurfaceInteraction
+import app.funput.funput.keyboard.layout.ResolvedKey
+import app.funput.funput.keyboard.model.KeyRole
+import app.funput.funput.keyboard.rendering.microphone.VoiceWaveRenderer
+import app.funput.funput.keyboard.utility.KeyboardVoiceWaveState
+import androidx.core.graphics.withSave
 
 /** Draws a fully resolved keyboard without owning Android view state. */
 internal class KeyboardCanvasRenderer(resources: Resources) {
@@ -32,13 +38,24 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
     private val suggestionBarRenderer = SuggestionBarRenderer(metrics)
     private val backgroundImageRenderer = KeyboardBackgroundImageRenderer()
     private val liquidGlassBackdrop = LiquidGlassBackdropPainter()
+    private val voiceWave = VoiceWaveRenderer(metrics)
     private var theme: KeyboardTheme = LocalKeyboardThemeCatalog.defaultTheme.theme
+
+    var voiceWaveState: KeyboardVoiceWaveState
+        get() = voiceWave.state
+        set(value) { voiceWave.state = value }
+
+    /** True while the voice wave is engaged or still retracting into the microphone. */
+    val voiceWaveNeedsFrame: Boolean get() = voiceWave.needsFrame
+
+    fun resetVoiceWave() = voiceWave.reset()
 
     fun updateTheme(theme: KeyboardTheme, width: Int, height: Int) {
         this.theme = theme
         keyRenderer.updateTheme(theme, width, height)
         suggestionBarRenderer.updateTheme(theme)
         keyPopupRenderer.updateTheme(theme)
+        voiceWave.updateTheme(theme)
         liquidGlassBackdrop.updateTheme(theme, width, height)
         if (width > 0 && height > 0) {
             if (theme.backgroundStartColor == theme.backgroundEndColor) {
@@ -78,25 +95,44 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
         enterAction: KeyboardEnterAction,
         showsKeyPreviews: Boolean,
     ) {
+        voiceWave.advance()
+        val reveal = voiceWave.reveal
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), backgroundPaint)
         liquidGlassBackdrop.draw(canvas, width, height)
         backgroundImageRenderer.draw(canvas, backgroundBitmap, backgroundImage, width, height)
         val interaction = pressedKeys as? KeyboardSurfaceInteraction
         keyboard.suggestionBar?.let { bar ->
-            if (bar.suggestionsEnabled) {
+            if (bar.suggestionsEnabled && reveal < 1f) {
                 // A long press swaps the candidates for the word's actions until it closes.
                 val segments = interaction?.suggestionActionSegments(keyboard)?.takeIf { it.isNotEmpty() }
                     ?: SuggestionBand.chips(suggestions, bar.suggestionsBounds)
-                suggestionBarRenderer.draw(canvas, bar.suggestionsBounds, segments, pressedKeys)
+                // Suggestions yield the toolbar row to the voice wave as it slides out.
+                drawFaded(canvas, reveal, bar.suggestionsBounds.let {
+                    RectF(it.left, it.top, it.right, it.bottom)
+                }) {
+                    suggestionBarRenderer.draw(canvas, bar.suggestionsBounds, segments, pressedKeys)
+                }
             }
         }
         val clipboardOfferActive = clipboardHint != null
-        keyboard.keys.forEach { key ->
-            keyRenderer.draw(
-                canvas, key, theme, pressedKeys.isPressed(key.spec.id), shiftState, language,
-                enterAction, clipboardOfferActive,
-            )
+        fun drawKey(key: ResolvedKey) = keyRenderer.draw(
+            canvas, key, theme, pressedKeys.isPressed(key.spec.id), shiftState, language,
+            enterAction, clipboardOfferActive,
+        )
+        // Toolbar icons the wave pushes away fade and slide right as it leaves the mic;
+        // the microphone itself stays put — the wave is part of its own toolbar row.
+        keyboard.keys.filter { it.spec.role in DisplacedToolbarRoles }.forEach { key ->
+            if (reveal <= 0f) drawKey(key) else if (reveal < 1f) {
+                canvas.withSave {
+                    translate(reveal * key.bounds.width * 0.7f, 0f)
+                    drawFaded(canvas, reveal, key.bounds.let {
+                        RectF(it.left, it.top, it.right, it.bottom)
+                    }) { drawKey(key) }
+                }
+            }
         }
+        keyboard.suggestionBar?.let { voiceWave.draw(canvas, it) }
+        keyboard.keys.filter { it.spec.role !in DisplacedToolbarRoles }.forEach(::drawKey)
         val alternatePreview = interaction?.alternatePreview
         keyboard.keys.forEach { key ->
             if (alternatePreview == null && pressedKeys.isPressed(key.spec.id) &&
@@ -104,5 +140,19 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
                 keyPopupRenderer.draw(canvas, key, width.toFloat(), theme, shiftState)
             }
         }
+    }
+
+    /** Draws [block] at alpha 1 - [reveal]; plain draw when the wave is fully retracted. */
+    private inline fun drawFaded(canvas: Canvas, reveal: Float, bounds: RectF, block: () -> Unit) {
+        if (reveal <= 0f) { block(); return }
+        val layer = canvas.saveLayerAlpha(bounds, ((1f - reveal) * 255).toInt())
+        block()
+        canvas.restoreToCount(layer)
+    }
+
+    private companion object {
+        val DisplacedToolbarRoles = setOf(
+            KeyRole.PLACEMENT, KeyRole.CLIPBOARD, KeyRole.EMOJI, KeyRole.SYSTEM_INPUT_METHOD,
+        )
     }
 }

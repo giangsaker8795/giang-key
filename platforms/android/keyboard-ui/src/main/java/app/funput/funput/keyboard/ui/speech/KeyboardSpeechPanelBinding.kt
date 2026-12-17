@@ -1,44 +1,75 @@
 package app.funput.funput.keyboard.ui.speech
 
 import android.content.Context
-import android.view.View
-import app.funput.funput.keyboard.ui.FunputKeyboardView
-import app.funput.funput.keyboard.ui.KeyboardPanel
 import app.funput.funput.keyboard.KeyboardSurfaceView
 import app.funput.funput.keyboard.ui.FunputKeyboardCallbacks
+import app.funput.funput.keyboard.ui.FunputKeyboardView
+import app.funput.funput.keyboard.ui.KeyboardPanel
+import app.funput.funput.keyboard.ui.R
+import app.funput.funput.keyboard.utility.KeyboardVoiceWaveState
 
-/** Stores presentation before lazy creation, and drops transcript when the panel closes. */
+/**
+ * Voice presentation lives in the toolbar row itself: engaging slides the wave out
+ * of the microphone icon on the keyboard surface (no overlay panel, no separate
+ * strip), disengaging retracts it into the microphone and the toolbar icons return.
+ * ✕/✓ are the clipboard/emoji toolbar slots while engaged; tapping the microphone
+ * again stops and retracts.
+ */
 internal class KeyboardSpeechPanelBinding(
     private val context: Context,
     private val surface: KeyboardSurfaceView,
     private val callbacks: FunputKeyboardCallbacks,
     private val showLetters: () -> Unit,
 ) {
-    private var panel: SpeechPanelView? = null
+    private var engaged = false
     var state = SpeechPanelState()
-        set(value) { field = value; panel?.submit(value) }
+        set(value) { field = value; push() }
 
-    fun create(): SpeechPanelView = SpeechPanelView(context).also {
-        panel = it
-        it.submit(state)
-        it.updateTheme(surface.keyboardTheme)
-        it.onAction = { action ->
-            if (it.visibility == View.VISIBLE) {
-                if (action == SpeechPanelAction.CANCEL) showLetters()
-                else callbacks.dispatchSpeechAction(action)
-            }
-        }
-        updateFeedback()
+    fun setEngaged(value: Boolean) {
+        engaged = value
+        push()
     }
 
     fun clear() {
         state = SpeechPanelState()
-        panel?.clear()
     }
 
-    fun updateFeedback() {
-        panel?.isHapticFeedbackEnabled = surface.isHapticFeedbackEnabled
-        panel?.isSoundEffectsEnabled = surface.isSoundEffectsEnabled
+    /** Microphone tapped while engaged: stop (keep text) and retract; error backs out. */
+    fun micToggle() {
+        if (!engaged) return
+        when (state.stage) {
+            SpeechPanelStage.LISTENING, SpeechPanelStage.PREPARING ->
+                callbacks.dispatchSpeechAction(SpeechPanelAction.STOP)
+            SpeechPanelStage.ERROR -> action(SpeechPanelAction.CANCEL)
+            SpeechPanelStage.FINALIZING -> Unit
+        }
+    }
+
+    /** ✓ slot (emoji position while engaged): stop, retry or open setup per stage. */
+    fun primary() {
+        if (!engaged) return
+        speechStripPrimaryAction(state)?.let(::action)
+    }
+
+    /** ✕ slot (clipboard position while engaged): discard and retract. */
+    fun cancel() = action(SpeechPanelAction.CANCEL)
+
+    private fun action(action: SpeechPanelAction) {
+        if (!engaged) return
+        if (action == SpeechPanelAction.CANCEL) showLetters()
+        else callbacks.dispatchSpeechAction(action)
+    }
+
+    private fun push() {
+        surface.voiceWave = KeyboardVoiceWaveState(
+            engaged = engaged,
+            listening = state.stage == SpeechPanelStage.LISTENING,
+            level = state.audioLevel,
+            errorMessage = if (state.stage == SpeechPanelStage.ERROR) {
+                state.message ?: context.getString(R.string.speech_panel_error_hint)
+            } else null,
+            primaryEnabled = speechStripPrimaryAction(state) != null,
+        )
     }
 }
 
