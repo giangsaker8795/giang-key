@@ -77,6 +77,7 @@ internal class CaretDocument(
         val first = arguments?.firstOrNull()
         when (method.name) {
             "getTextBeforeCursor" -> textBefore(first as Int)
+            "getTextAfterCursor" -> textAfter(first as Int)
             "getSelectedText" -> text.substring(selection.start, selection.end).ifEmpty { null }
             "commitText" -> true.also { write(first.toString(), keepComposing = false) }
             "setComposingText" -> true.also { write(first.toString(), keepComposing = true) }
@@ -96,6 +97,12 @@ internal class CaretDocument(
         if (count >= GraphemeLookback) return ""
         val (shown, caret) = batchStart?.takeIf { staleInsideBatch } ?: (text to selection)
         return shown.substring(0, caret.start).takeLast(count)
+    }
+
+    private fun textAfter(count: Int): String? {
+        if (!exposesText) return null
+        val (shown, caret) = batchStart?.takeIf { staleInsideBatch } ?: (text to selection)
+        return shown.substring(caret.end).take(count)
     }
 
     /** Replaces the composing region, or else the selection, and leaves the caret after [value]. */
