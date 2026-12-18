@@ -196,21 +196,25 @@ internal class GestureDocument(initial: String) {
         when (method.name) {
             "commitText" -> true.also {
                 val value = arguments?.first().toString()
-                if (selectionStart >= 0) {
-                    document.delete(selectionStart, selectionEnd)
-                    document.insert(selectionStart, value)
-                    cursor = selectionStart + value.length
-                    selectionStart = -1
-                    selectionEnd = -1
+                // Android's newCursorPosition: >0 counts from the end of the text
+                // (1 is right after it), <=0 from its start (0 is right before it).
+                val newCursor = arguments?.getOrNull(1) as? Int ?: 1
+                val start = if (selectionStart >= 0) selectionStart else cursor
+                if (selectionStart >= 0) document.delete(selectionStart, selectionEnd)
+                document.insert(start, value)
+                cursor = if (newCursor > 0) {
+                    start + value.length + newCursor - 1
                 } else {
-                    document.insert(cursor, value)
-                    cursor += value.length
+                    start + newCursor
                 }
+                selectionStart = -1
+                selectionEnd = -1
             }
             "deleteSurroundingText" -> true.also {
-                val count = arguments?.first() as Int
-                document.delete(cursor - count, cursor)
-                cursor -= count
+                val before = arguments?.first() as Int
+                val after = arguments?.getOrNull(1) as? Int ?: 0
+                document.delete(cursor - before, cursor + after)
+                cursor -= before
             }
             "getSelectedText" -> if (selectionStart >= 0) {
                 document.substring(selectionStart, selectionEnd)

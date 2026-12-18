@@ -103,11 +103,11 @@ class SmartQuotesHandlerTest {
     }
 
     @Test
-    fun aSelectionIsReplacedNotCurled() {
+    fun aSelectionIsWrappedInCurlyQuotesNotReplaced() {
         val document = GestureDocument("xin chào bạn")
         document.select(9, 12)
         handler(document).onKeyAction(KeyAction.Input("punctuation-quote", "\""))
-        assertEquals("xin chào \"", document.text)
+        assertEquals("xin chào “bạn”", document.text)
     }
 
     @Test

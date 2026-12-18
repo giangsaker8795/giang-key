@@ -76,6 +76,53 @@ class PunctuationCleanupRuleTest {
     }
 
     @Test
+    fun `a space before a closing curly quote or degree sign is removed`() {
+        assertTrue(PunctuationCleanupRule.shouldRemoveSpaceBefore("“chào ", '”'))
+        assertTrue(PunctuationCleanupRule.shouldRemoveSpaceBefore("‘chào ", '’'))
+        assertTrue(PunctuationCleanupRule.shouldRemoveSpaceBefore("30 ", '°'))
+        // A straight quote closing an open curly pair earns the same removal; an
+        // opening quote after a word keeps its word gap.
+        assertTrue(PunctuationCleanupRule.shouldRemoveSpaceBefore("“chào ", '"'))
+        assertFalse(PunctuationCleanupRule.shouldRemoveSpaceBefore("anh nói ", '"'))
+        assertFalse(PunctuationCleanupRule.shouldRemoveSpaceBefore("“chào” ", '"'))
+    }
+
+    @Test
+    fun `a space after an opening bracket or curly quote is removed before a letter`() {
+        assertTrue(PunctuationCleanupRule.shouldRemoveSpaceAfterOpening("( ", 'c'))
+        assertTrue(PunctuationCleanupRule.shouldRemoveSpaceAfterOpening("anh [ ", 'c'))
+        assertTrue(PunctuationCleanupRule.shouldRemoveSpaceAfterOpening("“ ", 'c'))
+        assertFalse(PunctuationCleanupRule.shouldRemoveSpaceAfterOpening("(  ", 'c'))
+        assertFalse(PunctuationCleanupRule.shouldRemoveSpaceAfterOpening("anh ", 'c'))
+        assertFalse(PunctuationCleanupRule.shouldRemoveSpaceAfterOpening("( ", '1'))
+    }
+
+    @Test
+    fun `a letter after a closing bracket or curly quote gains its space`() {
+        assertTrue(PunctuationCleanupRule.shouldInsertSpaceBefore("(chào)", 'b'))
+        assertTrue(PunctuationCleanupRule.shouldInsertSpaceBefore("[ghi chú]", 'b'))
+        assertTrue(PunctuationCleanupRule.shouldInsertSpaceBefore("“chào”", 'b'))
+        assertTrue(PunctuationCleanupRule.shouldInsertSpaceBefore("‘chào’", 'b'))
+        assertTrue(PunctuationCleanupRule.shouldInsertSpaceBefore("“xong.”", 'r'))
+        assertFalse(PunctuationCleanupRule.shouldInsertSpaceBefore("don’", 't'))
+        assertFalse(PunctuationCleanupRule.shouldInsertSpaceBefore("giang.pro.vn)", 'b'))
+        assertFalse(PunctuationCleanupRule.shouldInsertSpaceBefore("a@b.vn)", 'c'))
+        assertFalse(PunctuationCleanupRule.shouldInsertSpaceBefore("ten_file]", 'x'))
+        assertFalse(PunctuationCleanupRule.shouldInsertSpaceBefore(")", 'b'))
+    }
+
+    @Test
+    fun `a doubled comma or semicolon collapses`() {
+        assertTrue(PunctuationCleanupRule.shouldCollapseDuplicate("chào,", ','))
+        assertTrue(PunctuationCleanupRule.shouldCollapseDuplicate("chào;", ';'))
+        assertFalse(PunctuationCleanupRule.shouldCollapseDuplicate("chào,", ';'))
+        assertFalse(PunctuationCleanupRule.shouldCollapseDuplicate("chào", ','))
+        assertFalse(PunctuationCleanupRule.shouldCollapseDuplicate(",", ','))
+        assertFalse(PunctuationCleanupRule.shouldCollapseDuplicate("a@b,", ','))
+        assertFalse(PunctuationCleanupRule.shouldCollapseDuplicate("chào.", '.'))
+    }
+
+    @Test
     fun `domains files versions decimals and abbreviations stay intact`() {
         assertFalse(PunctuationCleanupRule.shouldInsertSpaceBefore("giang.", 'p'))
         assertFalse(PunctuationCleanupRule.shouldInsertSpaceBefore("giang.pro.", 'v'))

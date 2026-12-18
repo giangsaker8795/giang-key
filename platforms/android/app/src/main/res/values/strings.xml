@@ -179,9 +179,13 @@
     <string name="settings_deleted_text_undo_title">Khôi phục chữ xoá nhầm</string>
     <string name="settings_deleted_text_undo_summary">Sau khi vuốt xoá từ hoặc xoá vùng bôi đen, chạm chip hoàn tác trong thanh công cụ để lấy lại. Chỉ giữ trong bộ nhớ, không vào clipboard.</string>
     <string name="settings_punctuation_cleanup_title">Dọn dấu câu thông minh</string>
-    <string name="settings_punctuation_cleanup_summary">Tự xoá khoảng trắng thừa trước dấu câu và thêm khoảng trắng sau dấu câu khi gõ chữ tiếp. Ví dụ: xin chào . thành xin chào., chào,bạn thành chào, bạn.</string>
+    <string name="settings_punctuation_cleanup_summary">Tự xoá khoảng trắng thừa trước dấu câu, sau ngoặc mở và thêm khoảng trắng sau dấu câu, ngoặc đóng khi gõ chữ tiếp. Ví dụ: xin chào . thành xin chào., chào,bạn thành chào, bạn, ( chào) bạn thành (chào) bạn.</string>
     <string name="settings_smart_quotes_title">Dấu ngoặc cong thông minh</string>
     <string name="settings_smart_quotes_summary">Tự đổi ngoặc kép thẳng thành “ ”, ngoặc đơn thẳng thành ‘ ’, 3 dấu chấm thành … và 2 dấu gạch ngang giữa 2 khoảng trắng thành –. Ví dụ: gõ \"chào\" được “chào”, xong... được xong…</string>
+    <string name="settings_smart_pairs_title">Cặp ngoặc thông minh</string>
+    <string name="settings_smart_pairs_summary">Gõ ( [ { tự thêm ngoặc đóng và để con trỏ ở giữa, gõ ngoặc đóng ngay trước ngoặc đóng sẵn có thì nhảy qua, xoá giữa cặp trống xoá cả 2. Bôi đen chữ rồi gõ ngoặc hoặc dấu nháy để bọc chữ đó. Ví dụ: gõ ( được () với con trỏ ở giữa.</string>
+    <string name="settings_list_continuation_title">Tiếp nối danh sách thông minh</string>
+    <string name="settings_list_continuation_summary">Ấn Enter trong danh sách gạch đầu dòng, số thứ tự, ô chọn - [ ] hoặc trích dẫn &gt; sẽ tự tạo dòng tiếp theo. Ấn Enter ở mục trống sẽ bỏ dấu đầu dòng. Ví dụ: gõ - mua bột rồi Enter được dòng - mới, 1. rồi Enter thành 2.</string>
     <string name="settings_personal_suggestions_title">Gợi ý từ</string>
     <string name="settings_personal_suggestions_description">Gợi ý từ đã học trên thiết bị và từ điển tiếng Anh đi kèm.</string>
     <string name="settings_personal_suggestions_reset_title">Xóa các từ đã học?</string>
@@ -289,7 +293,7 @@
     <string name="shortcuts_add">Thêm gõ tắt</string>
     <string name="shortcuts_enabled">Bật gõ tắt</string>
     <string name="shortcuts_enabled_summary">Gõ chữ tắt rồi dấu cách hoặc dấu câu để thay bằng nội dung đầy đủ.</string>
-    <string name="shortcuts_dynamic_hint">Chèn ngày giờ tự động trong nội dung: {ngay} {gio} {ngaygio} {thu} {homqua} {ngaymai}. Gõ {{ngay}} để giữ nguyên chữ.</string>
+    <string name="shortcuts_dynamic_hint">Chèn ngày giờ tự động trong nội dung: {ngay} {ngaythang} {gio} {gio12} {buoi} {chao} {ngaygio} {thu} {thang} {nam} {tuan} {dautuan} {cuoituan} {homqua} {qua} {ngaymai} {mai}. Gõ {{ngay}} để giữ nguyên chữ.</string>
     <string name="shortcuts_reopen_hint">Thay đổi có hiệu lực khi mở lại bàn phím Giang Key.</string>
     <string name="shortcuts_search">Tìm chữ tắt hoặc nội dung</string>
     <string name="shortcuts_clear_search">Xoá tìm kiếm</string>

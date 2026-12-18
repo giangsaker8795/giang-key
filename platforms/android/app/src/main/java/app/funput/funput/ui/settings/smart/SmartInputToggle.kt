@@ -66,6 +66,24 @@ internal enum class SmartInputToggle(
             "ellipsis", "en dash", "gach ngang",
         ),
     ),
+    SMART_PAIRS(
+        R.string.settings_smart_pairs_title, R.string.settings_smart_pairs_summary,
+        FunputIcons.Check, { it.smartComposition.smartPairsEnabled },
+        { it.onSmartPairsChanged },
+        listOf(
+            "cap ngoac", "dong ngoac", "smart pairs", "auto close", "ngoac vuong",
+            "ngoac nhon", "boc chu", "wrap",
+        ),
+    ),
+    LIST_CONTINUATION(
+        R.string.settings_list_continuation_title, R.string.settings_list_continuation_summary,
+        FunputIcons.Clipboard, { it.smartComposition.listContinuationEnabled },
+        { it.onListContinuationChanged },
+        listOf(
+            "danh sach", "list", "bullet", "gach dau dong", "so thu tu",
+            "checkbox", "o chon", "trich dan",
+        ),
+    ),
     SUGGESTIONS(
         R.string.settings_personal_suggestions_title, R.string.settings_personal_suggestions_description,
         FunputIcons.Suggestions, { it.personalSuggestionsEnabled }, { it.onPersonalSuggestionsChanged },

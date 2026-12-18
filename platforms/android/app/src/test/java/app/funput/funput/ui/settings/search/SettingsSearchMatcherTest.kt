@@ -66,6 +66,15 @@ class SettingsSearchMatcherTest {
     }
 
     @Test
+    fun `smart pairs and list words find their switches`() {
+        assertTrue("Cặp ngoặc thông minh" in titles("cap ngoac"))
+        assertTrue("Cặp ngoặc thông minh" in titles("dong ngoac"))
+        assertTrue("Tiếp nối danh sách thông minh" in titles("danh sach"))
+        assertTrue("Tiếp nối danh sách thông minh" in titles("gach dau dong"))
+        assertTrue("Tiếp nối danh sách thông minh" in titles("checkbox"))
+    }
+
+    @Test
     fun `every word of the query has to match`() {
         assertTrue("Âm thanh phím" in titles("am thanh"))
         assertFalse("Rung khi nhấn phím" in titles("am thanh"))

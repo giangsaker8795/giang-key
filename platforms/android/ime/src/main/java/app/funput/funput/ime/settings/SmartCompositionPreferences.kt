@@ -22,6 +22,10 @@ data class SmartCompositionPreferences(
     val punctuationCleanupEnabled: Boolean = true,
     /** Curl straight quotes and turn "..." and a standalone "--" into … and –. */
     val smartQuotesEnabled: Boolean = true,
+    /** Continue a bullet, numbered, checkbox or quote list on Enter. */
+    val listContinuationEnabled: Boolean = true,
+    /** Auto-close brackets, skip over a closing bracket, wrap a selection. */
+    val smartPairsEnabled: Boolean = true,
 ) {
     /** Defaults for absent Preferences DataStore keys. */
     companion object {

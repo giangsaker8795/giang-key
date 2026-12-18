@@ -35,6 +35,7 @@ class SmartSectionTest {
         listOf(
             "Tự khôi phục từ tiếng Anh", "Kiểm tra chính tả", "Tự viết hoa", "Tự sửa lỗi gõ nhầm phím",
             "Dọn dấu câu thông minh", "Dấu ngoặc cong thông minh",
+            "Cặp ngoặc thông minh", "Tiếp nối danh sách thông minh",
             "Gợi ý từ", "Cử chỉ thông minh", "Tự về bảng chữ",
         ).forEach { compose.onNodeWithText(it).performSemanticsAction(SemanticsActions.OnClick) }
 
@@ -46,6 +47,8 @@ class SmartSectionTest {
                 "typos" to false,
                 "punctuation-cleanup" to false,
                 "smart-quotes" to false,
+                "smart-pairs" to false,
+                "list-continuation" to false,
                 "suggestions" to false,
                 "gestures" to false,
                 "letters" to false,

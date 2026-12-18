@@ -44,6 +44,10 @@ internal class ImeKeyActionHandler(
     var punctuationCleanupEnabled = true
     /** Smart curly quotes, ellipsis and en dash; same shared field guard. */
     var smartQuotesEnabled = true
+    /** Bullet, numbered, checkbox and quote lists continue on Enter; same guard. */
+    var listContinuationEnabled = true
+    /** Auto-closed brackets, skip-over, empty-pair delete and selection wrap. */
+    var smartPairsEnabled = true
 
     /** The deleted text a toolbar chip would restore, or null when the beat is over. */
     fun deletedTextUndoChip(): String? = deletedTextUndo.chipText()
@@ -115,19 +119,27 @@ internal class ImeKeyActionHandler(
         if (gestures.consume(action)) return
         when (action) {
             is KeyAction.Input -> {
-                val smartQuotes = smartQuotesPlan(action.text)
-                smartQuotes?.beforeTyping?.let(::applySmartQuotes)
-                cleanPunctuation(action.text)
-                typing.input(action.text, action.touch)
-                smartQuotes?.afterTyping?.let(::applySmartQuotes)
+                if (wrapSelection(action.text)) return
+                val pairAfter = smartPairsPlan(action.text)
+                // Cleanup runs before the smart-quotes decision so a space it removes
+                // ("“chào " + \") cannot make a closing quote look like an opening one.
+                // It returns true only when the keystroke collapses into the mark
+                // before the caret and nothing more should be typed.
+                if (!cleanPunctuation(action.text)) {
+                    val smartQuotes = smartQuotesPlan(action.text)
+                    smartQuotes?.beforeTyping?.let(::applySmartQuotes)
+                    typing.input(action.text, action.touch)
+                    smartQuotes?.afterTyping?.let(::applySmartQuotes)
+                    pairAfter?.let { applySmartPair(it, action.text) }
+                }
             }
             KeyAction.Space -> {
                 smartQuotesPlan(" ")?.beforeTyping?.let(::applySmartQuotes)
                 typing.input(" ")
             }
             KeyAction.Backspace -> backspace()
-            KeyAction.Enter -> typing.enter()
-            KeyAction.NewLine -> typing.newLine()
+            KeyAction.Enter -> if (!smartListEnter(newLine = false)) typing.enter()
+            KeyAction.NewLine -> if (!smartListEnter(newLine = true)) typing.newLine()
             is KeyAction.ToggleLanguage -> toggleLanguage(action.language)
             is KeyAction.Shift,
             is KeyAction.MoveCursor,
@@ -151,21 +163,149 @@ internal class ImeKeyActionHandler(
      * caret (mid-word editing), and fields the shared guard excludes — passwords, email,
      * web address, code and raw-key editors — are all left alone.
      */
-    private fun cleanPunctuation(text: String) {
-        if (!punctuationCleanupEnabled || !allowsDoubleSpacePeriod()) return
-        if (composition.isComposing) return
-        val typed = text.singleOrNull() ?: return
-        if (!typed.isLetter() && typed !in setOf('.', ',', '!', '?', ';', ':', '%', ')', ']', '}')) return
-        val current = connection() ?: return
-        if (!current.getSelectedText(0).isNullOrEmpty()) return
-        val before = current.getTextBeforeCursor(PunctuationLookback, 0)?.toString() ?: return
+    /** Returns true when [text] collapses into the mark before the caret and is swallowed. */
+    private fun cleanPunctuation(text: String): Boolean {
+        if (!punctuationCleanupEnabled || !allowsDoubleSpacePeriod()) return false
+        if (composition.isComposing) return false
+        val typed = text.singleOrNull() ?: return false
+        if (!typed.isLetter() && typed !in CleanupMarks) return false
+        val current = connection() ?: return false
+        if (!current.getSelectedText(0).isNullOrEmpty()) return false
+        val before = current.getTextBeforeCursor(PunctuationLookback, 0)?.toString() ?: return false
         val after = current.getTextAfterCursor(1, 0)?.toString().orEmpty()
-        if (after.firstOrNull()?.isLetterOrDigit() == true) return
+        if (after.firstOrNull()?.isLetterOrDigit() == true) return false
         when {
-            PunctuationCleanupRule.shouldRemoveSpaceBefore(before, typed) ->
+            PunctuationCleanupRule.shouldCollapseDuplicate(before, typed) -> return true
+            PunctuationCleanupRule.shouldRemoveSpaceBefore(before, typed) ||
+                PunctuationCleanupRule.shouldRemoveSpaceAfterOpening(before, typed) ->
                 editor.execute(current, ImeEditCommand.DeleteSurrounding(1))
             PunctuationCleanupRule.shouldInsertSpaceBefore(before, typed) -> typing.input(" ")
         }
+        return false
+    }
+
+    /**
+     * Enter inside a list opens the next item, and Enter on an empty item removes its
+     * marker instead of a newline. Only an Enter that would insert a newline counts:
+     * where Enter sends, searches or confirms, the field's action always wins, while
+     * the dedicated NewLine key continues the list even there. A selection, text after
+     * the caret on the same line (no mid-line split) and fields the shared guard
+     * excludes — passwords, email, web address, code and raw-key editors — are left
+     * alone. A composing word commits through the ordinary Enter path first, so typo
+     * correction and shortcut expansion still see its boundary; the marker is written
+     * only once the editor confirms the newline really landed.
+     */
+    private fun smartListEnter(newLine: Boolean): Boolean {
+        if (!listContinuationEnabled || !allowsDoubleSpacePeriod()) return false
+        if (!newLine && enterCommand() != ImeEditCommand.CommitText("\n")) return false
+        val current = connection() ?: return false
+        if (!current.getSelectedText(0).isNullOrEmpty()) return false
+        val after = current.getTextAfterCursor(1, 0)?.toString().orEmpty()
+        if (after.isNotEmpty() && after != "\n") return false
+        val shown = current.getTextBeforeCursor(ListLookback, 0)?.toString() ?: return false
+        // Some hosts keep the composing word out of the document text; the line the
+        // user sees still ends with it, so an item holding only that word is not empty.
+        val before = if (composition.isComposing && !shown.endsWith(composition.composingText)) {
+            shown + composition.composingText
+        } else {
+            shown
+        }
+        val plan = SmartListRule.plan(before, truncated = shown.length >= ListLookback)
+            ?: return false
+        when (plan) {
+            is SmartListRule.Plan.RemoveMarker -> {
+                // An empty item holds no composing word; if one is somehow live the
+                // ordinary Enter commits it rather than deleting under it.
+                if (composition.isComposing) return false
+                editor.execute(current, ImeEditCommand.DeleteSurrounding(plan.deleteBefore))
+                finish()
+            }
+            is SmartListRule.Plan.Continue -> {
+                if (newLine) typing.newLine() else typing.enter()
+                val now = connection()
+                if (now != null && now.getTextBeforeCursor(1, 0)?.toString() == "\n") {
+                    now.commitText(plan.nextMarker, CursorAfterText)
+                }
+                finish()
+            }
+        }
+        return true
+    }
+
+    /** The pair repair owed after [text] is typed: write [closing], or step over it. */
+    private data class SmartPairAfter(val closing: Char, val skipOver: Boolean)
+
+    /**
+     * Decides the smart-pair repair for a bracket keystroke. The bracket itself always
+     * travels the ordinary typing path first — it is a word boundary, so a composing
+     * Vietnamese word commits exactly as before — and only then is the partner written
+     * with the caret left before it, or the duplicate closing bracket after the caret
+     * removed. A selection (the wrap path owns it), a letter or digit right after the
+     * caret for an opening bracket, and fields the shared guard excludes are left alone.
+     */
+    private fun smartPairsPlan(text: String): SmartPairAfter? {
+        if (!smartPairsEnabled || !allowsDoubleSpacePeriod()) return null
+        val typed = text.singleOrNull() ?: return null
+        if (typed !in "()[]{}") return null
+        val current = connection() ?: return null
+        if (!current.getSelectedText(0).isNullOrEmpty()) return null
+        val after = current.getTextAfterCursor(1, 0)?.toString().orEmpty()
+        SmartPairsRule.autoClose(typed, after)?.let { return SmartPairAfter(it, skipOver = false) }
+        if (SmartPairsRule.skipsOver(typed, after)) return SmartPairAfter(typed, skipOver = true)
+        return null
+    }
+
+    /** Applies [pair] only while the editor still shows the typed bracket before the caret. */
+    private fun applySmartPair(pair: SmartPairAfter, typedText: String) {
+        val current = connection() ?: return
+        if (!current.getSelectedText(0).isNullOrEmpty()) return
+        if (current.getTextBeforeCursor(typedText.length, 0)?.toString() != typedText) return
+        if (pair.skipOver) {
+            // The keystroke wrote its own closing bracket; the one that was already
+            // after the caret is the duplicate, so stepping over removes that one.
+            if (current.getTextAfterCursor(1, 0)?.toString() == pair.closing.toString()) {
+                current.deleteSurroundingText(0, 1)
+            }
+        } else {
+            // newCursorPosition 0 leaves the caret at the start of the committed
+            // closing bracket: between the pair, ready for the words inside it.
+            current.commitText(pair.closing.toString(), CursorBeforeText)
+        }
+    }
+
+    /**
+     * Typing a bracket or a straight quote over a selection wraps it — curly quotes
+     * for quotes — instead of replacing it. A composing word, an oversized selection
+     * and fields the shared guard excludes keep the ordinary replace behaviour.
+     */
+    private fun wrapSelection(text: String): Boolean {
+        if (!smartPairsEnabled || !allowsDoubleSpacePeriod()) return false
+        if (composition.isComposing) return false
+        val typed = text.singleOrNull() ?: return false
+        val (opening, closing) = SmartPairsRule.wrap(typed) ?: return false
+        val current = connection() ?: return false
+        val selected = current.getSelectedText(0)?.toString().orEmpty()
+        if (selected.isEmpty() || selected.length > MaxWrapLength) return false
+        current.commitText("$opening$selected$closing", CursorAfterText)
+        finish()
+        return true
+    }
+
+    /** Backspace between an empty pair removes both halves in one edit. */
+    private fun deleteEmptyPair(): Boolean {
+        if (!smartPairsEnabled || !allowsDoubleSpacePeriod()) return false
+        if (composition.isComposing) return false
+        val current = connection() ?: return false
+        val before = current.getTextBeforeCursor(1, 0)?.toString().orEmpty()
+        val after = current.getTextAfterCursor(1, 0)?.toString().orEmpty()
+        if (!SmartPairsRule.deletesEmptyPair(before, after)) return false
+        current.beginBatchEdit()
+        try {
+            current.deleteSurroundingText(1, 1)
+        } finally {
+            current.endBatchEdit()
+        }
+        return true
     }
 
     /** A smart-quotes rewrite: [suffix] before the caret becomes [replacement]. */
@@ -278,6 +418,7 @@ internal class ImeKeyActionHandler(
         if (backspaceHandler.deleteSelection()) return finish()
         // Ordinary Backspace is the user moving on from the last large deletion.
         deletedTextUndo.clear()
+        if (deleteEmptyPair()) return finish()
         val direct = !usesVietnameseComposition
         backspaceHandler.perform()
         if (direct && mode.suggestionsAllowed) suggestions.backspaceDirect()
@@ -299,5 +440,11 @@ internal class ImeKeyActionHandler(
 
     private companion object {
         const val PunctuationLookback = 256
+        const val ListLookback = 2048
+        const val MaxWrapLength = 1000
+        const val CursorAfterText = 1
+        const val CursorBeforeText = 0
+        val CleanupMarks =
+            setOf('.', ',', '!', '?', ';', ':', '%', ')', ']', '}', '”', '’', '°', '"', '\'')
     }
 }

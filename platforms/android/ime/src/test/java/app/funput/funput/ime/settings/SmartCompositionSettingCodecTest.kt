@@ -18,6 +18,8 @@ class SmartCompositionSettingCodecTest {
         assertTrue("deleted text undo is on by default", decoded.deletedTextUndoEnabled)
         assertTrue("punctuation cleanup is on by default", decoded.punctuationCleanupEnabled)
         assertTrue("smart quotes are on by default", decoded.smartQuotesEnabled)
+        assertTrue("list continuation is on by default", decoded.listContinuationEnabled)
+        assertTrue("smart pairs are on by default", decoded.smartPairsEnabled)
         assertEquals(SmartCompositionPreferences.Default, decoded)
     }
 
@@ -59,6 +61,20 @@ class SmartCompositionSettingCodecTest {
             SmartCompositionSettingCodec.decode(
                 null, null, null, smartQuotesEnabled = false,
             ).smartQuotesEnabled,
+        )
+    }
+
+    @Test
+    fun `list continuation and smart pairs can be turned off`() {
+        assertFalse(
+            SmartCompositionSettingCodec.decode(
+                null, null, null, listContinuationEnabled = false,
+            ).listContinuationEnabled,
+        )
+        assertFalse(
+            SmartCompositionSettingCodec.decode(
+                null, null, null, smartPairsEnabled = false,
+            ).smartPairsEnabled,
         )
     }
 

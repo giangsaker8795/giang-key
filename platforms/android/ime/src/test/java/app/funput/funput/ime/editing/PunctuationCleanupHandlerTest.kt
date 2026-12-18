@@ -44,6 +44,40 @@ class PunctuationCleanupHandlerTest {
     }
 
     @Test
+    fun bracketAndQuoteSpacingIsRepaired() {
+        val opening = GestureDocument("( ")
+        handler(opening).onKeyAction(KeyAction.Input("character-c", "c"))
+        assertEquals("(c", opening.text)
+
+        val closing = GestureDocument("(chào)")
+        handler(closing).onKeyAction(KeyAction.Input("character-b", "b"))
+        assertEquals("(chào) b", closing.text)
+
+        val quoted = GestureDocument("“chào ")
+        handler(quoted).onKeyAction(KeyAction.Input("punctuation-quote", "\""))
+        assertEquals("“chào”", quoted.text)
+
+        val degree = GestureDocument("30 ")
+        handler(degree).onKeyAction(KeyAction.Input("punctuation-degree", "°"))
+        assertEquals("30°", degree.text)
+    }
+
+    @Test
+    fun aDoubledCommaOrSemicolonIsSwallowed() {
+        val comma = GestureDocument("chào,")
+        val commaHandler = handler(comma)
+        commaHandler.onKeyAction(KeyAction.Input("punctuation-comma", ","))
+        assertEquals("chào,", comma.text)
+        commaHandler.onKeyAction(KeyAction.Space)
+        commaHandler.onKeyAction(KeyAction.Input("character-b", "b"))
+        assertEquals("chào, b", comma.text)
+
+        val semicolon = GestureDocument("chào;")
+        handler(semicolon).onKeyAction(KeyAction.Input("punctuation-semicolon", ";"))
+        assertEquals("chào;", semicolon.text)
+    }
+
+    @Test
     fun turningTheSettingOffKeepsTextExactlyAsTyped() {
         val document = GestureDocument("xin chào ")
         val handler = handler(document)

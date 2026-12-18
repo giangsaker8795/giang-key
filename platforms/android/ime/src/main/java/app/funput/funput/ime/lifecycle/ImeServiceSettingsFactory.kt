@@ -30,4 +30,6 @@ internal fun createServiceSettings(
     onDeletedTextUndoChanged = { session.actionHandler.deletedTextUndoEnabled = it },
     onPunctuationCleanupChanged = { session.actionHandler.punctuationCleanupEnabled = it },
     onSmartQuotesChanged = { session.actionHandler.smartQuotesEnabled = it },
+    onListContinuationChanged = { session.actionHandler.listContinuationEnabled = it },
+    onSmartPairsChanged = { session.actionHandler.smartPairsEnabled = it },
 )

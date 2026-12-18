@@ -51,6 +51,25 @@ class SpeechVoiceCommandsTest {
     }
 
     @Test
+    fun arrowsAndNewSymbolsBecomeCharacters() {
+        assertEquals("a \u2192 b \u2190 c \u2191 d \u2193 e",
+            text("a mũi tên phải b mũi tên trái c mũi tên lên d mũi tên xuống e"))
+        assertEquals("2 * 3 ~ 4 ^ 5 | 6",
+            text("2 dấu sao 3 dấu ngã 4 dấu mũ 5 sổ dọc 6"))
+        assertEquals("anh đi \u2014 rồi về", text("anh đi gạch ngang dài rồi về"))
+        // The long dash wins over the plain hyphen phrase inside it.
+        assertEquals("a-b", text("a gạch ngang b"))
+    }
+
+    @Test
+    fun degreesJoinTheirNumberAndBracketVariantsConvert() {
+        assertEquals("nóng 30\u00B0C lạnh 86\u00B0F",
+            text("nóng 30 độ c lạnh 86 độ f"))
+        assertEquals("[ghi chú] \u201Cngon\u201D (ok)",
+            text("ngoặc vuông mở ghi chú ngoặc vuông đóng ngoặc kép mở ngon ngoặc kép đóng ngoặc mở ok ngoặc đóng"))
+    }
+
+    @Test
     fun sentenceStartsAreCapitalizedAfterSpokenPunctuation() {
         assertEquals("xin chào. Hôm nay ổn không? Rất ổn! Tiếp theo",
             text("xin chào dấu chấm hôm nay ổn không dấu hỏi rất ổn dấu than tiếp theo"))

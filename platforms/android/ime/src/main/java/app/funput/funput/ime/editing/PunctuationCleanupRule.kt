@@ -6,22 +6,34 @@ package app.funput.funput.ime.editing
  * Two repairs, both conservative — anything that could be an email, URL, domain, file name,
  * version, decimal, time or abbreviation is left exactly as typed:
  *
- * - A space typed before punctuation is removed: "xin chào ." becomes "xin chào." and
- *   "giá 50 %" becomes "50%". Only a single space right after a letter, digit or closing
- *   mark is touched, never a space at a line start or after another space.
+ * - A space typed before punctuation is removed: "xin chào ." becomes "xin chào.",
+ *   "giá 50 %" becomes "50%", "“chào ”" closes tight and "30 °" becomes "30°". Only a
+ *   single space right after a letter, digit or closing mark is touched, never a space
+ *   at a line start or after another space. The space after an opening bracket or curly
+ *   quote goes the same way before a letter: "( chào" becomes "(chào".
+ * - A comma or semicolon typed straight after the same mark collapses into it, so a
+ *   doubled tap never leaves "chào,, bạn" behind.
  * - A letter typed straight after , ; : ! ? or … gains the missing space: "chào,bạn" becomes
  *   "chào, bạn". After a full stop the space is only added when the sentence clearly ended
  *   (an uppercase letter, an ellipsis, or a closing mark before the stop), so domains,
  *   versions and decimals such as "giang.pro.vn", "v0.17.1" and "3.5" stay intact, as do
- *   short all-uppercase abbreviations such as "TP.HCM".
+ *   short all-uppercase abbreviations such as "TP.HCM". A letter straight after a closing
+ *   bracket or curly quote gains the space too ("(chào)bạn" becomes "(chào) bạn"), unless
+ *   the token looks like an address, a domain or code, or the ’ is an apostrophe.
  */
 internal object PunctuationCleanupRule {
-    private val SpaceRemovedBefore = setOf('.', ',', '!', '?', ';', ':', '%', ')', ']', '}')
+    private val SpaceRemovedBefore =
+        setOf('.', ',', '!', '?', ';', ':', '%', ')', ']', '}', '”', '’', '»', '°')
     private val SpaceInsertedAfter = setOf(',', ';', ':', '!', '?')
     private val ClosingMarks = setOf(')', ']', '}', '"', '\'', '”', '’', '»', '%')
+    private val OpeningMarks = setOf('(', '[', '{', '“', '‘', '«')
+    private val ClosingBracketsAndQuotes = setOf(')', ']', '}', '”', '’', '»')
 
     /** Whether the single space before the caret should go before [typed] is written. */
     fun shouldRemoveSpaceBefore(beforeCursor: CharSequence?, typed: Char): Boolean {
+        // A straight quote only earns the removal when it closes an open curly pair
+        // ("“chào " + \" closes); before an opening quote the space is the word gap.
+        if (typed == '"' || typed == '\'') return closesCurlyPair(beforeCursor, typed)
         if (typed !in SpaceRemovedBefore) return false
         val before = beforeCursor?.toString().orEmpty()
         if (before.length < 2 || !before.endsWith(' ') || before.endsWith("  ")) return false
@@ -30,6 +42,34 @@ internal object PunctuationCleanupRule {
         // The mark would join an address or link token; leave those exactly as typed.
         val token = before.dropLast(1).takeLastWhile { !it.isWhitespace() }
         return token.none { it == '@' || it == '/' || it == '\\' }
+    }
+
+    /** Whether the single space after an opening bracket or curly quote should go. */
+    fun shouldRemoveSpaceAfterOpening(beforeCursor: CharSequence?, typed: Char): Boolean {
+        if (!typed.isLetter()) return false
+        val before = beforeCursor?.toString().orEmpty()
+        if (before.length < 2 || !before.endsWith(' ') || before.endsWith("  ")) return false
+        return before[before.lastIndex - 1] in OpeningMarks
+    }
+
+    /** Whether [typed] repeats the comma or semicolon before the caret and collapses. */
+    fun shouldCollapseDuplicate(beforeCursor: CharSequence?, typed: Char): Boolean {
+        if (typed != ',' && typed != ';') return false
+        val before = beforeCursor?.toString().orEmpty()
+        if (!before.endsWith(typed)) return false
+        val preceding = before.dropLast(1).lastOrNull() ?: return false
+        if (!preceding.isLetterOrDigit() && preceding !in ClosingMarks) return false
+        val token = before.takeLastWhile { !it.isWhitespace() }
+        return token.none { it == '@' || it == '/' || it == '\\' }
+    }
+
+    private fun closesCurlyPair(beforeCursor: CharSequence?, typed: Char): Boolean {
+        val before = beforeCursor?.toString().orEmpty()
+        if (before.length < 2 || !before.endsWith(' ') || before.endsWith("  ")) return false
+        val preceding = before[before.lastIndex - 1]
+        if (!preceding.isLetterOrDigit() && preceding !in ClosingMarks) return false
+        val (opening, closing) = if (typed == '"') '“' to '”' else '‘' to '’'
+        return before.count { it == opening } > before.count { it == closing }
     }
 
     /** Whether a space should be written before the letter [typed]. */
@@ -46,6 +86,7 @@ internal object PunctuationCleanupRule {
             val preceding = before.dropLast(1).lastOrNull() ?: return false
             return preceding.isLetterOrDigit() || preceding in ClosingMarks
         }
+        if (last in ClosingBracketsAndQuotes) return insertAfterClosing(before, last)
         if (last !in SpaceInsertedAfter) return false
         val token = before.takeLastWhile { !it.isWhitespace() }
         if (token.any { it == '/' || it == '\\' }) return false
@@ -60,6 +101,23 @@ internal object PunctuationCleanupRule {
         val core = before.trimEnd(',', ';', ':', '!', '?')
         val preceding = core.lastOrNull() ?: return false
         return preceding.isLetterOrDigit() || preceding in ClosingMarks
+    }
+
+    private fun insertAfterClosing(before: String, last: Char): Boolean {
+        val token = before.takeLastWhile { !it.isWhitespace() }
+        // An address, domain, path or code token keeps its shape: "a@b.vn)x",
+        // "giang.pro.vn)b", "ten_file]x" and "x=(1)y" are not prose spacing.
+        if (token.any { it == '@' || it == '/' || it == '\\' || it == '_' || it == '=' }) {
+            return false
+        }
+        // A dot deeper in the token is a domain, version or abbreviation; a dot right
+        // before the closing mark is the sentence inside it ("“xong.”rồi").
+        if ('.' in token.dropLast(2)) return false
+        // The ’ in "don’t" is an apostrophe, not a closing quote: no opening quote
+        // in the token means the letter belongs to the same word.
+        if (last == '’' && '‘' !in token && '“' !in token) return false
+        val preceding = before.dropLast(1).lastOrNull() ?: return false
+        return preceding.isLetterOrDigit() || preceding in ClosingMarks || preceding in OpeningMarks
     }
 
     private fun insertAfterPeriod(before: String, typed: Char): Boolean {

@@ -75,6 +75,8 @@ internal fun testSettingsState(
     onDeletedTextUndoChanged = { onSmartChanged("deleted-undo", it) },
     onPunctuationCleanupChanged = { onSmartChanged("punctuation-cleanup", it) },
     onSmartQuotesChanged = { onSmartChanged("smart-quotes", it) },
+    onListContinuationChanged = { onSmartChanged("list-continuation", it) },
+    onSmartPairsChanged = { onSmartChanged("smart-pairs", it) },
     onPersonalSuggestionsChanged = { onSmartChanged("suggestions", it) },
     onClipboardEnabledChanged = {},
     onClipboardExpirySelected = onClipboardExpirySelected,

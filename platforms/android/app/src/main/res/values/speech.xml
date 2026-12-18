@@ -17,10 +17,10 @@
     <string name="speech_commands_delete_summary">Nói riêng 1 câu lệnh, không kèm nội dung khác</string>
     <string name="speech_commands_punctuation">Dấu chấm, Dấu phẩy, Dấu hỏi, Dấu than, Hai chấm, Ba chấm</string>
     <string name="speech_commands_punctuation_summary">Ví dụ: “Xin chào dấu chấm” thành “Xin chào.”</string>
-    <string name="speech_commands_layout">Xuống dòng, Xuống đoạn, Mở ngoặc, Đóng ngoặc kép</string>
-    <string name="speech_commands_layout_summary">Xuống đoạn để cách 1 dòng trống giữa 2 đoạn</string>
-    <string name="speech_commands_symbols">Phần trăm, Dấu cộng, Dấu bằng, A còng, Gạch dưới, Dấu thăng</string>
-    <string name="speech_commands_symbols_summary">Ví dụ: “50 dấu phần trăm” thành “50%”, “ten a còng gmail” thành “ten@gmail”</string>
+    <string name="speech_commands_layout">Xuống dòng, Xuống đoạn, Mở ngoặc, Ngoặc vuông đóng, Ngoặc kép mở</string>
+    <string name="speech_commands_layout_summary">Xuống đoạn để cách 1 dòng trống giữa 2 đoạn. Ngoặc nói 2 cách đều được: “mở ngoặc vuông” hoặc “ngoặc vuông mở”</string>
+    <string name="speech_commands_symbols">Phần trăm, Dấu cộng, Dấu sao, Dấu ngã, Dấu mũ, Sổ dọc, Gạch ngang dài, Mũi tên phải, Độ C</string>
+    <string name="speech_commands_symbols_summary">Ví dụ: “50 dấu phần trăm” thành “50%”, “30 độ c” thành “30°C”, “a mũi tên phải b” thành “a → b”, “ten a còng gmail” thành “ten@gmail”</string>
     <string name="speech_service_unavailable">Chưa có dịch vụ nhận dạng trên thiết bị. Hãy mở lại màn hình để kiểm tra.</string>
 
     <!-- Languages: one row each, the status underneath, one action at the end. -->

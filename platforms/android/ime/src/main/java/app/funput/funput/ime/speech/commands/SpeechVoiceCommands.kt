@@ -42,14 +42,33 @@ internal object SpeechVoiceCommands {
         "dấu phẩy" to ",",
         "dấu hỏi" to "?",
         "dấu than" to "!",
+        "mũi tên phải" to "\u2192",
+        "mũi tên trái" to "\u2190",
+        "mũi tên lên" to "\u2191",
+        "mũi tên xuống" to "\u2193",
         "mở ngoặc vuông" to "[",
         "đóng ngoặc vuông" to "]",
+        "ngoặc vuông mở" to "[",
+        "ngoặc vuông đóng" to "]",
         "mở ngoặc kép" to "\u201C",
         "đóng ngoặc kép" to "\u201D",
+        "ngoặc kép mở" to "\u201C",
+        "ngoặc kép đóng" to "\u201D",
         "mở ngoặc nhọn" to "<",
         "đóng ngoặc nhọn" to ">",
+        "ngoặc nhọn mở" to "<",
+        "ngoặc nhọn đóng" to ">",
         "mở ngoặc" to "(",
         "đóng ngoặc" to ")",
+        "ngoặc mở" to "(",
+        "ngoặc đóng" to ")",
+        "độ c" to "\u00B0C",
+        "độ f" to "\u00B0F",
+        "dấu sao" to "*",
+        "dấu ngã" to "~",
+        "dấu mũ" to "^",
+        "sổ dọc" to "|",
+        "gạch ngang dài" to "\u2014",
         "dấu phần trăm" to "%",
         "dấu cộng" to "+",
         "dấu bằng" to "=",
@@ -77,8 +96,14 @@ internal object SpeechVoiceCommands {
             text = replacePhrase(text, phrase, replacement)
         }
         // A space the recogniser put before punctuation or a newline is not wanted.
-        text = text.replace(Regex(" +([.,!?;:%\\])>\u201D])"), "$1")
+        text = text.replace(Regex(" +([.,!?;:%\\])>\u201D\u00B0])"), "$1")
             .replace(Regex("([(\\[<\u201C]) +"), "$1")
+            // "30 độ c" is "30°C": the degree sign already joined the number above,
+            // and the unit letter joins the sign.
+            .replace(Regex("(\u00B0) +([CF])"), "$1$2")
+            // Arrows and the long dash stand between spaces: "a mũi tên phải b".
+            .replace(Regex("([^\\s])([\u2190-\u2193\u2014])"), "$1 $2")
+            .replace(Regex("([\u2190-\u2193\u2014])([^\\s])"), "$1 $2")
             // "a gạch ngang b" / "a gạch chéo b" / email and hashtag parts join directly.
             .replace(Regex(" +([-/]) +"), "$1")
             .replace(Regex(" +([@_]) +"), "$1")
@@ -102,7 +127,7 @@ internal object SpeechVoiceCommands {
                 capitalizeNext = false
             } else if (c == '.' || c == '!' || c == '?' || c == '\n') {
                 capitalizeNext = true
-            } else if (!c.isWhitespace() && c != '\u201C' && c != '(' && c != '[' && c != '<') {
+            } else if (!c.isWhitespace() && c !in "\u201C([<\u2190\u2191\u2192\u2193\u2014") {
                 capitalizeNext = false
             }
         }

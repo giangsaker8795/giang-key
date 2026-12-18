@@ -36,6 +36,8 @@ internal class ImeSettingsController(
     private val onDeletedTextUndoChanged: (Boolean) -> Unit = {},
     private val onPunctuationCleanupChanged: (Boolean) -> Unit = {},
     private val onSmartQuotesChanged: (Boolean) -> Unit = {},
+    private val onListContinuationChanged: (Boolean) -> Unit = {},
+    private val onSmartPairsChanged: (Boolean) -> Unit = {},
 ) {
     private val placementState = ImePlacementSettingsState(onViewSettingsChanged)
     var inputMethod = InputMethodSettings.DefaultInputMethod
@@ -120,6 +122,8 @@ internal class ImeSettingsController(
         onDeletedTextUndoChanged(value.deletedTextUndoEnabled)
         onPunctuationCleanupChanged(value.punctuationCleanupEnabled)
         onSmartQuotesChanged(value.smartQuotesEnabled)
+        onListContinuationChanged(value.listContinuationEnabled)
+        onSmartPairsChanged(value.smartPairsEnabled)
     }
 
     /**

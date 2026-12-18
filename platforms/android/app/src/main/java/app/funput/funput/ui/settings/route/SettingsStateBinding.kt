@@ -127,6 +127,12 @@ internal fun rememberSettingsScreenState(
         onSmartQuotesChanged = { enabled ->
             scope.launch { settings.smartCompositionStore.setSmartQuotesEnabled(enabled) }
         },
+        onListContinuationChanged = { enabled ->
+            scope.launch { settings.smartCompositionStore.setListContinuationEnabled(enabled) }
+        },
+        onSmartPairsChanged = { enabled ->
+            scope.launch { settings.smartCompositionStore.setSmartPairsEnabled(enabled) }
+        },
         onPersonalSuggestionsChanged = { enabled ->
             scope.launch { settings.personalSuggestionStore.setEnabled(enabled) }
         },
