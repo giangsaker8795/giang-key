@@ -53,10 +53,9 @@ internal object ConfigBackup {
         var count = 0
         ZipOutputStream(out.buffered()).use { zip ->
             zip.putNextEntry(ZipEntry(ManifestEntry))
-            zip.write(
-                """{"format":"$Format","version":$FormatVersion,""" +
-                    """"exportedAt":"$exportedAt","appVersion":"$appVersion"}""".toByteArray(),
-            )
+            val manifestJson =
+                """{"format":"$Format","version":$FormatVersion,"exportedAt":"$exportedAt","appVersion":"$appVersion"}"""
+            zip.write(manifestJson.toByteArray(Charsets.UTF_8))
             zip.closeEntry()
 
             val settings = File(filesDir, SettingsRelative)
