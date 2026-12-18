@@ -42,6 +42,7 @@ internal class MutableEditor(var text: String) {
                 val count = arguments?.first() as Int
                 if (count >= GraphemeLookback) "" else text.takeLast(count)
             }
+            "getTextAfterCursor" -> ""
             "getSelectedText" -> null
             "deleteSurroundingText" -> delete(arguments?.first() as Int)
             "deleteSurroundingTextInCodePoints" -> deleteCodePoints(arguments?.first() as Int)

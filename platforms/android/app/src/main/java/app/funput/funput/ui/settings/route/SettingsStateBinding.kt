@@ -121,6 +121,9 @@ internal fun rememberSettingsScreenState(
         onDeletedTextUndoChanged = { enabled ->
             scope.launch { settings.smartCompositionStore.setDeletedTextUndoEnabled(enabled) }
         },
+        onPunctuationCleanupChanged = { enabled ->
+            scope.launch { settings.smartCompositionStore.setPunctuationCleanupEnabled(enabled) }
+        },
         onPersonalSuggestionsChanged = { enabled ->
             scope.launch { settings.personalSuggestionStore.setEnabled(enabled) }
         },

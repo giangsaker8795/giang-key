@@ -134,6 +134,10 @@ private class RecordingCommitConnection {
                 val count = arguments?.first() as Int
                 document.substring((cursor - count).coerceAtLeast(0), cursor)
             }
+            "getTextAfterCursor" -> {
+                val count = arguments?.first() as Int
+                document.substring(cursor, (cursor + count).coerceAtMost(document.length))
+            }
             "beginBatchEdit", "endBatchEdit" -> true
             "toString" -> "RecordingCommitConnection"
             else -> false

@@ -178,6 +178,12 @@ internal class GestureDocument(initial: String) {
         cursor = end
     }
 
+    fun moveCursor(position: Int) {
+        selectionStart = -1
+        selectionEnd = -1
+        cursor = position
+    }
+
     /** How many key events the IME handed to the editor. Their contents cannot be read here:
      *  android.jar's KeyEvent getters throw in a JVM unit test. */
     var keyEventCount = 0

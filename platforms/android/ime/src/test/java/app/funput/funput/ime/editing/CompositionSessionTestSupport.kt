@@ -98,6 +98,7 @@ internal class CommittedEditor(
                 text = text.dropLast(arguments?.first() as Int)
             }
             "getSelectedText" -> null
+            "getTextAfterCursor" -> if (exposesSurroundingText) "" else null
             "getTextBeforeCursor" -> {
                 val count = arguments?.first() as Int
                 if (!exposesSurroundingText || count >= GraphemeLookback) {

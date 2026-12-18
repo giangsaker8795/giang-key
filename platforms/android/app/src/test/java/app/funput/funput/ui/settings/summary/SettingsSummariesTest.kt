@@ -61,8 +61,8 @@ class SettingsSummariesTest {
 
     @Test
     fun `smart input counts what is on`() {
-        // The defaults leave spell check off and the other eight on.
-        assertEquals("Đang bật 8 trên 9 tính năng", summaries.of(SettingsPage.SMART_INPUT, testSettingsState()))
+        // The defaults leave spell check off and the other nine on.
+        assertEquals("Đang bật 9 trên 10 tính năng", summaries.of(SettingsPage.SMART_INPUT, testSettingsState()))
     }
 
     @Test

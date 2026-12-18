@@ -18,6 +18,8 @@ data class SmartCompositionPreferences(
     val doubleSpacePeriodEnabled: Boolean = true,
     /** Offer one-tap restore after a word swipe or selection delete. */
     val deletedTextUndoEnabled: Boolean = true,
+    /** Remove stray spaces before punctuation and add the missing one after it. */
+    val punctuationCleanupEnabled: Boolean = true,
 ) {
     /** Defaults for absent Preferences DataStore keys. */
     companion object {

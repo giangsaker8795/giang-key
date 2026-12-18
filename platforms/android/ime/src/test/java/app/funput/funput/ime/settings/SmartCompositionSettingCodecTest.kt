@@ -16,6 +16,7 @@ class SmartCompositionSettingCodecTest {
         assertTrue("typo correction is on for everyone, as on iOS", decoded.typoCorrectionEnabled)
         assertTrue("double space period is on by default", decoded.doubleSpacePeriodEnabled)
         assertTrue("deleted text undo is on by default", decoded.deletedTextUndoEnabled)
+        assertTrue("punctuation cleanup is on by default", decoded.punctuationCleanupEnabled)
         assertEquals(SmartCompositionPreferences.Default, decoded)
     }
 
@@ -39,6 +40,15 @@ class SmartCompositionSettingCodecTest {
             SmartCompositionSettingCodec.decode(
                 null, null, null, deletedTextUndoEnabled = false,
             ).deletedTextUndoEnabled,
+        )
+    }
+
+    @Test
+    fun `punctuation cleanup can be turned off`() {
+        assertFalse(
+            SmartCompositionSettingCodec.decode(
+                null, null, null, punctuationCleanupEnabled = false,
+            ).punctuationCleanupEnabled,
         )
     }
 

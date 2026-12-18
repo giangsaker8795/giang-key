@@ -40,6 +40,8 @@ internal class ImeKeyActionHandler(
     var smartGesturesEnabled: Boolean by gestures::enabled
     var doubleSpacePeriodEnabled: Boolean by gestures::doubleSpacePeriodEnabled
     var deletedTextUndoEnabled: Boolean by deletedTextUndo::enabled
+    /** Smart punctuation cleanup; the field guard is the double-space one, shared on purpose. */
+    var punctuationCleanupEnabled = true
 
     /** The deleted text a toolbar chip would restore, or null when the beat is over. */
     fun deletedTextUndoChip(): String? = deletedTextUndo.chipText()
@@ -110,7 +112,10 @@ internal class ImeKeyActionHandler(
         }
         if (gestures.consume(action)) return
         when (action) {
-            is KeyAction.Input -> typing.input(action.text, action.touch)
+            is KeyAction.Input -> {
+                cleanPunctuation(action.text)
+                typing.input(action.text, action.touch)
+            }
             KeyAction.Space -> typing.input(" ")
             KeyAction.Backspace -> backspace()
             KeyAction.Enter -> typing.enter()
@@ -124,6 +129,34 @@ internal class ImeKeyActionHandler(
             KeyAction.Letters,
             KeyAction.SwitchInputMethod,
             -> Unit
+        }
+    }
+
+    /**
+     * Repairs the space around punctuation before [text] is typed: removes the stray space
+     * in "xin chào ." or writes the missing one in "chào,bạn", which then travels the
+     * ordinary typing path so suggestions and shortcuts see it like any typed space.
+     *
+     * Only a single safe character outside any composition is touched. While a Vietnamese
+     * word is composing the caret text is the composition, not the sentence, so the letter
+     * joins the word exactly as before. A selection, a letter or digit right after the
+     * caret (mid-word editing), and fields the shared guard excludes — passwords, email,
+     * web address, code and raw-key editors — are all left alone.
+     */
+    private fun cleanPunctuation(text: String) {
+        if (!punctuationCleanupEnabled || !allowsDoubleSpacePeriod()) return
+        if (composition.isComposing) return
+        val typed = text.singleOrNull() ?: return
+        if (!typed.isLetter() && typed !in setOf('.', ',', '!', '?', ';', ':', '%', ')', ']', '}')) return
+        val current = connection() ?: return
+        if (!current.getSelectedText(0).isNullOrEmpty()) return
+        val before = current.getTextBeforeCursor(PunctuationLookback, 0)?.toString() ?: return
+        val after = current.getTextAfterCursor(1, 0)?.toString().orEmpty()
+        if (after.firstOrNull()?.isLetterOrDigit() == true) return
+        when {
+            PunctuationCleanupRule.shouldRemoveSpaceBefore(before, typed) ->
+                editor.execute(current, ImeEditCommand.DeleteSurrounding(1))
+            PunctuationCleanupRule.shouldInsertSpaceBefore(before, typed) -> typing.input(" ")
         }
     }
 
@@ -200,4 +233,8 @@ internal class ImeKeyActionHandler(
         get() = mode.usesVietnameseComposition
     private val usesEnglishShortcuts: Boolean
         get() = mode.usesEnglishShortcuts(shortcutCoordinator.runsInEnglish)
+
+    private companion object {
+        const val PunctuationLookback = 256
+    }
 }

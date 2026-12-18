@@ -118,7 +118,7 @@ private class TerminalEditor {
                     screen = screen.dropLast(1)
                 }
             }
-            "getTextBeforeCursor" -> ""
+            "getTextBeforeCursor", "getTextAfterCursor" -> ""
             "getSelectedText" -> null
             "toString" -> "TerminalEditor"
             else -> false

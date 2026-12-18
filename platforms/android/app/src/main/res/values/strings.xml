@@ -178,6 +178,8 @@
     <string name="settings_double_space_period_summary">Ví dụ: gõ xong 1 câu rồi chạm dấu cách 2 lần để thành dấu chấm và khoảng trắng.</string>
     <string name="settings_deleted_text_undo_title">Khôi phục chữ xoá nhầm</string>
     <string name="settings_deleted_text_undo_summary">Sau khi vuốt xoá từ hoặc xoá vùng bôi đen, chạm chip hoàn tác trong thanh công cụ để lấy lại. Chỉ giữ trong bộ nhớ, không vào clipboard.</string>
+    <string name="settings_punctuation_cleanup_title">Dọn dấu câu thông minh</string>
+    <string name="settings_punctuation_cleanup_summary">Tự xoá khoảng trắng thừa trước dấu câu và thêm khoảng trắng sau dấu câu khi gõ chữ tiếp. Ví dụ: xin chào . thành xin chào., chào,bạn thành chào, bạn.</string>
     <string name="settings_personal_suggestions_title">Gợi ý từ</string>
     <string name="settings_personal_suggestions_description">Gợi ý từ đã học trên thiết bị và từ điển tiếng Anh đi kèm.</string>
     <string name="settings_personal_suggestions_reset_title">Xóa các từ đã học?</string>

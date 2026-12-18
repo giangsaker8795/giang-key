@@ -25,6 +25,7 @@ internal class ReopenWordEditor(
     ) { _, method, arguments ->
         when (method.name) {
             "getTextBeforeCursor" -> text.takeLast(arguments?.first() as Int)
+            "getTextAfterCursor" -> ""
             "deleteSurroundingText" -> true.also {
                 val count = arguments?.first() as Int
                 deletedBefore += count

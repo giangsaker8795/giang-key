@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Each of the seven smart switches flips its own preference, and the suggestion card leads into the dictionary. */
+/** Smart switches flip their own preference, and the suggestion card leads into the dictionary. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [SCREENSHOT_SDK], qualifiers = "vi")
 class SmartSectionTest {
@@ -23,7 +23,7 @@ class SmartSectionTest {
     val compose = createComposeRule()
 
     @Test
-    fun `all seven preferences dispatch from the smart page`() {
+    fun `smart preferences dispatch from the smart page`() {
         val changes = mutableMapOf<String, Boolean>()
         compose.setContent {
             FunputUiTheme(isDark = false) {
@@ -31,10 +31,10 @@ class SmartSectionTest {
             }
         }
 
-        // A semantics click, not a touch: seven rows run past the test screen's bottom edge.
+        // A semantics click, not a touch: the rows run past the test screen's bottom edge.
         listOf(
             "Tự khôi phục từ tiếng Anh", "Kiểm tra chính tả", "Tự viết hoa", "Tự sửa lỗi gõ nhầm phím",
-            "Gợi ý từ", "Cử chỉ thông minh", "Tự về bảng chữ",
+            "Dọn dấu câu thông minh", "Gợi ý từ", "Cử chỉ thông minh", "Tự về bảng chữ",
         ).forEach { compose.onNodeWithText(it).performSemanticsAction(SemanticsActions.OnClick) }
 
         assertEquals(
@@ -43,6 +43,7 @@ class SmartSectionTest {
                 "spelling" to true,
                 "capitalization" to false,
                 "typos" to false,
+                "punctuation-cleanup" to false,
                 "suggestions" to false,
                 "gestures" to false,
                 "letters" to false,

@@ -51,6 +51,12 @@ internal enum class SmartInputToggle(
         { it.onDeletedTextUndoChanged },
         listOf("undo delete", "restore deleted", "hoan tac xoa", "khoi phuc xoa", "xoa nham"),
     ),
+    PUNCTUATION_CLEANUP(
+        R.string.settings_punctuation_cleanup_title, R.string.settings_punctuation_cleanup_summary,
+        FunputIcons.Clear, { it.smartComposition.punctuationCleanupEnabled },
+        { it.onPunctuationCleanupChanged },
+        listOf("don dau cau", "dau cau", "punctuation", "smart punctuation", "khoang trang"),
+    ),
     SUGGESTIONS(
         R.string.settings_personal_suggestions_title, R.string.settings_personal_suggestions_description,
         FunputIcons.Suggestions, { it.personalSuggestionsEnabled }, { it.onPersonalSuggestionsChanged },

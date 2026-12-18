@@ -28,4 +28,5 @@ internal fun createServiceSettings(
     onAutoCapitalizeChanged = session.editorRuntime::setAutoCapitalizeEnabled,
     onDoubleSpacePeriodChanged = { session.actionHandler.doubleSpacePeriodEnabled = it },
     onDeletedTextUndoChanged = { session.actionHandler.deletedTextUndoEnabled = it },
+    onPunctuationCleanupChanged = { session.actionHandler.punctuationCleanupEnabled = it },
 )
