@@ -124,6 +124,9 @@ internal fun rememberSettingsScreenState(
         onPunctuationCleanupChanged = { enabled ->
             scope.launch { settings.smartCompositionStore.setPunctuationCleanupEnabled(enabled) }
         },
+        onSmartQuotesChanged = { enabled ->
+            scope.launch { settings.smartCompositionStore.setSmartQuotesEnabled(enabled) }
+        },
         onPersonalSuggestionsChanged = { enabled ->
             scope.launch { settings.personalSuggestionStore.setEnabled(enabled) }
         },

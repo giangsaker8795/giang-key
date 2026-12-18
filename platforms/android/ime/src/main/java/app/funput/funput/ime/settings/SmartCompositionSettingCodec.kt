@@ -12,6 +12,7 @@ internal object SmartCompositionSettingCodec {
         doubleSpacePeriodEnabled: Boolean? = null,
         deletedTextUndoEnabled: Boolean? = null,
         punctuationCleanupEnabled: Boolean? = null,
+        smartQuotesEnabled: Boolean? = null,
     ) = SmartCompositionPreferences(
         spellCheckEnabled = spellCheckEnabled ?: SmartCompositionPreferences.Default.spellCheckEnabled,
         smartRestoreEnabled = smartRestoreEnabled ?: SmartCompositionPreferences.Default.smartRestoreEnabled,
@@ -28,5 +29,7 @@ internal object SmartCompositionSettingCodec {
             ?: SmartCompositionPreferences.Default.deletedTextUndoEnabled,
         punctuationCleanupEnabled = punctuationCleanupEnabled
             ?: SmartCompositionPreferences.Default.punctuationCleanupEnabled,
+        smartQuotesEnabled = smartQuotesEnabled
+            ?: SmartCompositionPreferences.Default.smartQuotesEnabled,
     )
 }

@@ -59,6 +59,13 @@ class SettingsSearchMatcherTest {
     }
 
     @Test
+    fun `smart quotes words find the smart quotes switch`() {
+        assertTrue("Dấu ngoặc cong thông minh" in titles("ngoac cong"))
+        assertTrue("Dấu ngoặc cong thông minh" in titles("smart quotes"))
+        assertTrue("Dấu ngoặc cong thông minh" in titles("dau ba cham"))
+    }
+
+    @Test
     fun `every word of the query has to match`() {
         assertTrue("Âm thanh phím" in titles("am thanh"))
         assertFalse("Rung khi nhấn phím" in titles("am thanh"))

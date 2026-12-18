@@ -1,0 +1,108 @@
+package app.funput.funput.ime.editing
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SmartQuotesRuleTest {
+    @Test
+    fun aQuoteOpensAtTheStartAfterSpaceAndAfterOpeningMarks() {
+        assertEquals('“', SmartQuotesRule.curlyQuote("", '"'))
+        assertEquals('“', SmartQuotesRule.curlyQuote("anh nói ", '"'))
+        assertEquals('“', SmartQuotesRule.curlyQuote("anh nói\n", '"'))
+        assertEquals('“', SmartQuotesRule.curlyQuote("anh nói:", '"'))
+        assertEquals('“', SmartQuotesRule.curlyQuote("(", '"'))
+        assertEquals('‘', SmartQuotesRule.curlyQuote("anh nói ", '\''))
+        assertEquals('‘', SmartQuotesRule.curlyQuote("[", '\''))
+        // Nested the other way round, each opens inside the other.
+        assertEquals('‘', SmartQuotesRule.curlyQuote("“", '\''))
+        assertEquals('“', SmartQuotesRule.curlyQuote("‘", '"'))
+    }
+
+    @Test
+    fun aQuoteClosesAfterLettersDigitsAndClosingMarks() {
+        assertEquals('”', SmartQuotesRule.curlyQuote("“chào", '"'))
+        assertEquals('”', SmartQuotesRule.curlyQuote("“xong.", '"'))
+        assertEquals('”', SmartQuotesRule.curlyQuote("“xong,", '"'))
+        assertEquals('”', SmartQuotesRule.curlyQuote("màn hình 5", '"'))
+        assertEquals('”', SmartQuotesRule.curlyQuote("(chào)", '"'))
+        assertEquals('’', SmartQuotesRule.curlyQuote("‘chào", '\''))
+        assertEquals('’', SmartQuotesRule.curlyQuote("năm 90", '\''))
+        // An empty pair closes instead of opening a second quote.
+        assertEquals('”', SmartQuotesRule.curlyQuote("“", '"'))
+        assertEquals('’', SmartQuotesRule.curlyQuote("‘", '\''))
+    }
+
+    @Test
+    fun aQuoteAfterMarkupOrInAnAddressStaysStraight() {
+        assertNull(SmartQuotesRule.curlyQuote("href=", '"'))
+        assertNull(SmartQuotesRule.curlyQuote("a <", '"'))
+        assertNull(SmartQuotesRule.curlyQuote("_", '"'))
+        assertNull(SmartQuotesRule.curlyQuote("gửi a@b", '"'))
+        assertNull(SmartQuotesRule.curlyQuote("vào https://giang.pro.vn", '"'))
+        assertNull(SmartQuotesRule.curlyQuote("mở thư mục a/b", '\''))
+        assertNull(SmartQuotesRule.curlyQuote(null, '"'))
+        assertNull(SmartQuotesRule.curlyQuote("chào", 'x'))
+    }
+
+    @Test
+    fun threeDotsAfterALetterBecomeAnEllipsis() {
+        assertTrue(SmartQuotesRule.completesEllipsis("xong.."))
+        assertTrue(SmartQuotesRule.completesEllipsis("anh nói “chào”.."))
+        assertTrue(SmartQuotesRule.completesEllipsis("(ghi chú).."))
+    }
+
+    @Test
+    fun dotsThatAreNotProseEllipsisStay() {
+        assertFalse(SmartQuotesRule.completesEllipsis("xong."))
+        assertFalse(SmartQuotesRule.completesEllipsis("xong..."))
+        assertFalse(SmartQuotesRule.completesEllipsis("giá 1.."))
+        assertFalse(SmartQuotesRule.completesEllipsis("xong .."))
+        assertFalse(SmartQuotesRule.completesEllipsis(".."))
+        assertFalse(SmartQuotesRule.completesEllipsis("gửi a@b.."))
+        assertFalse(SmartQuotesRule.completesEllipsis("vào https://giang.pro.vn.."))
+        assertFalse(SmartQuotesRule.completesEllipsis(null))
+    }
+
+    @Test
+    fun aStandaloneDoubleHyphenBetweenSpacesBecomesAnEnDash() {
+        assertTrue(SmartQuotesRule.confirmsEnDash("anh đi --"))
+        assertTrue(SmartQuotesRule.confirmsEnDash("xong. --"))
+        assertTrue(SmartQuotesRule.confirmsEnDash("giá 50 --"))
+    }
+
+    @Test
+    fun hyphensThatAreNotAProseDashStay() {
+        // No space before the dash, a flag, a negative number, a third hyphen.
+        assertFalse(SmartQuotesRule.confirmsEnDash("anh đi--"))
+        assertFalse(SmartQuotesRule.confirmsEnDash("--"))
+        assertFalse(SmartQuotesRule.confirmsEnDash("chạy --flag"))
+        assertFalse(SmartQuotesRule.confirmsEnDash("nhiệt độ -"))
+        assertFalse(SmartQuotesRule.confirmsEnDash("anh đi ---"))
+        assertFalse(SmartQuotesRule.confirmsEnDash("anh đi  --"))
+        assertFalse(SmartQuotesRule.confirmsEnDash("anh đi -"))
+        assertFalse(SmartQuotesRule.confirmsEnDash(null))
+    }
+
+    @Test
+    fun aLetterAfterACurlyApostropheRestoresTheStraightOne() {
+        // "don't" and "l'amour" keep their straight apostrophe, decided by the letter
+        // that follows the ’ the quote key wrote.
+        assertTrue(SmartQuotesRule.restoresApostrophe("don’", 't'))
+        assertTrue(SmartQuotesRule.restoresApostrophe("l’", 'a'))
+        assertTrue(SmartQuotesRule.restoresApostrophe("90’", 's'))
+    }
+
+    @Test
+    fun aClosingSingleQuoteIsNotRestored() {
+        // An opening quote in the token says the ’ closes a quotation.
+        assertFalse(SmartQuotesRule.restoresApostrophe("‘chào’", 'b'))
+        assertFalse(SmartQuotesRule.restoresApostrophe("“don’", 't'))
+        assertFalse(SmartQuotesRule.restoresApostrophe("don’", ' '))
+        assertFalse(SmartQuotesRule.restoresApostrophe("chào", 'b'))
+        assertFalse(SmartQuotesRule.restoresApostrophe(" ’", 'b'))
+        assertFalse(SmartQuotesRule.restoresApostrophe(null, 'b'))
+    }
+}

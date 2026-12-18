@@ -42,6 +42,8 @@ internal class ImeKeyActionHandler(
     var deletedTextUndoEnabled: Boolean by deletedTextUndo::enabled
     /** Smart punctuation cleanup; the field guard is the double-space one, shared on purpose. */
     var punctuationCleanupEnabled = true
+    /** Smart curly quotes, ellipsis and en dash; same shared field guard. */
+    var smartQuotesEnabled = true
 
     /** The deleted text a toolbar chip would restore, or null when the beat is over. */
     fun deletedTextUndoChip(): String? = deletedTextUndo.chipText()
@@ -113,10 +115,16 @@ internal class ImeKeyActionHandler(
         if (gestures.consume(action)) return
         when (action) {
             is KeyAction.Input -> {
+                val smartQuotes = smartQuotesPlan(action.text)
+                smartQuotes?.beforeTyping?.let(::applySmartQuotes)
                 cleanPunctuation(action.text)
                 typing.input(action.text, action.touch)
+                smartQuotes?.afterTyping?.let(::applySmartQuotes)
             }
-            KeyAction.Space -> typing.input(" ")
+            KeyAction.Space -> {
+                smartQuotesPlan(" ")?.beforeTyping?.let(::applySmartQuotes)
+                typing.input(" ")
+            }
             KeyAction.Backspace -> backspace()
             KeyAction.Enter -> typing.enter()
             KeyAction.NewLine -> typing.newLine()
@@ -158,6 +166,61 @@ internal class ImeKeyActionHandler(
                 editor.execute(current, ImeEditCommand.DeleteSurrounding(1))
             PunctuationCleanupRule.shouldInsertSpaceBefore(before, typed) -> typing.input(" ")
         }
+    }
+
+    /** A smart-quotes rewrite: [suffix] before the caret becomes [replacement]. */
+    private data class SmartQuotesEdit(val suffix: String, val replacement: String)
+
+    /** The rewrites around one keystroke; at most one side is ever set. */
+    private data class SmartQuotesPlan(
+        val beforeTyping: SmartQuotesEdit? = null,
+        val afterTyping: SmartQuotesEdit? = null,
+    )
+
+    /**
+     * Decides the smart-quotes rewrite for [text], if any. The typed character itself
+     * always travels the ordinary typing path first — a quote or dot is a word boundary,
+     * so a composing Vietnamese word commits exactly as before, shortcuts and typo
+     * correction included — and only then is the committed suffix rewritten, once the
+     * editor confirms it still sits before the caret. The composing word is never
+     * touched. The two rewrites that must land before the keystroke are the en dash,
+     * confirmed by the space being typed, and the apostrophe in "don't", restored by
+     * the letter being typed; neither can fire while a word is composing.
+     *
+     * A selection, a letter or digit right after the caret (mid-word editing), and
+     * fields the shared guard excludes — passwords, email, web address, code and
+     * raw-key editors — are all left alone, as is any editor that withholds its text.
+     */
+    private fun smartQuotesPlan(text: String): SmartQuotesPlan? {
+        if (!smartQuotesEnabled || !allowsDoubleSpacePeriod()) return null
+        val typed = text.singleOrNull() ?: return null
+        if (typed !in setOf('"', '\'', '.', ' ') && !typed.isLetter()) return null
+        // A letter joins the composing word; only boundary characters may rewrite.
+        if (typed.isLetter() && composition.isComposing) return null
+        val current = connection() ?: return null
+        if (!current.getSelectedText(0).isNullOrEmpty()) return null
+        val before = current.getTextBeforeCursor(PunctuationLookback, 0)?.toString() ?: return null
+        val after = current.getTextAfterCursor(1, 0)?.toString().orEmpty()
+        if (after.firstOrNull()?.isLetterOrDigit() == true) return null
+        return when {
+            typed == '"' || typed == '\'' -> SmartQuotesRule.curlyQuote(before, typed)?.let { curly ->
+                SmartQuotesPlan(afterTyping = SmartQuotesEdit(typed.toString(), curly.toString()))
+            }
+            typed == '.' && SmartQuotesRule.completesEllipsis(before) ->
+                SmartQuotesPlan(afterTyping = SmartQuotesEdit("...", "…"))
+            typed == ' ' && SmartQuotesRule.confirmsEnDash(before) ->
+                SmartQuotesPlan(beforeTyping = SmartQuotesEdit("--", "–"))
+            SmartQuotesRule.restoresApostrophe(before, typed) ->
+                SmartQuotesPlan(beforeTyping = SmartQuotesEdit("’", "'"))
+            else -> null
+        }
+    }
+
+    /** Applies [edit] only while the editor still shows its suffix before the caret. */
+    private fun applySmartQuotes(edit: SmartQuotesEdit) {
+        val current = connection() ?: return
+        val shown = current.getTextBeforeCursor(edit.suffix.length, 0)?.toString()
+        if (shown == edit.suffix) composition.replaceCommitted(current, edit.suffix, edit.replacement)
     }
 
     fun onEmojiSelected(emoji: String) {

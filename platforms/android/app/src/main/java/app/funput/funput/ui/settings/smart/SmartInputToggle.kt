@@ -57,6 +57,15 @@ internal enum class SmartInputToggle(
         { it.onPunctuationCleanupChanged },
         listOf("don dau cau", "dau cau", "punctuation", "smart punctuation", "khoang trang"),
     ),
+    SMART_QUOTES(
+        R.string.settings_smart_quotes_title, R.string.settings_smart_quotes_summary,
+        FunputIcons.ToneMarks, { it.smartComposition.smartQuotesEnabled },
+        { it.onSmartQuotesChanged },
+        listOf(
+            "ngoac cong", "smart quotes", "dau ba cham", "ngoac kep", "dau nhay",
+            "ellipsis", "en dash", "gach ngang",
+        ),
+    ),
     SUGGESTIONS(
         R.string.settings_personal_suggestions_title, R.string.settings_personal_suggestions_description,
         FunputIcons.Suggestions, { it.personalSuggestionsEnabled }, { it.onPersonalSuggestionsChanged },

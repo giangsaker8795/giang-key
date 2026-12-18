@@ -9,7 +9,7 @@ package app.funput.funput.ime.editing
  * - A space typed before punctuation is removed: "xin chào ." becomes "xin chào." and
  *   "giá 50 %" becomes "50%". Only a single space right after a letter, digit or closing
  *   mark is touched, never a space at a line start or after another space.
- * - A letter typed straight after , ; : ! ? gains the missing space: "chào,bạn" becomes
+ * - A letter typed straight after , ; : ! ? or … gains the missing space: "chào,bạn" becomes
  *   "chào, bạn". After a full stop the space is only added when the sentence clearly ended
  *   (an uppercase letter, an ellipsis, or a closing mark before the stop), so domains,
  *   versions and decimals such as "giang.pro.vn", "v0.17.1" and "3.5" stay intact, as do
@@ -38,6 +38,14 @@ internal object PunctuationCleanupRule {
         val before = beforeCursor?.toString().orEmpty()
         val last = before.lastOrNull() ?: return false
         if (last == '.') return insertAfterPeriod(before, typed)
+        // The ellipsis the smart-quotes rewrite leaves behind ends a sentence exactly
+        // as "..." did, so the next letter earns its space the same way.
+        if (last == '…') {
+            val token = before.takeLastWhile { !it.isWhitespace() }
+            if (token.any { it == '@' || it == '/' || it == '\\' }) return false
+            val preceding = before.dropLast(1).lastOrNull() ?: return false
+            return preceding.isLetterOrDigit() || preceding in ClosingMarks
+        }
         if (last !in SpaceInsertedAfter) return false
         val token = before.takeLastWhile { !it.isWhitespace() }
         if (token.any { it == '/' || it == '\\' }) return false

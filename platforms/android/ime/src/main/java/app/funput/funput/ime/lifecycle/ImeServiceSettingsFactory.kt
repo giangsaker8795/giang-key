@@ -29,4 +29,5 @@ internal fun createServiceSettings(
     onDoubleSpacePeriodChanged = { session.actionHandler.doubleSpacePeriodEnabled = it },
     onDeletedTextUndoChanged = { session.actionHandler.deletedTextUndoEnabled = it },
     onPunctuationCleanupChanged = { session.actionHandler.punctuationCleanupEnabled = it },
+    onSmartQuotesChanged = { session.actionHandler.smartQuotesEnabled = it },
 )

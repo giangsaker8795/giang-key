@@ -74,6 +74,7 @@ internal fun testSettingsState(
     onDoubleSpacePeriodChanged = { onSmartChanged("double-space", it) },
     onDeletedTextUndoChanged = { onSmartChanged("deleted-undo", it) },
     onPunctuationCleanupChanged = { onSmartChanged("punctuation-cleanup", it) },
+    onSmartQuotesChanged = { onSmartChanged("smart-quotes", it) },
     onPersonalSuggestionsChanged = { onSmartChanged("suggestions", it) },
     onClipboardEnabledChanged = {},
     onClipboardExpirySelected = onClipboardExpirySelected,

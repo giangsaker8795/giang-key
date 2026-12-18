@@ -67,6 +67,10 @@ class PunctuationCleanupRuleTest {
         assertTrue(PunctuationCleanupRule.shouldInsertSpaceBefore("xong.", 'R'))
         assertTrue(PunctuationCleanupRule.shouldInsertSpaceBefore("xong rồi.", 'Đ'))
         assertTrue(PunctuationCleanupRule.shouldInsertSpaceBefore("xong...", 'r'))
+        // The single … the smart-quotes rewrite leaves ends the sentence the same way.
+        assertTrue(PunctuationCleanupRule.shouldInsertSpaceBefore("xong…", 'r'))
+        assertFalse(PunctuationCleanupRule.shouldInsertSpaceBefore("gửi a@b…", 'c'))
+        assertFalse(PunctuationCleanupRule.shouldInsertSpaceBefore("…", 'r'))
         assertTrue(PunctuationCleanupRule.shouldInsertSpaceBefore("(xong).", 'r'))
         assertTrue(PunctuationCleanupRule.shouldInsertSpaceBefore("xong!.", 'r'))
     }

@@ -29,6 +29,7 @@ class SmartCompositionSettings(context: Context) {
                 doubleSpacePeriodEnabled = values[DoubleSpacePeriodEnabledKey],
                 deletedTextUndoEnabled = values[DeletedTextUndoEnabledKey],
                 punctuationCleanupEnabled = values[PunctuationCleanupEnabledKey],
+                smartQuotesEnabled = values[SmartQuotesEnabledKey],
             )
         }
         .distinctUntilChanged()
@@ -61,6 +62,10 @@ class SmartCompositionSettings(context: Context) {
         dataStore.edit { it[PunctuationCleanupEnabledKey] = enabled }
     }
 
+    suspend fun setSmartQuotesEnabled(enabled: Boolean) {
+        dataStore.edit { it[SmartQuotesEnabledKey] = enabled }
+    }
+
     private companion object {
         val SpellCheckEnabledKey = booleanPreferencesKey("spell_check_enabled")
         val SmartRestoreEnabledKey = booleanPreferencesKey("smart_restore_enabled")
@@ -69,5 +74,6 @@ class SmartCompositionSettings(context: Context) {
         val DoubleSpacePeriodEnabledKey = booleanPreferencesKey("double_space_period_enabled")
         val DeletedTextUndoEnabledKey = booleanPreferencesKey("deleted_text_undo_enabled")
         val PunctuationCleanupEnabledKey = booleanPreferencesKey("punctuation_cleanup_enabled")
+        val SmartQuotesEnabledKey = booleanPreferencesKey("smart_quotes_enabled")
     }
 }

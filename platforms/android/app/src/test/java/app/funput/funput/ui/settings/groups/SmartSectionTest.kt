@@ -34,7 +34,8 @@ class SmartSectionTest {
         // A semantics click, not a touch: the rows run past the test screen's bottom edge.
         listOf(
             "Tự khôi phục từ tiếng Anh", "Kiểm tra chính tả", "Tự viết hoa", "Tự sửa lỗi gõ nhầm phím",
-            "Dọn dấu câu thông minh", "Gợi ý từ", "Cử chỉ thông minh", "Tự về bảng chữ",
+            "Dọn dấu câu thông minh", "Dấu ngoặc cong thông minh",
+            "Gợi ý từ", "Cử chỉ thông minh", "Tự về bảng chữ",
         ).forEach { compose.onNodeWithText(it).performSemanticsAction(SemanticsActions.OnClick) }
 
         assertEquals(
@@ -44,6 +45,7 @@ class SmartSectionTest {
                 "capitalization" to false,
                 "typos" to false,
                 "punctuation-cleanup" to false,
+                "smart-quotes" to false,
                 "suggestions" to false,
                 "gestures" to false,
                 "letters" to false,

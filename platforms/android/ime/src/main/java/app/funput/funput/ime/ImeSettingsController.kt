@@ -35,6 +35,7 @@ internal class ImeSettingsController(
     private val onDoubleSpacePeriodChanged: (Boolean) -> Unit = {},
     private val onDeletedTextUndoChanged: (Boolean) -> Unit = {},
     private val onPunctuationCleanupChanged: (Boolean) -> Unit = {},
+    private val onSmartQuotesChanged: (Boolean) -> Unit = {},
 ) {
     private val placementState = ImePlacementSettingsState(onViewSettingsChanged)
     var inputMethod = InputMethodSettings.DefaultInputMethod
@@ -118,6 +119,7 @@ internal class ImeSettingsController(
         onDoubleSpacePeriodChanged(value.doubleSpacePeriodEnabled)
         onDeletedTextUndoChanged(value.deletedTextUndoEnabled)
         onPunctuationCleanupChanged(value.punctuationCleanupEnabled)
+        onSmartQuotesChanged(value.smartQuotesEnabled)
     }
 
     /**

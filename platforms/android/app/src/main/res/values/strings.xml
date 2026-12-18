@@ -180,6 +180,8 @@
     <string name="settings_deleted_text_undo_summary">Sau khi vuốt xoá từ hoặc xoá vùng bôi đen, chạm chip hoàn tác trong thanh công cụ để lấy lại. Chỉ giữ trong bộ nhớ, không vào clipboard.</string>
     <string name="settings_punctuation_cleanup_title">Dọn dấu câu thông minh</string>
     <string name="settings_punctuation_cleanup_summary">Tự xoá khoảng trắng thừa trước dấu câu và thêm khoảng trắng sau dấu câu khi gõ chữ tiếp. Ví dụ: xin chào . thành xin chào., chào,bạn thành chào, bạn.</string>
+    <string name="settings_smart_quotes_title">Dấu ngoặc cong thông minh</string>
+    <string name="settings_smart_quotes_summary">Tự đổi ngoặc kép thẳng thành “ ”, ngoặc đơn thẳng thành ‘ ’, 3 dấu chấm thành … và 2 dấu gạch ngang giữa 2 khoảng trắng thành –. Ví dụ: gõ \"chào\" được “chào”, xong... được xong…</string>
     <string name="settings_personal_suggestions_title">Gợi ý từ</string>
     <string name="settings_personal_suggestions_description">Gợi ý từ đã học trên thiết bị và từ điển tiếng Anh đi kèm.</string>
     <string name="settings_personal_suggestions_reset_title">Xóa các từ đã học?</string>

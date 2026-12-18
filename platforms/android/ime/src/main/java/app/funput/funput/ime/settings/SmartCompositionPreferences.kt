@@ -20,6 +20,8 @@ data class SmartCompositionPreferences(
     val deletedTextUndoEnabled: Boolean = true,
     /** Remove stray spaces before punctuation and add the missing one after it. */
     val punctuationCleanupEnabled: Boolean = true,
+    /** Curl straight quotes and turn "..." and a standalone "--" into … and –. */
+    val smartQuotesEnabled: Boolean = true,
 ) {
     /** Defaults for absent Preferences DataStore keys. */
     companion object {
