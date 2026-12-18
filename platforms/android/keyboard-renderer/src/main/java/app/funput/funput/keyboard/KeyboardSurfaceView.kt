@@ -57,7 +57,9 @@ class KeyboardSurfaceView @JvmOverloads constructor(
     var systemInputMethodSwitcherVisible: Boolean by layoutState::systemInputMethodSwitcherVisible
     var clipboardKeyVisible: Boolean by geometry::clipboardKeyVisible
     var microphone by geometry::microphone
-    var voiceWave by render::voiceWave
+    var voiceWave: app.funput.funput.keyboard.utility.KeyboardVoiceWaveState
+        get() = render.voiceWave
+        set(value) { render.voiceWave = value; geometry.voiceEngaged = value.engaged }
     var spacebarLogo: SpacebarLogo by render::spacebarLogo
     var placementKeyVisible: Boolean by geometry::placementKeyVisible
     var toolbarArrangement by geometry::arrangement
@@ -113,7 +115,8 @@ class KeyboardSurfaceView @JvmOverloads constructor(
         },
         onSemanticStateChanged = accessibility::refresh,
         surfaceBounds = popoverGeometry::resolve,
-        hasPasteOffer = { render.clipboardHint != null },
+        // While voice is engaged the clipboard slot is ✕ cancel: a tap must never paste.
+        hasPasteOffer = { render.clipboardHint != null && !render.voiceWave.engaged },
     )
     private val events = KeyboardSurfaceEventDispatcher(
         host = this,

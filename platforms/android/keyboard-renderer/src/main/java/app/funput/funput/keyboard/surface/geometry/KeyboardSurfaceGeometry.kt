@@ -32,6 +32,15 @@ internal class KeyboardSurfaceGeometry(
             field = value
             resolve()
         }
+    /** Voice engaged: the clipboard slot becomes the wave's ✕, so geometry must place it
+     *  even when clipboard history is off, otherwise ✕ is drawn with no touch target. */
+    var voiceEngaged = false
+        set(value) {
+            if (field == value) return
+            field = value
+            resolve()
+            host.invalidate()
+        }
     var placementKeyVisible = true
         set(value) {
             if (field == value) return
@@ -57,6 +66,7 @@ internal class KeyboardSurfaceGeometry(
             showPlacement = placementKeyVisible && utilitiesVisible(),
             microphone = microphone.copy(visible = microphone.visible && microphoneAllowed()),
             arrangement = arrangement,
+            voiceEngaged = voiceEngaged,
         )
         changed()
     }

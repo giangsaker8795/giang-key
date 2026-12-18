@@ -20,28 +20,31 @@ internal object ToolbarGeometry {
         showPlacement: Boolean = true,
         microphone: KeyboardMicrophoneState = KeyboardMicrophoneState(),
         arrangement: ToolbarArrangement = ToolbarArrangement.Default,
+        voiceEngaged: Boolean = false,
     ): ResolvedSuggestionBar? {
         val bar = layout.suggestionBar ?: return null
         val top = spec.verticalPadding
         val bottom = top + spec.suggestionBarHeight
         val cell = spec.suggestionBarHeight
-        val ordered = arrangement.normalize(availableSlots(bar, showClipboard, showPlacement, microphone.visible))
+        // While voice is engaged the clipboard slot is the wave's ✕ cancel control, so it
+        // must exist as a touch target even when clipboard history is disabled (the default).
+        val ordered = arrangement.normalize(availableSlots(bar, showClipboard || voiceEngaged, showPlacement, microphone.visible))
         val pending = (ordered.leading + ordered.trailing).toMutableList()
         val placed = linkedMapOf<ToolbarSlot, KeyBounds>()
         var left = spec.horizontalPadding
         var right = width - spec.horizontalPadding
         // Last trailing entry is flush right; list order stays left-to-right on screen.
         ordered.trailing.asReversed().forEachIndexed { index, slot ->
-            placeTrailing(slot.yieldsWhenNarrow, index == 0, cell, top, bottom, spec, left, right, reserve(pending, slot, cell, spec.horizontalGap))
+            placeTrailing(slot.yieldsWhenNarrow && !(voiceEngaged && slot == ToolbarSlot.CLIPBOARD), index == 0, cell, top, bottom, spec, left, right, reserve(pending, slot, cell, spec.horizontalGap, voiceEngaged))
                 ?.let { placed[slot] = it; right = it.left; pending.remove(slot) }
         }
         // Host-owned system IME switcher sits left of the trailing group when present.
         val systemBounds = bar.systemInputMethodKey?.let {
-            placeTrailing(true, false, cell, top, bottom, spec, left, right, reserveRequired(pending, cell, spec.horizontalGap))
+            placeTrailing(true, false, cell, top, bottom, spec, left, right, reserveRequired(pending, cell, spec.horizontalGap, voiceEngaged))
                 ?.also { right = it.left }
         }
         ordered.leading.forEach { slot ->
-            placeLeading(slot, cell, top, bottom, spec, left, right, reserve(pending, slot, cell, spec.horizontalGap))
+            placeLeading(slot, cell, top, bottom, spec, left, right, reserve(pending, slot, cell, spec.horizontalGap, voiceEngaged))
                 ?.let { placed[slot] = it; left = it.right + spec.horizontalGap; pending.remove(slot) }
         }
         require(ToolbarSlot.EMOJI in placed) { TooNarrow }
@@ -51,9 +54,14 @@ internal object ToolbarGeometry {
             bounds = KeyBounds(spec.horizontalPadding, top, width - spec.horizontalPadding, bottom),
             suggestionsBounds = KeyBounds(suggestionsLeft, top, suggestionsRight, bottom),
             systemInputMethodKey = systemBounds?.let { ResolvedKey(requireNotNull(bar.systemInputMethodKey), it) },
-            clipboardKey = placed[ToolbarSlot.CLIPBOARD]?.let { ResolvedKey(requireNotNull(bar.clipboardKey), it) },
+            clipboardKey = placed[ToolbarSlot.CLIPBOARD]?.let {
+                val spec = requireNotNull(bar.clipboardKey)
+                ResolvedKey(if (voiceEngaged) spec.copy(accessibilityLabel = "Huỷ nhập giọng nói") else spec, it)
+            },
             placementKey = placed[ToolbarSlot.PLACEMENT]?.let { ResolvedKey(bar.placementKey, it) },
-            emojiKey = ResolvedKey(bar.emojiKey, requireNotNull(placed[ToolbarSlot.EMOJI])),
+            emojiKey = ResolvedKey(
+                if (voiceEngaged) bar.emojiKey.copy(accessibilityLabel = "Dừng nhập giọng nói") else bar.emojiKey,
+                requireNotNull(placed[ToolbarSlot.EMOJI])),
             microphoneKey = placed[ToolbarSlot.MICROPHONE]?.let {
                 ResolvedKey(requireNotNull(bar.microphoneKey).copy(accessibilityLabel = microphone.accessibilityLabel), it, active = microphone.active)
             },
@@ -61,11 +69,14 @@ internal object ToolbarGeometry {
         )
     }
 
-    private fun reserve(pending: List<ToolbarSlot>, slot: ToolbarSlot, cell: Float, gap: Float) =
-        if (slot.yieldsWhenNarrow) reserveRequired(pending.filter { it != slot }, cell, gap) else 0f
+    private fun yields(slot: ToolbarSlot, voiceEngaged: Boolean) =
+        slot.yieldsWhenNarrow && !(voiceEngaged && slot == ToolbarSlot.CLIPBOARD)
 
-    private fun reserveRequired(pending: List<ToolbarSlot>, cell: Float, gap: Float): Float {
-        val n = pending.count { !it.yieldsWhenNarrow }
+    private fun reserve(pending: List<ToolbarSlot>, slot: ToolbarSlot, cell: Float, gap: Float, voiceEngaged: Boolean) =
+        if (yields(slot, voiceEngaged)) reserveRequired(pending.filter { it != slot }, cell, gap, voiceEngaged) else 0f
+
+    private fun reserveRequired(pending: List<ToolbarSlot>, cell: Float, gap: Float, voiceEngaged: Boolean = false): Float {
+        val n = pending.count { !yields(it, voiceEngaged) }
         return if (n == 0) 0f else n * cell + (n - 1).coerceAtLeast(0) * gap
     }
 

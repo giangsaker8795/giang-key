@@ -65,7 +65,7 @@ build-debug:
     - ./gradlew --no-daemon :app:assembleDebug --console=plain
     # Moc 6 unit tests: spacebar logo choice/default + narrow-width bottom overflow.
     # Filtered on purpose: the full suites would burn free minutes on every tag.
-    - ./gradlew --no-daemon :keyboard-renderer:testDebugUnitTest --tests "*SpacebarLogoTest" --tests "*KeyboardGeometryTest" --console=plain
+    - ./gradlew --no-daemon :keyboard-renderer:testDebugUnitTest --tests "*SpacebarLogoTest" --tests "*KeyboardGeometryTest" --tests "*ToolbarSlotLayoutTest" --console=plain
     - ./gradlew --no-daemon :ime:testDebugUnitTest --tests "*SpacebarLogoSettingCodecTest" --console=plain
     - |
       set -euo pipefail

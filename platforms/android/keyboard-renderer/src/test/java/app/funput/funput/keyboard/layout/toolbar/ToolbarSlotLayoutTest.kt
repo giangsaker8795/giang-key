@@ -58,6 +58,35 @@ class ToolbarSlotLayoutTest {
         assertEquals(bar.bounds.right, bar.emojiKey.bounds.right, 0.01f)
     }
 
+    @Test
+    fun `voice engaged places cancel slot even when clipboard history is off`() {
+        // Regression: clipboard defaults off, so the wave drew ✕ with no touch target.
+        val bar = requireNotNull(
+            KeyboardGeometry.resolve(
+                KeyboardLayouts.telex, 360f, 260f, KeyboardGeometrySpec.fromDensity(1f),
+                showClipboard = false, showPlacement = true, microphone = microphone,
+                arrangement = ToolbarArrangement.Default, voiceEngaged = true,
+            ).suggestionBar,
+        )
+        val cancel = requireNotNull(bar.clipboardKey)
+        assertEquals("Huỷ nhập giọng nói", cancel.spec.accessibilityLabel)
+        assertEquals("Dừng nhập giọng nói", bar.emojiKey.spec.accessibilityLabel)
+        assertTrue(cancel.bounds.right <= bar.emojiKey.bounds.left)
+        assertTrue(cancel.bounds.width > 0f)
+    }
+
+    @Test
+    fun `voice cancel slot does not yield on a narrow surface`() {
+        val bar = requireNotNull(
+            KeyboardGeometry.resolve(
+                KeyboardLayouts.telex, 120f, 260f, KeyboardGeometrySpec.fromDensity(1f),
+                showClipboard = false, showPlacement = true, microphone = microphone,
+                arrangement = ToolbarArrangement.Default, voiceEngaged = true,
+            ).suggestionBar,
+        )
+        assertTrue(bar.clipboardKey != null)
+    }
+
     private fun resolve(arrangement: ToolbarArrangement, width: Float = 360f) =
         requireNotNull(
             KeyboardGeometry.resolve(
