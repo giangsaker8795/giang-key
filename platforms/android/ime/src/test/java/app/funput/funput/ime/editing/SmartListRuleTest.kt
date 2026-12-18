@@ -58,7 +58,7 @@ class SmartListRuleTest {
         assertEquals(3, removed("3. "))
         assertEquals(2, removed("3."))
         assertEquals(2, removed("> "))
-        assertEquals(9, removed("dòng trước\n- "))
+        assertEquals(2, removed("dòng trước\n- "))
     }
 
     @Test

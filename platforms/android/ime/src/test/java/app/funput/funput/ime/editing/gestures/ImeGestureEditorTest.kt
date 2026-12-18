@@ -172,6 +172,10 @@ internal class GestureDocument(initial: String) {
     private var selectionStart = -1
     private var selectionEnd = -1
 
+    private companion object {
+        const val GraphemeLookback = 128
+    }
+
     fun select(start: Int, end: Int) {
         selectionStart = start
         selectionEnd = end
@@ -216,14 +220,27 @@ internal class GestureDocument(initial: String) {
                 document.delete(cursor - before, cursor + after)
                 cursor -= before
             }
+            "deleteSurroundingTextInCodePoints" -> true.also {
+                val before = arguments?.first() as Int
+                val after = arguments?.getOrNull(1) as? Int ?: 0
+                val start = document.offsetByCodePoints(cursor, -before)
+                val end = document.offsetByCodePoints(cursor, after)
+                document.delete(start, end)
+                cursor = start
+            }
             "getSelectedText" -> if (selectionStart >= 0) {
                 document.substring(selectionStart, selectionEnd)
             } else {
                 null
             }
             "getTextBeforeCursor" -> {
-                val base = if (selectionStart >= 0) selectionStart else cursor
-                document.substring((base - arguments?.first() as Int).coerceAtLeast(0), base)
+                // The grapheme lookback answers empty: BreakIterator is not usable on
+                // the JVM, so ordinary Backspace takes the code-point delete path.
+                if (arguments?.first() as Int == GraphemeLookback) ""
+                else {
+                    val base = if (selectionStart >= 0) selectionStart else cursor
+                    document.substring((base - arguments.first() as Int).coerceAtLeast(0), base)
+                }
             }
             "getTextAfterCursor" -> {
                 val base = if (selectionEnd >= 0) selectionEnd else cursor

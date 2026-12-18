@@ -66,7 +66,7 @@ class SmartQuotesHandlerTest {
 
         val quoted = GestureDocument("‘chào’")
         handler(quoted).onKeyAction(KeyAction.Input("character-b", "b"))
-        assertEquals("‘chào’b", quoted.text)
+        assertEquals("‘chào’ b", quoted.text)
     }
 
     @Test

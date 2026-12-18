@@ -28,6 +28,7 @@ internal object PunctuationCleanupRule {
     private val ClosingMarks = setOf(')', ']', '}', '"', '\'', '”', '’', '»', '%')
     private val OpeningMarks = setOf('(', '[', '{', '“', '‘', '«')
     private val ClosingBracketsAndQuotes = setOf(')', ']', '}', '”', '’', '»')
+    private val SentenceMarks = setOf('.', ',', ';', ':', '!', '?', '…')
 
     /** Whether the single space before the caret should go before [typed] is written. */
     fun shouldRemoveSpaceBefore(beforeCursor: CharSequence?, typed: Char): Boolean {
@@ -112,12 +113,14 @@ internal object PunctuationCleanupRule {
         }
         // A dot deeper in the token is a domain, version or abbreviation; a dot right
         // before the closing mark is the sentence inside it ("“xong.”rồi").
-        if ('.' in token.dropLast(2)) return false
+        val core = token.dropLast(1)
+        if ('.' in core.removeSuffix(".")) return false
         // The ’ in "don’t" is an apostrophe, not a closing quote: no opening quote
         // in the token means the letter belongs to the same word.
         if (last == '’' && '‘' !in token && '“' !in token) return false
         val preceding = before.dropLast(1).lastOrNull() ?: return false
-        return preceding.isLetterOrDigit() || preceding in ClosingMarks || preceding in OpeningMarks
+        return preceding.isLetterOrDigit() || preceding in ClosingMarks ||
+            preceding in OpeningMarks || preceding in SentenceMarks
     }
 
     private fun insertAfterPeriod(before: String, typed: Char): Boolean {
