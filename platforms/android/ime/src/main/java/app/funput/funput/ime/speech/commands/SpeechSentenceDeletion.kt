@@ -25,7 +25,7 @@ internal object SpeechSentenceDeletion {
             if (c == '\n' || c in Terminators) {
                 start = i + 1
                 while (start < end && (context[start] == ' ' || context[start] == '\t' ||
-                        context[start] in "\u201D\u2019)\]>")) start++
+                        context[start] in "\u201D\u2019)]>")) start++
                 break
             }
             i--

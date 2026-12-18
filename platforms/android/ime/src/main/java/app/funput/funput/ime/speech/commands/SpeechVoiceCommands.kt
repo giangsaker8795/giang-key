@@ -77,7 +77,7 @@ internal object SpeechVoiceCommands {
             text = replacePhrase(text, phrase, replacement)
         }
         // A space the recogniser put before punctuation or a newline is not wanted.
-        text = text.replace(Regex(" +([.,!?;:%\])>\u201D])"), "$1")
+        text = text.replace(Regex(" +([.,!?;:%\\])>\u201D])"), "$1")
             .replace(Regex("([([<\u201C]) +"), "$1")
             // "a gạch ngang b" / "a gạch chéo b" / email and hashtag parts join directly.
             .replace(Regex(" +([-/]) +"), "$1")
