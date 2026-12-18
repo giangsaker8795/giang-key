@@ -67,7 +67,7 @@ class HardwareKeyboardSectionTest {
     }
 
     private companion object {
-        const val ShowTitle = "Hiện Funput khi có bàn phím rời"
+        const val ShowTitle = "Hiện Giang Key khi có bàn phím rời"
         const val HotkeyTitle = "Alt + Space để hiện hoặc ẩn"
     }
 }

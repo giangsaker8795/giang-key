@@ -42,13 +42,13 @@ class SettingsPageScreenTest {
         compose.onAllNodesWithText("Gõ tiếng Việt").onFirst().assertExists()
         // The section titled like the page drops its header; the extra onsets keep theirs.
         compose.onNodeWithText("GÕ TIẾNG VIỆT").assertDoesNotExist()
-        compose.onNodeWithTag(FunputScreenListTag).performScrollToNode(hasText("PHỤ ÂM ĐẦU MỞ RỘNG"))
-        compose.onNodeWithText("PHỤ ÂM ĐẦU MỞ RỘNG").assertExists()
-        compose.onNodeWithText("Gõ tắt").assertDoesNotExist()
-
         compose.onNodeWithTag(FunputScreenListTag).performScrollToNode(hasText("Hiện đại"))
         compose.onNodeWithText("Hiện đại").performClick()
         assertEquals(ToneStyle.MODERN, tone)
+
+        compose.onNodeWithTag(FunputScreenListTag).performScrollToNode(hasText("PHỤ ÂM ĐẦU MỞ RỘNG"))
+        compose.onNodeWithText("PHỤ ÂM ĐẦU MỞ RỘNG").assertExists()
+        compose.onNodeWithText("Gõ tắt").assertDoesNotExist()
     }
 
     @Test

@@ -100,17 +100,20 @@ class ClipboardHistoryStoreRobustnessTest {
         val futures = List(20) { index ->
             executor.submit {
                 ready.countDown()
-                start.await()
+                start.await(10, java.util.concurrent.TimeUnit.SECONDS)
                 stores[index % stores.size].record(
                     clipboardEntry("mục$index", sourceToken = "$index"),
                     ClipboardEpoch,
                 )
             }
         }
-        ready.await()
+        assertTrue(ready.await(10, java.util.concurrent.TimeUnit.SECONDS))
         start.countDown()
-        futures.forEach { it.get() }
-        executor.shutdown()
+        try {
+            futures.forEach { it.get(10, java.util.concurrent.TimeUnit.SECONDS) }
+        } finally {
+            executor.shutdownNow()
+        }
 
         val texts = ClipboardHistoryStore(directory).load(ClipboardEpoch).map { it.text }.toSet()
         assertEquals((0 until 20).map { "mục$it" }.toSet(), texts)

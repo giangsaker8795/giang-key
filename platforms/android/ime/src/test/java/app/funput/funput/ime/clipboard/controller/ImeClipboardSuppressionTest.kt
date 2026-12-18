@@ -59,7 +59,7 @@ class ImeClipboardSuppressionTest {
         val directory = Files.createTempDirectory("clipboard-fallback").toFile()
         val controller = ImeClipboardController(
             CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
-            MutableStateFlow(ClipboardPreferences.Default), gateway,
+            MutableStateFlow(ClipboardPreferences.Default.copy(enabled = true)), gateway,
             { ClipboardHistoryStore(directory, it) }, {}, {}, Dispatchers.Unconfined,
         )
         controller.start(KeyboardEditorMode.TEXT)

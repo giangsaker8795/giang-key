@@ -43,7 +43,7 @@ class ImeClipboardHardeningTest {
         val committed = mutableListOf<String>()
         val controller = ImeClipboardController(
             CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
-            MutableStateFlow(ClipboardPreferences.Default), gateway,
+            MutableStateFlow(ClipboardPreferences.Default.copy(enabled = true)), gateway,
             { ClipboardHistoryStore(blocked, it) }, committed::add, {}, Dispatchers.Unconfined,
         )
         controller.start(KeyboardEditorMode.TEXT)
@@ -61,7 +61,7 @@ class ImeClipboardHardeningTest {
         val directory = Files.createTempDirectory("clipboard-stale-listener").toFile()
         val controller = ImeClipboardController(
             CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
-            MutableStateFlow(ClipboardPreferences.Default), gateway,
+            MutableStateFlow(ClipboardPreferences.Default.copy(enabled = true)), gateway,
             { ClipboardHistoryStore(directory, it) }, {}, {}, Dispatchers.Unconfined,
         )
         controller.start(KeyboardEditorMode.TEXT)
@@ -87,7 +87,7 @@ class ImeClipboardHardeningTest {
         var cleared = 0
         val controller = ImeClipboardHistoryController(
             CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
-            MutableStateFlow(ClipboardPreferences.Default), { failing }, {}, {}, {},
+            MutableStateFlow(ClipboardPreferences.Default.copy(enabled = true)), { failing }, {}, {}, {},
             { cleared += 1 }, Dispatchers.Unconfined,
         )
         controller.start(KeyboardEditorMode.TEXT)

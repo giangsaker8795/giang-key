@@ -37,7 +37,7 @@ class CompositionSettingsMappingTest {
                 }
             }
         val defaults = SmartCompositionPreferences.Default.engineConfiguration(KeyboardInputMethod.VNI, ToneStyle.MODERN)
-        assertEquals(ExtraOnsetLetters.None, defaults.extraOnsets)
+        assertEquals(ExtraOnsetLetters.All, defaults.extraOnsets)
         assertEquals(true, defaults.smartRestore)
         assertEquals(true, defaults.eagerRestore)
         assertEquals("typo correction reaches the engine on by default", true, defaults.typoCorrection)

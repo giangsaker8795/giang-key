@@ -22,7 +22,7 @@ variables:
 build-debug:
   stage: build
   image: eclipse-temurin:21-jdk-jammy
-  timeout: 1h
+  timeout: 35m
   interruptible: true
   cache:
     key:

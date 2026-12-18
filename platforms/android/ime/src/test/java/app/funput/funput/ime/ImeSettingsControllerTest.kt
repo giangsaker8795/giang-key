@@ -35,6 +35,7 @@ class ImeSettingsControllerTest {
                 spellCheck = SmartCompositionPreferences.Default.spellCheckEnabled,
                 autoCapitalize = false,
                 typoCorrection = SmartCompositionPreferences.Default.typoCorrectionEnabled,
+                extraOnsets = SmartCompositionPreferences.Default.extraOnsets,
             ),
             engine.configurations.single(),
         )

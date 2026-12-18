@@ -45,7 +45,7 @@ class ImeClipboardHistoryControllerTest {
 
     @Test
     fun `blocked modes and disabled preference never expose history`() {
-        val prefs = MutableStateFlow(ClipboardPreferences.Default)
+        val prefs = MutableStateFlow(ClipboardPreferences.Default.copy(enabled = true))
         val fixture = fixture(prefs)
         fixture.controller.start(KeyboardEditorMode.PASSWORD)
         fixture.controller.open()
@@ -58,7 +58,7 @@ class ImeClipboardHistoryControllerTest {
 
     @Test
     fun `expiry change reloads an open panel from the replacement store`() {
-        val prefs = MutableStateFlow(ClipboardPreferences.Default)
+        val prefs = MutableStateFlow(ClipboardPreferences.Default.copy(enabled = true))
         val fixture = fixture(prefs)
         val old = ClipboardEntry(
             text = "old", sourceToken = "old",
@@ -72,6 +72,7 @@ class ImeClipboardHistoryControllerTest {
         assertTrue(fixture.controller.state.value.entries.isEmpty())
 
         prefs.value = ClipboardPreferences.Default.copy(
+            enabled = true,
             expiry = app.funput.funput.ime.clipboard.model.ClipboardExpiry.WEEK,
         )
 
@@ -80,7 +81,7 @@ class ImeClipboardHistoryControllerTest {
     }
 
     private fun fixture(
-        prefs: MutableStateFlow<ClipboardPreferences> = MutableStateFlow(ClipboardPreferences.Default),
+        prefs: MutableStateFlow<ClipboardPreferences> = MutableStateFlow(ClipboardPreferences.Default.copy(enabled = true)),
     ): Fixture {
         val directory = Files.createTempDirectory("history-controller").toFile()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)

@@ -17,7 +17,7 @@ data class SmartCompositionPreferences(
 ) {
     /** Defaults for absent Preferences DataStore keys. */
     companion object {
-        /** New and existing installations keep extra onsets disabled. */
+        /** Giang Key enables extra onsets z/f/w/j by default. */
         val Default = SmartCompositionPreferences(
             spellCheckEnabled = false,
             smartRestoreEnabled = true,

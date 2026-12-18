@@ -93,7 +93,7 @@ class ClipboardSystemCaptureTest {
             }
             fixture.gateway.notifyChanged()
             assertTrue(enteredRead.await(2, TimeUnit.SECONDS))
-            fixture.preferences.value = ClipboardPreferences.Default.copy(captureSystemCopies = false)
+            fixture.preferences.value = ClipboardPreferences.Default.copy(enabled = true, captureSystemCopies = false)
             releaseRead.countDown()
             Thread.sleep(200)
             assertTrue(fixture.store.load().isEmpty())

@@ -30,7 +30,17 @@ class SettingsSummariesTest {
         val all = SmartCompositionPreferences.Default.copy(extraOnsets = ExtraOnsetLetters.All)
         val some = SmartCompositionPreferences.Default.copy(extraOnsets = ExtraOnsetLetters.parse("zw"))
 
-        assertEquals("Đặt dấu kiểu cũ", summaries.of(SettingsPage.TYPING, testSettingsState()))
+        assertEquals(
+            "Đặt dấu kiểu cũ",
+            summaries.of(
+                SettingsPage.TYPING,
+                testSettingsState(
+                    smartComposition = SmartCompositionPreferences.Default.copy(
+                        extraOnsets = ExtraOnsetLetters.None,
+                    ),
+                ),
+            ),
+        )
         assertEquals(
             "Đặt dấu kiểu cũ, cho phép z, f, w và j đầu từ",
             summaries.of(SettingsPage.TYPING, testSettingsState(smartComposition = all)),
@@ -77,7 +87,13 @@ class SettingsSummariesTest {
 
     @Test
     fun `clipboard says how long history is kept, or that it is not`() {
-        val day = testSettingsState(clipboardExpiry = ClipboardExpiry.DAY)
+        val day = testSettingsState(
+            clipboardPreferences = ClipboardPreferences.Default.copy(
+                enabled = true,
+                expiry = ClipboardExpiry.DAY,
+                captureSystemCopies = true,
+            ),
+        )
         val off = testSettingsState(clipboardPreferences = ClipboardPreferences.Default.copy(enabled = false))
 
         assertEquals(
@@ -87,6 +103,7 @@ class SettingsSummariesTest {
         assertEquals("Không lưu lịch sử", summaries.of(SettingsPage.CLIPBOARD, off))
         val pasteOnly = testSettingsState(
             clipboardPreferences = ClipboardPreferences.Default.copy(
+                enabled = true,
                 expiry = ClipboardExpiry.DAY,
                 captureSystemCopies = false,
             ),

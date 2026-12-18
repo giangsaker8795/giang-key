@@ -19,6 +19,7 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -79,7 +80,7 @@ private class RaceFixture {
     val gateway = BlockingGateway()
     val store = ClipboardHistoryStore(directory)
     val committed = mutableListOf<String>()
-    private val preferences = MutableStateFlow(ClipboardPreferences.Default)
+    private val preferences = MutableStateFlow(ClipboardPreferences.Default.copy(enabled = true))
     val controller = ImeClipboardController(
         parentScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
         preferences = preferences,
@@ -92,7 +93,7 @@ private class RaceFixture {
 
     fun start() {
         controller.start(KeyboardEditorMode.TEXT)
-        runBlocking { controller.offer.first { it != null } }
+        runBlocking { withTimeout(5_000) { controller.offer.first { it != null } } }
     }
 
     fun awaitIoIdle() {

@@ -64,8 +64,8 @@ class KeyboardHubScreenTest {
     fun `each row says what its page is set to`() {
         show(testSettingsState(hapticsEnabled = true, soundsEnabled = true))
 
-        scrollTo("Đặt dấu kiểu cũ")
-        compose.onNodeWithText("Đặt dấu kiểu cũ").assertExists()
+        scrollTo("Đặt dấu kiểu cũ, cho phép z, f, w và j đầu từ")
+        compose.onNodeWithText("Đặt dấu kiểu cũ, cho phép z, f, w và j đầu từ").assertExists()
         scrollTo("Đang bật rung trung bình, âm thanh và xem trước phím")
         compose.onNodeWithText("Đang bật rung trung bình, âm thanh và xem trước phím").assertExists()
     }

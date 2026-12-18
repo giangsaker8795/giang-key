@@ -20,7 +20,7 @@ internal class ClipboardSystemCaptureFixture(
     ioDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
 ) {
     val preferences = MutableStateFlow(
-        ClipboardPreferences.Default.copy(captureSystemCopies = capture),
+        ClipboardPreferences.Default.copy(enabled = true, captureSystemCopies = capture),
     )
     val gateway = CaptureGateway(sensitive)
     private val directory = Files.createTempDirectory("clipboard-capture").toFile()

@@ -50,7 +50,7 @@ private class BlockingStore : ShortcutsStoring {
     override fun load(): ShortcutLibrary {
         val index = synchronized(this) { loads += 1; loads }
         started.countDown()
-        if (index == 1) firstRelease.await() else secondRelease.await()
+        if (index == 1) firstRelease.await(10, java.util.concurrent.TimeUnit.SECONDS) else secondRelease.await(10, java.util.concurrent.TimeUnit.SECONDS)
         return ShortcutLibrary(entries = listOf(
             TextShortcut(trigger = if (index == 1) "first" else "second", expansion = "x"),
         ))

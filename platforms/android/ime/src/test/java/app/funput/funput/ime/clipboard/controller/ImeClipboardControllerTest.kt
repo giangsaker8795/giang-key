@@ -102,7 +102,7 @@ class ImeClipboardControllerTest {
 }
 
 internal class Fixture(text: String = "clipboard", sensitive: Boolean = false) {
-    val preferences = MutableStateFlow(ClipboardPreferences.Default)
+    val preferences = MutableStateFlow(ClipboardPreferences.Default.copy(enabled = true))
     val gateway = FakeClipboardGateway(text, sensitive)
     private val directory = Files.createTempDirectory("clipboard-controller").toFile()
     val store = ClipboardHistoryStore(directory)
