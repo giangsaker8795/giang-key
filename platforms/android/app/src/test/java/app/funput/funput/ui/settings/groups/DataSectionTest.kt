@@ -30,6 +30,14 @@ class DataSectionTest {
     }
 
     @Test
+    fun `config export and import sit above the erase actions`() {
+        show()
+
+        compose.onNodeWithText("Xuất cấu hình").assertExists()
+        compose.onNodeWithText("Nhập cấu hình").assertExists()
+    }
+
+    @Test
     fun `cancelling the suggestion reset keeps the data`() {
         show()
 

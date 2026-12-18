@@ -44,6 +44,13 @@ class SettingsSearchMatcherTest {
     }
 
     @Test
+    fun `backup words find config export and import`() {
+        assertTrue("Xuất cấu hình" in titles("sao luu"))
+        assertTrue("Nhập cấu hình" in titles("chuyen may"))
+        assertTrue("Xuất cấu hình" in titles("export"))
+    }
+
+    @Test
     fun `every word of the query has to match`() {
         assertTrue("Âm thanh phím" in titles("am thanh"))
         assertFalse("Rung khi nhấn phím" in titles("am thanh"))

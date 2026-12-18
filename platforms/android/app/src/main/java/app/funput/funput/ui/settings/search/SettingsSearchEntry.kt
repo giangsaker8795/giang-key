@@ -73,6 +73,10 @@ private val rows = listOf(
     entry(R.string.settings_data_suggestions_title, FunputIcons.Delete, SettingsPage.DATA,
         "xoa", "goi y", "learned", "reset"),
     entry(R.string.settings_data_clipboard_title, FunputIcons.Clear, SettingsPage.DATA, "xoa", "clipboard", "ghim"),
+    entry(R.string.settings_data_export_title, FunputIcons.Data, SettingsPage.DATA,
+        "export", "backup", "sao luu", "chuyen may", "khoi phuc", "file"),
+    entry(R.string.settings_data_import_title, FunputIcons.Restore, SettingsPage.DATA,
+        "import", "backup", "sao luu", "chuyen may", "khoi phuc", "file"),
 )
 
 /** Every searchable setting: the pickers, each smart switch, then the rest. */
