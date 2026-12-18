@@ -8,7 +8,8 @@ import app.funput.funput.keyboard.ui.FunputKeyboardView
 import kotlin.math.roundToInt
 import java.util.Locale
 
-internal class SpeechPanelFixture(
+/** Hosts a real [FunputKeyboardView] at phone width for the in-toolbar voice wave tests. */
+internal class SpeechWaveFixture(
     fontScale: Float = 1f,
     widthDp: Int = 360,
     locale: Locale = Locale.forLanguageTag("vi"),

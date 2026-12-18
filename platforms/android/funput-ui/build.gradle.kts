@@ -56,3 +56,8 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     testImplementation(project(":ui-testing"))
 }
+
+// Giang Key moc 6: AGP 9 leaves unit tests off unless enabled; run the full suite in CI.
+androidComponents.beforeVariants {
+    (it as com.android.build.api.variant.HasUnitTestBuilder).enableUnitTest = true
+}

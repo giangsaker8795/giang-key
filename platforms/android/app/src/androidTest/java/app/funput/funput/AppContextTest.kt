@@ -11,6 +11,7 @@ class AppContextTest {
     @Test
     fun applicationIdIsStable() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("app.funput.funput", context.packageName)
+        // Giang Key ships under its own applicationId, beside the original Funput.
+        assertEquals("vn.giang.key", context.packageName)
     }
 }

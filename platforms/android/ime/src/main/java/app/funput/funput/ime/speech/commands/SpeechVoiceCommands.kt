@@ -58,6 +58,8 @@ internal object SpeechVoiceCommands {
         // A space the recogniser put before punctuation or a newline is not wanted.
         text = text.replace(Regex(" +([.,!?;:%)])"), "$1")
             .replace(Regex("([(]) +"), "$1")
+            // "a gạch ngang b" / "a gạch chéo b" join without spaces, like punctuation.
+            .replace(Regex(" +([-/]) +"), "$1")
             .replace(Regex(" +\n"), "\n")
             .replace(Regex("\n +"), "\n")
         return Result.Text(text)

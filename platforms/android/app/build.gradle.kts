@@ -133,4 +133,6 @@ dependencies {
 
 androidComponents.beforeVariants {
     (it as com.android.build.api.variant.HasUnitTestBuilder).enableUnitTest = true
+    // Giang Key moc 6: compile-check instrumented tests in CI (no emulator).
+    (it as com.android.build.api.variant.HasAndroidTestBuilder).enableAndroidTest = true
 }

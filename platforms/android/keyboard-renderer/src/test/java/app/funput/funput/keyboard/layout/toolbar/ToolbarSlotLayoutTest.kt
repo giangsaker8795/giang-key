@@ -76,6 +76,42 @@ class ToolbarSlotLayoutTest {
     }
 
     @Test
+    fun `voice wave lives in the toolbar row without growing the keyboard`() {
+        // Mẫu A: engaging voice must not add a separate strip or change the height;
+        // mic, ✕ and ✓ all sit in the one toolbar row the wave slides out into.
+        fun resolve(voiceEngaged: Boolean) = KeyboardGeometry.resolve(
+            KeyboardLayouts.telex, 360f, 260f, KeyboardGeometrySpec.fromDensity(1f),
+            showClipboard = false, showPlacement = true, microphone = microphone,
+            arrangement = ToolbarArrangement.Default, voiceEngaged = voiceEngaged,
+        )
+        val idle = resolve(false)
+        val engaged = resolve(true)
+        assertEquals(idle.height, engaged.height, 0.01f)
+        val idleBar = requireNotNull(idle.suggestionBar)
+        val bar = requireNotNull(engaged.suggestionBar)
+        assertEquals(idleBar.bounds, bar.bounds)
+        assertEquals(
+            idle.rows.first().first().bounds.top,
+            engaged.rows.first().first().bounds.top,
+            0.01f,
+        )
+        listOf(
+            requireNotNull(bar.microphoneKey),
+            requireNotNull(bar.clipboardKey),
+            bar.emojiKey,
+        ).forEach { slot ->
+            assertEquals(bar.bounds.top, slot.bounds.top, 0.01f)
+            assertEquals(bar.bounds.bottom, slot.bounds.bottom, 0.01f)
+            assertTrue(slot.bounds.left >= bar.bounds.left)
+            assertTrue(slot.bounds.right <= bar.bounds.right)
+        }
+        assertTrue(bar.suggestionsBounds.left >= bar.bounds.left)
+        assertTrue(bar.suggestionsBounds.right <= bar.bounds.right)
+        assertEquals(bar.bounds.top, bar.suggestionsBounds.top, 0.01f)
+        assertEquals(bar.bounds.bottom, bar.suggestionsBounds.bottom, 0.01f)
+    }
+
+    @Test
     fun `voice cancel slot does not yield on a narrow surface`() {
         val bar = requireNotNull(
             KeyboardGeometry.resolve(

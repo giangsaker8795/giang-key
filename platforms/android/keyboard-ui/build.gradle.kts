@@ -86,3 +86,10 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }
+
+// Giang Key moc 6: AGP 9 leaves unit/android tests off unless enabled; CI runs the
+// full unit suite and compile-checks the instrumented tests (no emulator).
+androidComponents.beforeVariants {
+    (it as com.android.build.api.variant.HasUnitTestBuilder).enableUnitTest = true
+    (it as com.android.build.api.variant.HasAndroidTestBuilder).enableAndroidTest = true
+}

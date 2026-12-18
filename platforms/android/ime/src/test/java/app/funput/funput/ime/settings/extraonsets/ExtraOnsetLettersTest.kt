@@ -14,6 +14,9 @@ class ExtraOnsetLettersTest {
             assertEquals(ExtraOnsetLetters.None, ExtraOnsetLetters.parse(value))
         }
         assertTrue(SmartCompositionPreferences.Default.extraOnsets.isEnabled)
+        // Giang Key default: all four extended onsets z/f/w/j are on out of the box.
+        assertEquals(ExtraOnsetLetters.All, SmartCompositionPreferences.Default.extraOnsets)
+        assertEquals("zfwj", SmartCompositionPreferences.Default.extraOnsets.configurationValue)
         assertEquals(SmartCompositionPreferences.Default, SmartCompositionSettingCodec.decode(null, null, null))
     }
 

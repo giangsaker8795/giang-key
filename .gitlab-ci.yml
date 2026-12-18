@@ -38,7 +38,7 @@ build-debug:
     - |
       set -euo pipefail
       apt-get update -qq
-      apt-get install -y -qq unzip curl git build-essential > /dev/null
+      apt-get install -y -qq unzip curl git build-essential python3 > /dev/null
       if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
         mkdir -p "$ANDROID_HOME/cmdline-tools"
         curl -fsSL -o /tmp/cmdline-tools.zip \
@@ -63,23 +63,90 @@ build-debug:
     - cd platforms/android
     - chmod +x gradlew
     - ./gradlew --no-daemon :app:assembleDebug --console=plain
-    # Moc 6 unit tests: spacebar logo choice/default + narrow-width bottom overflow.
-    # Filtered on purpose: the full suites would burn free minutes on every tag.
-    - ./gradlew --no-daemon :keyboard-renderer:testDebugUnitTest --tests "*SpacebarLogoTest" --tests "*KeyboardGeometryTest" --tests "*ToolbarSlotLayoutTest" --console=plain
-    - ./gradlew --no-daemon :ime:testDebugUnitTest --tests "*SpacebarLogoSettingCodecTest" --console=plain
+    # APK size breakdown (compressed bytes as stored in the APK), per ABI and part,
+    # printed before tests so the log carries it even if a test then fails.
     - |
       set -euo pipefail
       apk="app/build/outputs/apk/debug/app-debug.apk"
       test -f "$apk"
       mkdir -p "$CI_PROJECT_DIR/dist"
       cp "$apk" "$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
+      echo "=== APK SIZE ==="
       ls -lh "$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
+      stat -c "APK total bytes: %s" "$apk"
       sha256sum "$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
+      python3 - "$apk" <<'PYEOF'
+      import re, sys, zipfile
+      parts, entries = {}, []
+      with zipfile.ZipFile(sys.argv[1]) as apk:
+          for info in apk.infolist():
+              if info.is_dir():
+                  continue
+              name = info.filename
+              if name.startswith("lib/arm64-v8a/"): part = "lib/arm64-v8a"
+              elif name.startswith("lib/x86_64/"): part = "lib/x86_64"
+              elif name.startswith("lib/"): part = "lib/other-abi"
+              elif re.fullmatch(r"classes\d*\.dex", name): part = "dex"
+              elif name.startswith("res/"): part = "res"
+              elif name == "resources.arsc": part = "resources.arsc"
+              elif name.startswith("assets/"): part = "assets"
+              elif name.startswith("META-INF/"): part = "META-INF"
+              else: part = "other"
+              size, count = parts.get(part, (0, 0))
+              parts[part] = (size + info.compress_size, count + 1)
+              entries.append((info.compress_size, info.file_size, name))
+      for part in sorted(parts):
+          size, count = parts[part]
+          print(f"APK part {part:<18} {size:>10} bytes  {size / 1048576:6.2f} MiB  ({count} files, compressed)")
+      print("--- largest entries (compressed / uncompressed) ---")
+      for compressed, raw, name in sorted(entries, reverse=True)[:15]:
+          print(f"{compressed:>10} / {raw:>10}  {name}")
+      PYEOF
       "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump permissions "$apk" || true
       if "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump permissions "$apk" | grep -q INTERNET; then
         echo "FAIL: APK con quyen INTERNET"; exit 1
       fi
       echo "OK: khong quyen INTERNET"
+    # Moc 6: full unit suites of every module in one Gradle invocation (one daemon,
+    # shared compile), plus compiling the instrumented tests so stale androidTest
+    # code fails here instead of on a device. No emulator: instrumented tests are
+    # compile-checked only, never run in CI.
+    - |
+      set -uo pipefail
+      ./gradlew --no-daemon --console=plain \
+        :app:testDebugUnitTest \
+        :ime:testDebugUnitTest \
+        :keyboard-renderer:testDebugUnitTest \
+        :keyboard-ui:testDebugUnitTest \
+        :funput-ui:testDebugUnitTest \
+        :shortcut-store:testDebugUnitTest \
+        :theme-runtime:testDebugUnitTest \
+        :theme-store:testDebugUnitTest \
+        :app:compileDebugAndroidTestKotlin \
+        :ime:compileDebugAndroidTestKotlin \
+        :keyboard-ui:compileDebugAndroidTestKotlin
+      status=$?
+      echo "=== UNIT TEST SUMMARY ==="
+      for module in app ime keyboard-renderer keyboard-ui funput-ui shortcut-store theme-runtime theme-store; do
+        dir="$module/build/test-results/testDebugUnitTest"
+        if [ -d "$dir" ]; then
+          awk -F'"' '/<testsuite / { for (i = 1; i <= NF; i++) {
+              if ($(i-1) ~ / tests=$/) t += $i
+              if ($(i-1) ~ / failures=$/) f += $i
+              if ($(i-1) ~ / errors=$/) e += $i
+              if ($(i-1) ~ / skipped=$/) s += $i
+            } }
+            END { printf "%-18s tests=%d failures=%d errors=%d skipped=%d\n", m, t, f, e, s }' \
+            m="$module" "$dir"/*.xml
+        else
+          echo "$module: no test results (task did not run)"
+        fi
+      done
+      if [ "$status" -ne 0 ]; then
+        echo "FAIL: unit tests / androidTest compile (gradle exit $status)"
+        exit "$status"
+      fi
+      echo "OK: toan bo unit test pass, androidTest bien dich duoc"
   artifacts:
     name: "giang-key-debug-$CI_COMMIT_SHORT_SHA"
     paths:

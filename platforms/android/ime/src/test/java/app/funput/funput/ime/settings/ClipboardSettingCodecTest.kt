@@ -5,8 +5,19 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Duration
 
 class ClipboardSettingCodecTest {
+    @Test
+    fun `giang key default is history off with 24 hour expiry`() {
+        val defaults = ClipboardPreferences.Default
+        assertFalse(defaults.enabled)
+        assertFalse(defaults.captureSystemCopies)
+        assertEquals(ClipboardExpiry.DAY, defaults.expiry)
+        assertEquals(Duration.ofHours(24), defaults.expiry.duration)
+        assertEquals(Duration.ofHours(24), ClipboardExpiry.Default.duration)
+    }
+
     @Test
     fun `missing and invalid values use privacy first defaults`() {
         assertEquals(ClipboardPreferences.Default, ClipboardSettingCodec.decode(null, null))

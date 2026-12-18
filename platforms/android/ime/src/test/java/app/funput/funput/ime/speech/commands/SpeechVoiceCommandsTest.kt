@@ -30,5 +30,28 @@ class SpeechVoiceCommandsTest {
     fun ordinarySpeechIsUntouched() {
         assertEquals("hôm nay trời đẹp", text("hôm nay trời đẹp"))
         assertEquals("xoá từ này đi", text("xoá từ này đi"))
+        // A phrase glued to another word is speech, not a command.
+        assertEquals("dấu chấmx", text("dấu chấmx"))
+    }
+
+    @Test
+    fun longestPhraseWinsAndBracketsAndDashConvert() {
+        // "dấu chấm hỏi" must not degrade into ". hỏi" via the shorter "dấu chấm".
+        assertEquals("ổn không?", text("ổn không dấu chấm hỏi"))
+        assertEquals("(ghi chú) a-b a/b", text("mở ngoặc ghi chú đóng ngoặc a gạch ngang b a gạch chéo b"))
+    }
+
+    @Test
+    fun standaloneNewlineAndDeleteVariantsAreCommands() {
+        assertEquals("\n", text("xuống dòng"))
+        assertEquals("\n", text("XUỐNG DÒNG"))
+        assertEquals(
+            SpeechVoiceCommands.Result.Command(SpeechVoiceCommands.Action.DELETE_WORD),
+            SpeechVoiceCommands.apply("xoá từ cuối"),
+        )
+        assertEquals(
+            SpeechVoiceCommands.Result.Command(SpeechVoiceCommands.Action.DELETE_CHARACTER),
+            SpeechVoiceCommands.apply("Xoá chữ!"),
+        )
     }
 }

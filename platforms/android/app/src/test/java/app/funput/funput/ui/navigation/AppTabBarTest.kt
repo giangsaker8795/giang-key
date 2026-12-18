@@ -44,9 +44,10 @@ class AppTabBarTest {
     }
 
     @Test
-    fun `the tabs are the five of iOS, in its order`() {
+    fun `the tabs are the four of giang key without news, in order`() {
+        // Giang Key bỏ tab Tin tức (và quyền INTERNET) khỏi bản cá nhân hoá.
         assertEquals(
-            listOf("Bàn phím", "Gõ tắt", "Giao diện", "Tin tức", "Tôi"),
+            listOf("Bàn phím", "Gõ tắt", "Giao diện", "Tôi"),
             TopLevelDestination.entries.map { tab -> label(tab.ui.label) },
         )
     }
