@@ -1,6 +1,10 @@
 # Giang Key (Funput cá nhân hoá) — build APK debug trên GitLab CI
 # Tiết kiệm phút free 400/tháng: chỉ chạy khi bấm tay (Run pipeline)
 # hoặc đẩy tag v*. Push thường không chạy gì.
+# Quy tắc Giảng duyệt 2026-12-18: mặc định CHỈ build APK arm64 (điện thoại)
+# + chạy đủ unit test 8 module. APK x86_64 (giả lập) CHỈ build khi Giảng
+# yêu cầu rõ: đặt biến pipeline GIANG_BUILD_X86_64=1 khi Run pipeline tay.
+# Lý do: 18/12 còn 90/400 phút, mỗi pipeline ~12 phút.
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "web"'
@@ -56,17 +60,21 @@ build-debug:
         curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
       fi
       export PATH="$CARGO_HOME/bin:$PATH"
-      rustup target add aarch64-linux-android x86_64-linux-android
+      rustup target add aarch64-linux-android
+      if [ "${GIANG_BUILD_X86_64:-0}" = "1" ]; then
+        rustup target add x86_64-linux-android
+      fi
       java -version
       rustc --version
   script:
     - cd platforms/android
     - chmod +x gradlew
-    # Moc 7: two single-ABI APKs in one pipeline. GiangKey-DEBUG.apk is arm64-v8a
-    # only (Giang's phone, no x86_64 emulator library inside);
-    # GiangKey-DEBUG-x86_64.apk is the emulator build. Version comes from the tag
-    # (v0.10.0-debug13 -> versionName 0.10.0-debug13, versionCode 10013); a manual
-    # web pipeline without a tag keeps the literals in build.gradle.kts.
+    # Moc 7: single-ABI APKs. GiangKey-DEBUG.apk is arm64-v8a only (Giang's
+    # phone) and is built by default. GiangKey-DEBUG-x86_64.apk (emulator) is
+    # built ONLY when GIANG_BUILD_X86_64=1 (Giang's rule 2026-12-18, saves CI
+    # minutes). Version comes from the tag (v0.10.0-debug13 -> versionName
+    # 0.10.0-debug13, versionCode 10013); a manual web pipeline without a tag
+    # keeps the literals in build.gradle.kts.
     - |
       set -euo pipefail
       version_args=()
@@ -84,9 +92,13 @@ build-debug:
       ./gradlew --no-daemon :app:assembleDebug --console=plain \
         -Pgiang.abiFilters=arm64-v8a "${version_args[@]}"
       cp app/build/outputs/apk/debug/app-debug.apk "$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
-      ./gradlew --no-daemon :app:assembleDebug --console=plain \
-        -Pgiang.abiFilters=x86_64 "${version_args[@]}"
-      cp app/build/outputs/apk/debug/app-debug.apk "$CI_PROJECT_DIR/dist/GiangKey-DEBUG-x86_64.apk"
+      if [ "${GIANG_BUILD_X86_64:-0}" = "1" ]; then
+        ./gradlew --no-daemon :app:assembleDebug --console=plain \
+          -Pgiang.abiFilters=x86_64 "${version_args[@]}"
+        cp app/build/outputs/apk/debug/app-debug.apk "$CI_PROJECT_DIR/dist/GiangKey-DEBUG-x86_64.apk"
+      else
+        echo "Bo qua APK x86_64 (mac dinh chi arm64; dat GIANG_BUILD_X86_64=1 khi Giang yeu cau)"
+      fi
     # APK size breakdown (compressed bytes as stored in the APK), per ABI and part,
     # printed before tests so the log carries it even if a test then fails.
     - |
@@ -94,22 +106,30 @@ build-debug:
       apk="$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
       emu_apk="$CI_PROJECT_DIR/dist/GiangKey-DEBUG-x86_64.apk"
       test -f "$apk"
-      test -f "$emu_apk"
       echo "=== APK SIZE ==="
-      ls -lh "$apk" "$emu_apk"
+      ls -lh "$apk"
       stat -c "APK total bytes (arm64 phone): %s" "$apk"
-      stat -c "APK total bytes (x86_64 emulator): %s" "$emu_apk"
-      sha256sum "$apk" "$emu_apk"
-      python3 - "$apk" "$emu_apk" <<'PYEOF'
+      sha256sum "$apk"
+      if [ "${GIANG_BUILD_X86_64:-0}" = "1" ]; then
+        test -f "$emu_apk"
+        ls -lh "$emu_apk"
+        stat -c "APK total bytes (x86_64 emulator): %s" "$emu_apk"
+        sha256sum "$emu_apk"
+      fi
+      python3 - "$apk" "${GIANG_BUILD_X86_64:-0}" "$emu_apk" <<'PYEOF'
       import sys, zipfile
-      phone, emulator = sys.argv[1], sys.argv[2]
+      phone, want_emu, emulator = sys.argv[1], sys.argv[2] == "1", sys.argv[3]
       def libs(path):
           with zipfile.ZipFile(path) as apk:
               return [n for n in apk.namelist() if n.startswith("lib/")]
-      phone_libs, emu_libs = libs(phone), libs(emulator)
+      phone_libs = libs(phone)
       assert phone_libs and all(n.startswith("lib/arm64-v8a/") for n in phone_libs), phone_libs
-      assert emu_libs and all(n.startswith("lib/x86_64/") for n in emu_libs), emu_libs
-      print("OK: APK dien thoai chi co lib/arm64-v8a, APK gia lap chi co lib/x86_64")
+      if want_emu:
+          emu_libs = libs(emulator)
+          assert emu_libs and all(n.startswith("lib/x86_64/") for n in emu_libs), emu_libs
+          print("OK: APK dien thoai chi co lib/arm64-v8a, APK gia lap chi co lib/x86_64")
+      else:
+          print("OK: APK dien thoai chi co lib/arm64-v8a (khong build x86_64)")
       PYEOF
       python3 - "$apk" <<'PYEOF'
       import re, sys, zipfile
