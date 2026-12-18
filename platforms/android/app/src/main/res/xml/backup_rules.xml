@@ -1,13 +1,18 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Giang Key backup whitelist (Android 11 and older Auto Backup).
+
+  Keep what makes the keyboard feel like his on a new phone: settings,
+  shortcuts, custom themes/assets, custom key sound and emoji/kaomoji recents.
+  Clipboard history, personal suggestions/dictionary, typo-kept words and the
+  installed lexicon live under noBackupFilesDir and are never backed up.
+  Glyph-support caches are device-specific and deliberately omitted.
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <include domain="file" path="datastore/funput_settings.preferences_pb" />
+    <include domain="file" path="Shortcuts/" />
+    <include domain="file" path="keyboard-themes/" />
+    <include domain="file" path="key-sounds/" />
+    <include domain="sharedpref" path="androidx.emoji2.emojipicker.preferences.xml" />
+    <include domain="sharedpref" path="funput_kaomoji_recents.xml" />
 </full-backup-content>
