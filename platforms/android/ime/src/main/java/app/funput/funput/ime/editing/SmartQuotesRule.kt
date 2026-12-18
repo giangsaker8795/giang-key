@@ -19,6 +19,11 @@ package app.funput.funput.ime.editing
  * - Two hyphens become – only as a standalone dash between spaces, confirmed by the
  *   space typed after them: "a -- b" earns it, "--flag", "-5", "a--b" and "a --b"
  *   never do.
+ * - A standalone arrow confirmed by the space after it becomes the real arrow:
+ *   "a -> b" →, "a <- b" ←, "a => b" ⇒. Glued to a word ("a->b") or a flag it stays.
+ * - A common fraction confirmed by the space after it becomes one glyph:
+ *   "1/2 " ½, "1/4 " ¼, "3/4 " ¾, "1/3 " ⅓, "2/3 " ⅔. Dates and longer slash
+ *   tokens ("18/12", "1/2/2026") never do.
  *
  * A token containing `@`, `/` or `\` is never touched, so emails, URLs and paths keep
  * every character as typed.
@@ -70,6 +75,42 @@ internal object SmartQuotesRule {
         return preceding.isLetterOrDigit() ||
             preceding in setOf('.', '!', '?', ',', ';', ':', '%', ')', ']', '}', '…', '”', '’')
     }
+
+    /**
+     * The standalone arrow the space being typed confirms ("a -> " earns →), as
+     * suffix to replacement, or null. The arrow must stand alone between spaces
+     * (or at the very start) so code and flags keep their shape.
+     */
+    fun confirmsArrow(beforeCursor: CharSequence?): Pair<String, String>? {
+        val before = beforeCursor?.toString().orEmpty()
+        val (suffix, arrow) = when {
+            before.endsWith("->") -> "->" to "→"
+            before.endsWith("<-") -> "<-" to "←"
+            before.endsWith("=>") -> "=>" to "⇒"
+            else -> return null
+        }
+        val preceding = before.dropLast(2).lastOrNull()
+        if (preceding != null && !preceding.isWhitespace()) return null
+        return suffix to arrow
+    }
+
+    /**
+     * The common fraction the space being typed confirms ("thêm 1/2 " earns ½), as
+     * suffix to replacement, or null. Only the five everyday fractions, standing
+     * alone: a digit, dot or slash glued to either side means a date, a ratio in a
+     * longer token or a path, and stays exactly as typed.
+     */
+    fun confirmsFraction(beforeCursor: CharSequence?): Pair<String, String>? {
+        val before = beforeCursor?.toString().orEmpty()
+        val fraction = Fractions.entries.firstOrNull { before.endsWith(it.key) } ?: return null
+        val preceding = before.dropLast(fraction.key.length).lastOrNull()
+        if (preceding != null && !preceding.isWhitespace() && preceding != '(') return null
+        return fraction.key to fraction.value
+    }
+
+    private val Fractions = mapOf(
+        "1/2" to "½", "1/4" to "¼", "3/4" to "¾", "1/3" to "⅓", "2/3" to "⅔",
+    )
 
     /**
      * Whether the letter being typed proves the ’ before the caret is an apostrophe

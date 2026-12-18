@@ -142,7 +142,11 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
         }
         keyboard.suggestionBar?.let { voiceWave.draw(canvas, it) }
         for (key in keyboard.keys) {
-            if (key.spec.role !in DisplacedToolbarRoles) drawKey(key)
+            if (key.spec.role in DisplacedToolbarRoles) continue
+            // While the hologram slides/grows the voice renderer draws the mic
+            // itself; the static toolbar mic would double-draw at its slot.
+            if (key.spec.role == KeyRole.MICROPHONE && reveal > 0f) continue
+            drawKey(key)
         }
         val alternatePreview = interaction?.alternatePreview
         keyboard.keys.forEach { key ->

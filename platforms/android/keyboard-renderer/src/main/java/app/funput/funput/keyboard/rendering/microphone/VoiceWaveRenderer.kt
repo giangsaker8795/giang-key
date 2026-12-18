@@ -2,40 +2,45 @@ package app.funput.funput.keyboard.rendering.microphone
 
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.os.SystemClock
 import android.text.TextPaint
 import android.text.TextUtils
-import androidx.core.graphics.withSave
 import app.funput.funput.keyboard.layout.KeyBounds
 import app.funput.funput.keyboard.layout.ResolvedSuggestionBar
 import app.funput.funput.keyboard.rendering.RenderMetrics
 import app.funput.funput.keyboard.utility.KeyboardVoiceWaveState
 import app.funput.funput.theme.KeyboardTheme
 import kotlin.math.PI
-import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 
 /**
- * Silk-ribbon voice wave drawn directly on the toolbar row of the keyboard surface —
- * no separate strip, no background of its own: the keyboard background (gradient or
- * image) shows through exactly as it does under the toolbar icons. Engaging slides
- * the wave out of the microphone icon across the row while the other toolbar icons
- * fade and slide away (see KeyboardCanvasRenderer); disengaging retracts it back
- * into the microphone and the icons return. ✕/✓ fade in where the clipboard and
- * emoji icons were. Strand height follows the real recognizer level.
+ * Mẫu B AI hologram voice control drawn directly on the toolbar row — no separate
+ * strip, no dark bar, no overlay: the keyboard background shows through exactly as
+ * it does under the toolbar icons. Idle, the microphone is the small hologram icon
+ * (see MicrophoneKeyIconRenderer), the same size as the other toolbar keys.
+ * Engaging slides that same mic gradually to the centre of the row while it grows
+ * into the double segmented ring; white/blue wave bars spread to both sides with
+ * heights from the real recognizer level, ✕ sits flush left and ✓ flush right
+ * (ToolbarGeometry places the touch targets there). Disengaging shrinks and slides
+ * it back into its idle slot and the toolbar icons return.
  */
 internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
-    private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
     }
+    private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val corePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val glyphPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -50,18 +55,27 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
     private var theme: KeyboardTheme? = null
 
     var state: KeyboardVoiceWaveState = KeyboardVoiceWaveState()
-        set(value) { field = value }
 
-    /** 0 = fully retracted into the mic, 1 = wave fills the toolbar row. */
+    /** 0 = mic idle in its slot, 1 = hologram centred and full size. */
     private var progress = 0f
     private var smoothedLevel = 0f
     private var phase = 0f
     private var lastFrameMs = 0L
 
-    /** Eased reveal shared by the wave, the fading icons and ✕/✓. */
+    // Where the idle mic sits, captured while retracted, so engaging can slide the
+    // hologram out of that exact spot and retracting can slide it back.
+    private var idleCenterX = Float.NaN
+    private var idleCenterY = Float.NaN
+    private var idleRadius = 0f
+    // Engaged ✕/✓ slots, kept through the retract so the glyphs fade in place
+    // instead of jumping to their idle toolbar positions mid-animation.
+    private var engagedCross: KeyBounds? = null
+    private var engagedCheck: KeyBounds? = null
+
+    /** Eased reveal shared by the hologram, the fading icons and ✕/✓. */
     val reveal: Float get() = progress * progress * (3f - 2f * progress)
 
-    /** True while the surface must keep redrawing for the wave. */
+    /** True while the surface must keep redrawing for the hologram. */
     val needsFrame: Boolean get() = state.engaged || progress > 0f
 
     fun updateTheme(theme: KeyboardTheme) { this.theme = theme }
@@ -71,6 +85,8 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
         progress = 0f
         smoothedLevel = 0f
         lastFrameMs = 0L
+        engagedCross = null
+        engagedCheck = null
     }
 
     /** Advances animation to now; call once per drawn frame before reading [reveal]. */
@@ -82,74 +98,175 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
         progress = if (state.engaged) (progress + step).coerceAtMost(1f)
         else (progress - step).coerceAtLeast(0f)
         val target = if (state.engaged && state.listening) state.level.coerceIn(0f, 1f) else 0f
-        // Fast attack, gentle decay so the ribbon breathes with the voice.
+        // Fast attack, gentle decay so the ring and bars breathe with the voice.
         val rate = if (target > smoothedLevel) dt / 70f else dt / 260f
         smoothedLevel += (target - smoothedLevel) * rate.coerceIn(0f, 1f)
-        phase += dt / 1100f * (2f * PI.toFloat())
+        phase += dt / 1400f * (2f * PI.toFloat())
         if (phase > 2f * PI.toFloat()) phase -= 2f * PI.toFloat()
     }
 
     fun draw(canvas: Canvas, bar: ResolvedSuggestionBar) {
         val theme = theme ?: return
-        if (progress <= 0f) return
-        val mic = bar.microphoneKey?.bounds
-        val checkSlot = bar.emojiKey.bounds
-        val crossSlot = bar.clipboardKey?.bounds
-            ?: KeyBounds(checkSlot.left - checkSlot.width, checkSlot.top,
-                checkSlot.left, checkSlot.bottom)
-        val startX = mic?.centerX ?: bar.bounds.left
-        // Wave travels from the microphone toward the ✕ slot, whichever side mic sits.
-        val endX = if (startX <= crossSlot.centerX) crossSlot.left else crossSlot.right
-        if (endX != startX) drawWave(canvas, bar, startX, endX)
+        if (!state.engaged && progress <= 0f) {
+            // Remember the idle slot for the next engage slide.
+            bar.microphoneKey?.bounds?.let { mic ->
+                idleCenterX = mic.centerX
+                idleCenterY = mic.centerY
+                idleRadius = minOf(mic.width, mic.height) * IdleRadiusFraction
+            }
+            engagedCross = null
+            engagedCheck = null
+            return
+        }
+        if (state.engaged) {
+            engagedCross = bar.clipboardKey?.bounds
+            engagedCheck = bar.emojiKey.bounds
+        }
+        val crossSlot = engagedCross ?: bar.clipboardKey?.bounds
+            ?: KeyBounds(bar.bounds.left, bar.bounds.top,
+                bar.bounds.left + bar.bounds.height, bar.bounds.bottom)
+        val checkSlot = engagedCheck ?: bar.emojiKey.bounds
+        val centerY = bar.bounds.centerY
+        val targetX = bar.bounds.centerX
+        val startX = if (idleCenterX.isNaN()) targetX else idleCenterX
+        val centerX = startX + (targetX - startX) * reveal
+        val fullRadius = bar.bounds.height * FullRadiusFraction
+        val startRadius = if (idleRadius > 0f) idleRadius else fullRadius * 0.6f
+        val radius = startRadius + (fullRadius - startRadius) * reveal
+
+        drawWaveBars(canvas, bar, centerX, centerY, radius, crossSlot.right, checkSlot.left)
+        drawHologram(canvas, centerX, centerY, radius)
         drawGlyph(canvas, crossSlot, check = false,
             color = theme.labelColor, alpha = reveal)
-        drawGlyph(canvas, checkSlot, check = true, color = MicYellow,
+        drawGlyph(canvas, checkSlot, check = true, color = CheckBlue,
             alpha = reveal * if (state.primaryEnabled) 1f else 0.35f)
-        state.errorMessage?.let { drawError(canvas, bar, startX, endX, it, theme) }
+        state.errorMessage?.let { drawError(canvas, bar, it, theme) }
     }
 
-    private fun drawWave(canvas: Canvas, bar: ResolvedSuggestionBar, startX: Float, endX: Float) {
-        val top = bar.bounds.top
-        val height = bar.bounds.height
-        val revealEdge = startX + (endX - startX) * reveal
-        if (revealEdge == startX) return
-        wavePaint.shader = LinearGradient(
-            startX, 0f, endX, 0f,
-            intArrayOf(
-                Color.rgb(255, 46, 136), Color.rgb(255, 122, 26), Color.rgb(255, 214, 10),
-                Color.rgb(53, 224, 101), Color.rgb(23, 195, 230), Color.rgb(46, 124, 246),
-            ),
-            null, Shader.TileMode.CLAMP,
-        )
-        val amplitude = height * 0.48f * (0.10f + 0.90f * smoothedLevel.pow(0.7f)) * reveal
-        canvas.withSave {
-            clipRect(minOf(startX, revealEdge), top, maxOf(startX, revealEdge), top + height)
-            for (layer in 0 until Layers) {
-                val spread = (layer - (Layers - 1) / 2f) / Layers
-                path.reset()
-                for (step in 0..Steps) {
-                    val fraction = step / Steps.toFloat()
-                    val x = startX + fraction * (endX - startX)
-                    val envelope = 0.25f + 0.75f * sin(PI * fraction).pow(0.65).toFloat()
-                    val wave = sin(fraction * 4.4f * PI.toFloat() + phase + spread * 2.4f) * 0.72f +
-                        sin(fraction * 9.1f * PI.toFloat() - phase * 1.35f + spread * 3.6f) * 0.28f
-                    val y = top + height / 2f +
-                        wave * amplitude * envelope * (1f - abs(spread) * 0.55f)
-                    if (step == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                }
-                wavePaint.alpha = (0.14f * reveal * 255).toInt()
-                wavePaint.strokeWidth = metrics.dp(2.4f)
-                drawPath(path, wavePaint)
-                wavePaint.alpha = ((0.5f + 0.5f * (1f - abs(spread) * 2f)) * reveal * 255).toInt()
-                wavePaint.strokeWidth = metrics.dp(0.8f)
-                drawPath(path, wavePaint)
+    /** White/blue bars spreading both ways from the ring, fading with distance. */
+    private fun drawWaveBars(
+        canvas: Canvas, bar: ResolvedSuggestionBar,
+        centerX: Float, centerY: Float, radius: Float,
+        leftLimit: Float, rightLimit: Float,
+    ) {
+        if (reveal <= 0f) return
+        val maxHalf = bar.bounds.height * 0.42f
+        val step = metrics.dp(5f)
+        barPaint.strokeWidth = metrics.dp(2.2f)
+        for (side in intArrayOf(-1, 1)) {
+            val limit = if (side < 0) leftLimit + metrics.dp(4f) else rightLimit - metrics.dp(4f)
+            var distance = radius + metrics.dp(7f)
+            var index = 0
+            while (true) {
+                val x = centerX + side * distance
+                if (side < 0 && x < limit) break
+                if (side > 0 && x > limit) break
+                // Bars only exist as far as the reveal has spread from the ring.
+                val spread = (distance - radius) / (bar.bounds.width / 2f)
+                if (spread > reveal) break
+                val envelope = (1f - spread * 0.75f).coerceIn(0.15f, 1f)
+                val wave = 0.5f + 0.5f * sin(phase * 2.2f - index * 0.85f)
+                val level = 0.12f + 0.88f * smoothedLevel.pow(0.7f)
+                val half = maxHalf * envelope * level * (0.35f + 0.65f * wave)
+                val fade = (1f - spread).coerceIn(0f, 1f)
+                barPaint.color = if (index % 3 == 0) WaveWhite else WaveBlue
+                barPaint.alpha = (reveal * fade * 230f).toInt()
+                canvas.drawLine(x, centerY - half, x, centerY + half, barPaint)
+                distance += step
+                index++
             }
         }
-        wavePaint.shader = null
+    }
+
+    /** Double segmented ring + dotted ring + glowing core + mic glyph. */
+    private fun drawHologram(canvas: Canvas, centerX: Float, centerY: Float, radius: Float) {
+        if (radius <= 0f) return
+        // Soft halo behind the ring.
+        corePaint.shader = RadialGradient(
+            centerX, centerY, radius * 1.45f,
+            intArrayOf(HaloBlue, Color.TRANSPARENT), null, Shader.TileMode.CLAMP,
+        )
+        corePaint.alpha = (reveal * 255).toInt()
+        canvas.drawCircle(centerX, centerY, radius * 1.45f, corePaint)
+        corePaint.shader = null
+
+        // Outer segmented ring, slowly rotating.
+        drawSegments(
+            canvas, centerX, centerY, radius,
+            segments = OuterSegments, litFraction = 1f,
+            rotation = phase * 0.35f, stroke = metrics.dp(2.4f),
+            litColor = RingBlue, dimColor = RingDim, alpha = reveal,
+        )
+        // Dotted ring between the two segmented rings.
+        ringPaint.color = WaveWhite
+        ringPaint.alpha = (reveal * 170f).toInt()
+        ringPaint.strokeWidth = metrics.dp(1.6f)
+        for (dot in 0 until Dots) {
+            val angle = phase * -0.2f + dot * 2f * PI.toFloat() / Dots
+            val r = radius * 0.82f
+            canvas.drawPoint(centerX + cos(angle) * r, centerY + sin(angle) * r, ringPaint)
+        }
+        // Inner segmented ring: segments light up with the real voice level.
+        val lit = 0.18f + 0.82f * smoothedLevel
+        drawSegments(
+            canvas, centerX, centerY, radius * 0.68f,
+            segments = InnerSegments, litFraction = lit,
+            rotation = -PI.toFloat() / 2f, stroke = metrics.dp(3f),
+            litColor = WaveWhite, dimColor = RingDim, alpha = reveal,
+        )
+        // Glowing core.
+        corePaint.shader = RadialGradient(
+            centerX, centerY, radius * 0.52f,
+            intArrayOf(CoreLight, CoreBlue), null, Shader.TileMode.CLAMP,
+        )
+        corePaint.alpha = 255
+        canvas.drawCircle(centerX, centerY, radius * 0.52f, corePaint)
+        corePaint.shader = null
+        drawMicGlyph(canvas, centerX, centerY, radius * 0.52f)
+    }
+
+    private fun drawSegments(
+        canvas: Canvas, centerX: Float, centerY: Float, radius: Float,
+        segments: Int, litFraction: Float, rotation: Float, stroke: Float,
+        litColor: Int, dimColor: Int, alpha: Float,
+    ) {
+        ringPaint.strokeWidth = stroke
+        val sweep = 360f / segments
+        rect.set(centerX - radius, centerY - radius, centerX + radius, centerY + radius)
+        val litCount = (segments * litFraction).toInt()
+        for (segment in 0 until segments) {
+            val litSegment = segment < litCount
+            ringPaint.color = if (litSegment) litColor else dimColor
+            ringPaint.alpha = (alpha * if (litSegment) 255f else 110f).toInt()
+            val start = Math.toDegrees(rotation.toDouble()).toFloat() + segment * sweep
+            canvas.drawArc(rect, start, sweep * 0.62f, false, ringPaint)
+        }
+    }
+
+    private fun drawMicGlyph(canvas: Canvas, centerX: Float, centerY: Float, coreRadius: Float) {
+        glyphPaint.color = MicBlue
+        glyphPaint.alpha = 255
+        glyphPaint.strokeWidth = coreRadius * 0.16f
+        val unit = coreRadius * 0.62f
+        rect.set(centerX - unit * 0.38f, centerY - unit, centerX + unit * 0.38f, centerY + unit * 0.3f)
+        canvas.drawRoundRect(rect, unit * 0.38f, unit * 0.38f, glyphPaint)
+        rect.set(centerX - unit * 0.7f, centerY - unit * 0.35f, centerX + unit * 0.7f, centerY + unit * 0.7f)
+        canvas.drawArc(rect, 0f, 180f, false, glyphPaint)
+        canvas.drawLine(centerX, centerY + unit * 0.7f, centerX, centerY + unit * 1.05f, glyphPaint)
+        canvas.drawLine(
+            centerX - unit * 0.4f, centerY + unit * 1.05f,
+            centerX + unit * 0.4f, centerY + unit * 1.05f, glyphPaint,
+        )
     }
 
     private fun drawGlyph(canvas: Canvas, slot: KeyBounds, check: Boolean, color: Int, alpha: Float) {
         if (alpha <= 0f) return
+        // Glass disc behind ✕/✓, like the demo's glowing buttons.
+        corePaint.shader = null
+        corePaint.color = GlassBlue
+        corePaint.alpha = (alpha.coerceIn(0f, 1f) * 90f).toInt()
+        val discRadius = minOf(slot.width, slot.height) * 0.34f
+        canvas.drawCircle(slot.centerX, slot.centerY, discRadius, corePaint)
         val size = minOf(slot.width, slot.height) * 0.42f
         val left = slot.centerX - size / 2f
         val top = slot.centerY - size / 2f
@@ -171,34 +288,45 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
     }
 
     private fun drawError(
-        canvas: Canvas, bar: ResolvedSuggestionBar,
-        startX: Float, endX: Float, message: String, theme: KeyboardTheme,
+        canvas: Canvas, bar: ResolvedSuggestionBar, message: String, theme: KeyboardTheme,
     ) {
-        if (reveal < 0.6f || endX == startX) return
+        if (reveal < 0.6f) return
         textPaint.textSize = metrics.sp(13f)
         textPaint.color = theme.labelColor
         textPaint.alpha = (reveal * 255).toInt()
-        val available = kotlin.math.abs(endX - startX) * 0.92f - metrics.dp(24f)
+        val available = bar.bounds.width * 0.62f
         if (available <= 0f) return
         val label = TextUtils.ellipsize(message, textPaint, available,
             TextUtils.TruncateAt.END).toString()
         val textWidth = textPaint.measureText(label)
-        val centerX = (startX + endX) / 2f
+        val centerX = bar.bounds.centerX
         val centerY = bar.bounds.centerY
         val pillHeight = metrics.dp(24f)
         rect.set(centerX - textWidth / 2f - metrics.dp(12f), centerY - pillHeight / 2f,
             centerX + textWidth / 2f + metrics.dp(12f), centerY + pillHeight / 2f)
         pillPaint.color = theme.backgroundEndColor
-        pillPaint.alpha = (0.72f * reveal * 255).toInt()
+        pillPaint.alpha = (0.85f * reveal * 255).toInt()
         canvas.drawRoundRect(rect, pillHeight / 2f, pillHeight / 2f, pillPaint)
         val metricsFm = textPaint.fontMetrics
         canvas.drawText(label, centerX, centerY - (metricsFm.ascent + metricsFm.descent) / 2f, textPaint)
     }
 
     private companion object {
-        const val Layers = 7
-        const val Steps = 96
-        const val SlideDurationMs = 300f
-        val MicYellow: Int = Color.rgb(255, 179, 0)
+        const val SlideDurationMs = 420f
+        const val OuterSegments = 28
+        const val InnerSegments = 20
+        const val Dots = 36
+        const val IdleRadiusFraction = 0.33f
+        const val FullRadiusFraction = 0.47f
+        val MicBlue: Int = Color.rgb(21, 101, 192)
+        val CheckBlue: Int = Color.rgb(30, 136, 229)
+        val RingBlue: Int = Color.rgb(66, 165, 245)
+        val RingDim: Int = Color.rgb(144, 202, 249)
+        val WaveBlue: Int = Color.rgb(100, 181, 246)
+        val WaveWhite: Int = Color.rgb(255, 255, 255)
+        val CoreLight: Int = Color.rgb(227, 242, 253)
+        val CoreBlue: Int = Color.rgb(144, 202, 249)
+        val HaloBlue: Int = Color.argb(70, 66, 165, 245)
+        val GlassBlue: Int = Color.rgb(66, 165, 245)
     }
 }

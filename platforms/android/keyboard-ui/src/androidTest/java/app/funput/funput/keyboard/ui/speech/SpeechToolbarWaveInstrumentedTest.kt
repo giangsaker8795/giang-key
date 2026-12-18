@@ -15,10 +15,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Mẫu A voice: the wave lives in the toolbar row itself. There is no overlay panel
- * and no separate strip — engaging slides the wave out of the microphone, the
- * keyboard stays visible at the same height, ✕ is the clipboard slot, ✓ is the
- * emoji slot, and tapping the microphone again stops and retracts.
+ * Mẫu B hologram voice: the hologram lives in the toolbar row itself. There is no
+ * overlay panel and no separate strip — engaging slides the small idle mic to the
+ * centre while it grows into the segmented ring, wave bars both sides, the
+ * keyboard stays visible at the same height, ✕ left is the clipboard slot, ✓
+ * right is the emoji slot, and tapping the centred mic again stops and retracts.
  *
  * Replaces the old SpeechPanel* instrumented tests, which asserted the deleted
  * overlay panel (SpeechPanelView, "Dừng"/"Huỷ" text buttons, speech orb).

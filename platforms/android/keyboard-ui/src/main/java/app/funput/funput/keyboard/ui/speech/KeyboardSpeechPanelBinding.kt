@@ -9,11 +9,11 @@ import app.funput.funput.keyboard.ui.R
 import app.funput.funput.keyboard.utility.KeyboardVoiceWaveState
 
 /**
- * Voice presentation lives in the toolbar row itself: engaging slides the wave out
- * of the microphone icon on the keyboard surface (no overlay panel, no separate
- * strip), disengaging retracts it into the microphone and the toolbar icons return.
- * ✕/✓ are the clipboard/emoji toolbar slots while engaged; tapping the microphone
- * again stops and retracts.
+ * Voice presentation lives in the toolbar row itself (mẫu B hologram): engaging
+ * slides the small idle mic to the centre while it grows into the segmented ring,
+ * wave bars both sides, ✕ left and ✓ right (no overlay panel, no separate strip,
+ * no dark bar); disengaging shrinks it back into its idle slot. ✕/✓ are the
+ * clipboard/emoji slots while engaged; tapping the centred mic stops and retracts.
  */
 internal class KeyboardSpeechPanelBinding(
     private val context: Context,

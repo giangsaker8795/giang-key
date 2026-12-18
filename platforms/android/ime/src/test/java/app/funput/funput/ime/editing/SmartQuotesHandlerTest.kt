@@ -54,6 +54,25 @@ class SmartQuotesHandlerTest {
     }
 
     @Test
+    fun aStandaloneArrowAndFractionConvertOnTheConfirmingSpace() {
+        val arrow = GestureDocument("bột ->")
+        handler(arrow).onKeyAction(KeyAction.Space)
+        assertEquals("bột → ", arrow.text)
+
+        val glued = GestureDocument("a->")
+        handler(glued).onKeyAction(KeyAction.Space)
+        assertEquals("a-> ", glued.text)
+
+        val fraction = GestureDocument("thêm 1/2")
+        handler(fraction).onKeyAction(KeyAction.Space)
+        assertEquals("thêm ½ ", fraction.text)
+
+        val date = GestureDocument("ngày 18/12")
+        handler(date).onKeyAction(KeyAction.Space)
+        assertEquals("ngày 18/12 ", date.text)
+    }
+
+    @Test
     fun anApostropheInsideAnEnglishWordStaysStraight() {
         val document = GestureDocument("don")
         val handler = handler(document)

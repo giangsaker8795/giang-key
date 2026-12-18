@@ -350,6 +350,10 @@ internal class ImeKeyActionHandler(
                 SmartQuotesPlan(afterTyping = SmartQuotesEdit("...", "…"))
             typed == ' ' && SmartQuotesRule.confirmsEnDash(before) ->
                 SmartQuotesPlan(beforeTyping = SmartQuotesEdit("--", "–"))
+            typed == ' ' -> (SmartQuotesRule.confirmsArrow(before)
+                ?: SmartQuotesRule.confirmsFraction(before))?.let { (suffix, replacement) ->
+                SmartQuotesPlan(beforeTyping = SmartQuotesEdit(suffix, replacement))
+            }
             SmartQuotesRule.restoresApostrophe(before, typed) ->
                 SmartQuotesPlan(beforeTyping = SmartQuotesEdit("’", "'"))
             else -> null

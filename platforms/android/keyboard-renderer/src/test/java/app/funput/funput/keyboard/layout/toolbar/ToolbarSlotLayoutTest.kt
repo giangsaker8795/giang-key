@@ -76,8 +76,29 @@ class ToolbarSlotLayoutTest {
     }
 
     @Test
+    fun `voice engaged mẫu B puts cancel left microphone centre check right`() {
+        val bar = requireNotNull(
+            KeyboardGeometry.resolve(
+                KeyboardLayouts.telex, 360f, 260f, KeyboardGeometrySpec.fromDensity(1f),
+                showClipboard = false, showPlacement = true, microphone = microphone,
+                arrangement = ToolbarArrangement.Default, voiceEngaged = true,
+            ).suggestionBar,
+        )
+        val cancel = requireNotNull(bar.clipboardKey).bounds
+        val mic = requireNotNull(bar.microphoneKey).bounds
+        val check = bar.emojiKey.bounds
+        assertEquals(bar.bounds.left, cancel.left, 0.01f)
+        assertEquals(bar.bounds.right, check.right, 0.01f)
+        assertEquals(bar.bounds.centerX, mic.centerX, 0.01f)
+        assertTrue(cancel.right < mic.left)
+        assertTrue(mic.right < check.left)
+        // Placement yields entirely while the hologram owns the row.
+        assertNull(bar.placementKey)
+    }
+
+    @Test
     fun `voice wave lives in the toolbar row without growing the keyboard`() {
-        // Mẫu A: engaging voice must not add a separate strip or change the height;
+        // Mẫu B: engaging voice must not add a separate strip or change the height;
         // mic, ✕ and ✓ all sit in the one toolbar row the wave slides out into.
         fun resolve(voiceEngaged: Boolean) = KeyboardGeometry.resolve(
             KeyboardLayouts.telex, 360f, 260f, KeyboardGeometrySpec.fromDensity(1f),

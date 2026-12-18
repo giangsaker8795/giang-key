@@ -105,4 +105,37 @@ class SmartQuotesRuleTest {
         assertFalse(SmartQuotesRule.restoresApostrophe(" ’", 'b'))
         assertFalse(SmartQuotesRule.restoresApostrophe(null, 'b'))
     }
+
+    @Test
+    fun aStandaloneArrowBecomesTheRealArrowOnTheConfirmingSpace() {
+        assertEquals("->" to "→", SmartQuotesRule.confirmsArrow("bột ->"))
+        assertEquals("<-" to "←", SmartQuotesRule.confirmsArrow("về <-"))
+        assertEquals("=>" to "⇒", SmartQuotesRule.confirmsArrow("vậy =>"))
+        assertEquals("->" to "→", SmartQuotesRule.confirmsArrow("->"))
+    }
+
+    @Test
+    fun arrowsGluedToWordsOrFlagsStay() {
+        assertNull(SmartQuotesRule.confirmsArrow("a->"))
+        assertNull(SmartQuotesRule.confirmsArrow("x-->"))
+        assertNull(SmartQuotesRule.confirmsArrow("chạy --"))
+        assertNull(SmartQuotesRule.confirmsArrow(null))
+    }
+
+    @Test
+    fun aCommonFractionBecomesOneGlyphOnTheConfirmingSpace() {
+        assertEquals("1/2" to "½", SmartQuotesRule.confirmsFraction("thêm 1/2"))
+        assertEquals("1/4" to "¼", SmartQuotesRule.confirmsFraction("1/4"))
+        assertEquals("3/4" to "¾", SmartQuotesRule.confirmsFraction("còn 3/4"))
+        assertEquals("1/3" to "⅓", SmartQuotesRule.confirmsFraction("(1/3"))
+        assertEquals("2/3" to "⅔", SmartQuotesRule.confirmsFraction("được 2/3"))
+    }
+
+    @Test
+    fun datesAndLongerSlashTokensStay() {
+        assertNull(SmartQuotesRule.confirmsFraction("ngày 18/12"))
+        assertNull(SmartQuotesRule.confirmsFraction("11/2"))
+        assertNull(SmartQuotesRule.confirmsFraction("tỉ lệ 5/2"))
+        assertNull(SmartQuotesRule.confirmsFraction(null))
+    }
 }

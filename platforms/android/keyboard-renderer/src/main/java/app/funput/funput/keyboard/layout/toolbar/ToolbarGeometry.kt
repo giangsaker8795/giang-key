@@ -26,6 +26,32 @@ internal object ToolbarGeometry {
         val top = spec.verticalPadding
         val bottom = top + spec.suggestionBarHeight
         val cell = spec.suggestionBarHeight
+        // Mẫu B hologram: while voice is engaged the row is ✕ flush left, the
+        // microphone centred (its touch target; the ring grows around it), ✓ flush
+        // right. Placement/system slots yield entirely so nothing else is tappable
+        // under the wave. Same row, same height — no strip, no overlay.
+        if (voiceEngaged && microphone.visible && bar.microphoneKey != null && bar.clipboardKey != null) {
+            val leftEdge = spec.horizontalPadding
+            val rightEdge = width - spec.horizontalPadding
+            val cancel = KeyBounds(leftEdge, top, leftEdge + cell, bottom)
+            val check = KeyBounds(rightEdge - cell, top, rightEdge, bottom)
+            val micCenter = (leftEdge + rightEdge) / 2f
+            val mic = KeyBounds(micCenter - cell / 2f, top, micCenter + cell / 2f, bottom)
+            return ResolvedSuggestionBar(
+                bounds = KeyBounds(leftEdge, top, rightEdge, bottom),
+                suggestionsBounds = KeyBounds(cancel.right, top, check.left, bottom),
+                systemInputMethodKey = null,
+                clipboardKey = ResolvedKey(
+                    requireNotNull(bar.clipboardKey).copy(accessibilityLabel = "Huỷ nhập giọng nói"), cancel),
+                placementKey = null,
+                emojiKey = ResolvedKey(
+                    bar.emojiKey.copy(accessibilityLabel = "Dừng nhập giọng nói"), check),
+                microphoneKey = ResolvedKey(
+                    requireNotNull(bar.microphoneKey).copy(accessibilityLabel = microphone.accessibilityLabel),
+                    mic, active = microphone.active),
+                suggestionsEnabled = bar.suggestionsEnabled,
+            )
+        }
         // While voice is engaged the clipboard slot is the wave's ✕ cancel control, so it
         // must exist as a touch target even when clipboard history is disabled (the default).
         val ordered = arrangement.normalize(availableSlots(bar, showClipboard || voiceEngaged, showPlacement, microphone.visible))
