@@ -14,7 +14,10 @@ internal object SmartCompositionSettingCodec {
         smartRestoreEnabled = smartRestoreEnabled ?: SmartCompositionPreferences.Default.smartRestoreEnabled,
         autoCapitalizeEnabled = autoCapitalizeEnabled
             ?: SmartCompositionPreferences.Default.autoCapitalizeEnabled,
-        extraOnsets = ExtraOnsetLetters.parse(extraOnsets),
+        // Giang Key default: absent key means z/f/w/j onsets on; a stored empty
+        // string is the user's explicit off and stays off.
+        extraOnsets = if (extraOnsets == null) ExtraOnsetLetters.All
+        else ExtraOnsetLetters.parse(extraOnsets),
         typoCorrectionEnabled = typoCorrectionEnabled ?: SmartCompositionPreferences.Default.typoCorrectionEnabled,
     )
 }

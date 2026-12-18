@@ -20,8 +20,8 @@ enum class ClipboardExpiry(
 
     /** Defaults shared by Settings and the IME. */
     companion object {
-        /** Privacy-first default used when no valid setting exists. */
-        val Default: ClipboardExpiry = HOUR
+        /** Giang Key default: unpinned entries auto-delete after 24 hours. */
+        val Default: ClipboardExpiry = DAY
 
         internal fun fromStorageValue(value: String?): ClipboardExpiry =
             entries.firstOrNull { it.storageValue == value } ?: Default

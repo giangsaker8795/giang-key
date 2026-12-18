@@ -23,11 +23,11 @@ data class ClipboardPreferences(
 ) {
     /** Defaults shared by Settings and the IME. */
     companion object {
-        /** History on with short retention; system-copy capture on while Funput is the IME. */
+        /** Giang Key default: history off, no system-copy capture; if enabled, entries expire after 24 hours. */
         val Default = ClipboardPreferences(
-            enabled = true,
-            expiry = ClipboardExpiry.Default,
-            captureSystemCopies = true,
+            enabled = false,
+            expiry = ClipboardExpiry.DAY,
+            captureSystemCopies = false,
         )
     }
 }

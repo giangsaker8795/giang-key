@@ -13,7 +13,9 @@ import app.funput.funput.ime.speech.editor.SpeechEditorTracker
 import app.funput.funput.ime.speech.editor.SpeechSelection
 import app.funput.funput.ime.speech.session.SpeechCancellation
 import app.funput.funput.ime.speech.session.SpeechEditorAnchor
+import app.funput.funput.ime.speech.commands.SpeechVoiceCommands
 import app.funput.funput.ime.speech.session.SpeechEditorGateway
+import app.funput.funput.keyboard.model.KeyAction
 
 /** Current connection is resolved per operation; wrapper identity never replaces the editor stamp. */
 internal class ImeSpeechEditorGateway(
@@ -76,6 +78,25 @@ internal class ImeSpeechEditorGateway(
             clearPreview(anchor)
             return false
         }
+        // Spoken commands: delete phrases act on the editor, punctuation/newline
+        // phrases become the characters themselves before commit.
+        when (val result = SpeechVoiceCommands.apply(text)) {
+            is SpeechVoiceCommands.Result.Command -> {
+                clearPreview(anchor)
+                session.actionHandler.onKeyAction(
+                    when (result.action) {
+                        SpeechVoiceCommands.Action.DELETE_WORD -> KeyAction.DeleteWord
+                        SpeechVoiceCommands.Action.DELETE_CHARACTER -> KeyAction.Backspace
+                    },
+                )
+                tracker.endComposing(anchor)
+                return true
+            }
+            is SpeechVoiceCommands.Result.Text -> return commitText(anchor, result.text)
+        }
+    }
+
+    private fun commitText(anchor: SpeechEditorAnchor, text: String): Boolean {
         // commitText replaces the composing preview in place.
         val committed = session.actionHandler.commitVoiceText(text)
         if (committed) {

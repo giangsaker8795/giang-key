@@ -10,9 +10,9 @@ class ClipboardSettingCodecTest {
     @Test
     fun `missing and invalid values use privacy first defaults`() {
         assertEquals(ClipboardPreferences.Default, ClipboardSettingCodec.decode(null, null))
-        assertEquals(ClipboardExpiry.HOUR, ClipboardSettingCodec.decode(true, "invalid").expiry)
-        assertTrue(ClipboardSettingCodec.decode(null, "day").enabled)
-        assertTrue(ClipboardSettingCodec.decode(true, "hour", null).captureSystemCopies)
+        assertEquals(ClipboardExpiry.DAY, ClipboardSettingCodec.decode(true, "invalid").expiry)
+        assertFalse(ClipboardSettingCodec.decode(null, "day").enabled)
+        assertFalse(ClipboardSettingCodec.decode(true, "hour", null).captureSystemCopies)
     }
 
     @Test
@@ -21,7 +21,7 @@ class ClipboardSettingCodecTest {
             val decoded = ClipboardSettingCodec.decode(false, ClipboardSettingCodec.encode(expiry))
             assertFalse(decoded.enabled)
             assertEquals(expiry, decoded.expiry)
-            assertTrue(decoded.captureSystemCopies)
+            assertFalse(decoded.captureSystemCopies)
         }
     }
 

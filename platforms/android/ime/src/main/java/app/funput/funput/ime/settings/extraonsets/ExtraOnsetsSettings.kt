@@ -20,7 +20,9 @@ class ExtraOnsetsSettings internal constructor(private val dataStore: DataStore<
 
     override suspend fun setLetter(letter: ExtraOnsetLetter, enabled: Boolean) {
         dataStore.edit { values ->
-            val current = ExtraOnsetLetters.parse(values[SelectionKey])
+            // Absent key is the Giang Key default (all on), not off.
+            val current = values[SelectionKey]?.let { ExtraOnsetLetters.parse(it) }
+                ?: ExtraOnsetLetters.All
             values[SelectionKey] = current.withLetter(letter, enabled).configurationValue
         }
     }

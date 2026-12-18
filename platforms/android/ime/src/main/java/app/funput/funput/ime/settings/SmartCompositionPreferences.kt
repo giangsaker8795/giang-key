@@ -11,7 +11,7 @@ data class SmartCompositionPreferences(
     /** Raise Android's visible Shift key when the document starts a sentence. */
     val autoCapitalizeEnabled: Boolean,
     /** Extra initial consonants; absent settings preserve standard Vietnamese spelling. */
-    val extraOnsets: ExtraOnsetLetters = ExtraOnsetLetters.None,
+    val extraOnsets: ExtraOnsetLetters = ExtraOnsetLetters.All,
     /** Repair a key slipped onto its neighbour when the word ends. On for everyone, as on iOS. */
     val typoCorrectionEnabled: Boolean = true,
 ) {

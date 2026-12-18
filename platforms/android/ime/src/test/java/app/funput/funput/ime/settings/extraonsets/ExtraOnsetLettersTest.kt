@@ -13,7 +13,7 @@ class ExtraOnsetLettersTest {
         listOf(null, "", "abc", "!? 123").forEach { value ->
             assertEquals(ExtraOnsetLetters.None, ExtraOnsetLetters.parse(value))
         }
-        assertFalse(SmartCompositionPreferences.Default.extraOnsets.isEnabled)
+        assertTrue(SmartCompositionPreferences.Default.extraOnsets.isEnabled)
         assertEquals(SmartCompositionPreferences.Default, SmartCompositionSettingCodec.decode(null, null, null))
     }
 
