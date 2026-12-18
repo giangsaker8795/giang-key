@@ -36,8 +36,18 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Dependencies ship native libraries for more ABIs than the engine. Package
         // only the ABIs that carry libfunput_jni.so, so no device installs without it.
+        // Giang Key moc 7: CI passes -Pgiang.abiFilters=arm64-v8a for the phone APK
+        // (no x86_64 emulator library inside) and =x86_64 for the emulator APK.
+        // No property = both ABIs, as before.
+        val abiFilterProperty = providers.gradleProperty("giang.abiFilters").orNull
+        val packagedAbis = abiFilterProperty
+            ?.split(",")?.map(String::trim)?.filter(String::isNotEmpty)?.toSet()
+            ?: rustAndroidAbis
+        require(packagedAbis.isNotEmpty() && packagedAbis.all { it in rustAndroidAbis }) {
+            "giang.abiFilters must be a subset of $rustAndroidAbis, was: $abiFilterProperty"
+        }
         ndk {
-            abiFilters += rustAndroidAbis
+            abiFilters += packagedAbis
         }
     }
 

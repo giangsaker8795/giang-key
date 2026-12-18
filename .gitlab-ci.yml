@@ -62,19 +62,55 @@ build-debug:
   script:
     - cd platforms/android
     - chmod +x gradlew
-    - ./gradlew --no-daemon :app:assembleDebug --console=plain
+    # Moc 7: two single-ABI APKs in one pipeline. GiangKey-DEBUG.apk is arm64-v8a
+    # only (Giang's phone, no x86_64 emulator library inside);
+    # GiangKey-DEBUG-x86_64.apk is the emulator build. Version comes from the tag
+    # (v0.10.0-debug13 -> versionName 0.10.0-debug13, versionCode 10013); a manual
+    # web pipeline without a tag keeps the literals in build.gradle.kts.
+    - |
+      set -euo pipefail
+      version_args=()
+      if [ -n "${CI_COMMIT_TAG:-}" ]; then
+        version_name="${CI_COMMIT_TAG#v}"
+        version_code="$(python3 -c '
+      import re, sys
+      m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)-debug(\d+)", sys.argv[1])
+      print(int(m.group(1)) * 100000 + int(m.group(2)) * 1000 + int(m.group(3)) * 100 + int(m.group(4))) if m else sys.exit(1)
+      ' "$version_name")"
+        version_args=("-Pfunput.versionName=$version_name" "-Pfunput.versionCode=$version_code")
+        echo "Version from tag: $version_name ($version_code)"
+      fi
+      mkdir -p "$CI_PROJECT_DIR/dist"
+      ./gradlew --no-daemon :app:assembleDebug --console=plain \
+        -Pgiang.abiFilters=arm64-v8a "${version_args[@]}"
+      cp app/build/outputs/apk/debug/app-debug.apk "$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
+      ./gradlew --no-daemon :app:assembleDebug --console=plain \
+        -Pgiang.abiFilters=x86_64 "${version_args[@]}"
+      cp app/build/outputs/apk/debug/app-debug.apk "$CI_PROJECT_DIR/dist/GiangKey-DEBUG-x86_64.apk"
     # APK size breakdown (compressed bytes as stored in the APK), per ABI and part,
     # printed before tests so the log carries it even if a test then fails.
     - |
       set -euo pipefail
-      apk="app/build/outputs/apk/debug/app-debug.apk"
+      apk="$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
+      emu_apk="$CI_PROJECT_DIR/dist/GiangKey-DEBUG-x86_64.apk"
       test -f "$apk"
-      mkdir -p "$CI_PROJECT_DIR/dist"
-      cp "$apk" "$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
+      test -f "$emu_apk"
       echo "=== APK SIZE ==="
-      ls -lh "$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
-      stat -c "APK total bytes: %s" "$apk"
-      sha256sum "$CI_PROJECT_DIR/dist/GiangKey-DEBUG.apk"
+      ls -lh "$apk" "$emu_apk"
+      stat -c "APK total bytes (arm64 phone): %s" "$apk"
+      stat -c "APK total bytes (x86_64 emulator): %s" "$emu_apk"
+      sha256sum "$apk" "$emu_apk"
+      python3 - "$apk" "$emu_apk" <<'PYEOF'
+      import sys, zipfile
+      phone, emulator = sys.argv[1], sys.argv[2]
+      def libs(path):
+          with zipfile.ZipFile(path) as apk:
+              return [n for n in apk.namelist() if n.startswith("lib/")]
+      phone_libs, emu_libs = libs(phone), libs(emulator)
+      assert phone_libs and all(n.startswith("lib/arm64-v8a/") for n in phone_libs), phone_libs
+      assert emu_libs and all(n.startswith("lib/x86_64/") for n in emu_libs), emu_libs
+      print("OK: APK dien thoai chi co lib/arm64-v8a, APK gia lap chi co lib/x86_64")
+      PYEOF
       python3 - "$apk" <<'PYEOF'
       import re, sys, zipfile
       parts, entries = {}, []
@@ -151,4 +187,5 @@ build-debug:
     name: "giang-key-debug-$CI_COMMIT_SHORT_SHA"
     paths:
       - dist/GiangKey-DEBUG.apk
+      - dist/GiangKey-DEBUG-x86_64.apk
     expire_in: 30 days
