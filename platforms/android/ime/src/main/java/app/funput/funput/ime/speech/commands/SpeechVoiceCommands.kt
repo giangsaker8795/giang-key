@@ -85,7 +85,9 @@ internal object SpeechVoiceCommands {
             .replace(Regex("(#) +"), "$1")
             .replace(Regex(" +\n"), "\n")
             .replace(Regex("\n +"), "\n")
-            .trim()
+            // Only spaces/tabs: a standalone "xuống dòng" is exactly "\n" and
+            // a plain trim() would delete the newline the user just asked for.
+            .trim(' ', '\t')
         return Result.Text(capitalizeSentences(text))
     }
 

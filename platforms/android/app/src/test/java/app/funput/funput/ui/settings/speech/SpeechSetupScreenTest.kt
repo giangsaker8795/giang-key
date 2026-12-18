@@ -81,7 +81,7 @@ class SpeechSetupScreenTest {
         } }
         compose.onNodeWithTag(FunputScreenListTag).performScrollToNode(hasTestTag("speech-commands"))
         compose.onNodeWithTag("speech-commands").assertExists()
-        compose.onNodeWithText("Xoá từ · Xoá chữ · Xoá câu cuối").assertExists()
+        compose.onNodeWithText("Xoá từ, Xoá chữ, Xoá câu cuối").assertExists()
     }
     @Test fun productionGateRendersAnInertSwitchAndNoPermissionAction() {
         compose.setContent { FunputUiTheme(false) {

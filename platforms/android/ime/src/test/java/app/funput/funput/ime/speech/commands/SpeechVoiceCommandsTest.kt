@@ -71,6 +71,7 @@ class SpeechVoiceCommandsTest {
     fun standaloneNewlineAndDeleteVariantsAreCommands() {
         assertEquals("\n", text("xuống dòng"))
         assertEquals("\n", text("XUỐNG DÒNG"))
+        assertEquals("\n\n", text("xuống đoạn"))
         assertEquals("Xin chào.", text("Xin chào DẤU CHẤM"))
         assertEquals(
             SpeechVoiceCommands.Result.Command(SpeechVoiceCommands.Action.DELETE_WORD),
