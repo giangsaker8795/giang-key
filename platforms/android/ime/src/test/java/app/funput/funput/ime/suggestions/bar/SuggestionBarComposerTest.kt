@@ -5,6 +5,7 @@ import app.funput.funput.keyboard.suggestion.SuggestionChip
 import app.funput.funput.keyboard.suggestion.SuggestionChipKind.CORRECTION_CANDIDATE
 import app.funput.funput.keyboard.suggestion.SuggestionChipKind.CORRECTION_TYPED
 import app.funput.funput.keyboard.suggestion.SuggestionChipKind.CORRECTION_UNDO
+import app.funput.funput.keyboard.suggestion.SuggestionChipKind.DELETED_UNDO
 import app.funput.funput.keyboard.suggestion.SuggestionChipKind.SHORTCUT_UNDO
 import app.funput.funput.keyboard.suggestion.asSuggestionChips
 import org.junit.Assert.assertEquals
@@ -62,6 +63,20 @@ class SuggestionBarComposerTest {
     @Test
     fun aCorrectionKeepsTheShortcutUndoOffTheBar() {
         val chips = SuggestionBarComposer.compose(CorrectionPreview.Applied("đườnh"), personal, "vn")
+        assertEquals(CORRECTION_UNDO, chips.first().kind)
+    }
+
+    @Test
+    fun deletedUndoLeadsOverShortcutUndo() {
+        val chips = SuggestionBarComposer.compose(null, personal, "vn", "chào")
+        assertEquals(SuggestionChip("chào", DELETED_UNDO), chips.first())
+    }
+
+    @Test
+    fun aCorrectionKeepsTheDeletedUndoOffTheBar() {
+        val chips = SuggestionBarComposer.compose(
+            CorrectionPreview.Applied("đườnh"), personal, "vn", "chào",
+        )
         assertEquals(CORRECTION_UNDO, chips.first().kind)
     }
 

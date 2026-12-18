@@ -21,6 +21,7 @@ internal class ImeGestureEditor(
     private val fallbackBackspace: () -> Unit,
     private val onSuggestionsCleared: () -> Unit,
     private val allowsDoubleSpacePeriod: () -> Boolean = { true },
+    private val onWordDeleted: (String, String, String) -> Unit = { _, _, _ -> },
 ) {
     var enabled = true
         set(value) {
@@ -110,13 +111,19 @@ internal class ImeGestureEditor(
             fallbackBackspace()
             return true
         }
+        val deleted = context.orEmpty().takeLast(count)
+        val beforeAnchor = context.orEmpty().dropLast(count)
+        val afterAnchor = current.getTextAfterCursor(AnchorLookback, 0)?.toString().orEmpty()
         composition.finish(current)
-        editor.execute(current, ImeEditCommand.DeleteSurrounding(count))
+        if (editor.execute(current, ImeEditCommand.DeleteSurrounding(count))) {
+            onWordDeleted(deleted, beforeAnchor, afterAnchor)
+        }
         onSuggestionsCleared()
         return true
     }
 
     private companion object {
         const val ContextLookback = 256
+        const val AnchorLookback = 16
     }
 }

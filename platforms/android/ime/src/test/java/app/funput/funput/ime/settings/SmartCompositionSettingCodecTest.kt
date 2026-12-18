@@ -15,6 +15,7 @@ class SmartCompositionSettingCodecTest {
         assertTrue(decoded.autoCapitalizeEnabled)
         assertTrue("typo correction is on for everyone, as on iOS", decoded.typoCorrectionEnabled)
         assertTrue("double space period is on by default", decoded.doubleSpacePeriodEnabled)
+        assertTrue("deleted text undo is on by default", decoded.deletedTextUndoEnabled)
         assertEquals(SmartCompositionPreferences.Default, decoded)
     }
 
@@ -29,6 +30,15 @@ class SmartCompositionSettingCodecTest {
             SmartCompositionSettingCodec.decode(
                 null, null, null, doubleSpacePeriodEnabled = false,
             ).doubleSpacePeriodEnabled,
+        )
+    }
+
+    @Test
+    fun `deleted text undo can be turned off`() {
+        assertFalse(
+            SmartCompositionSettingCodec.decode(
+                null, null, null, deletedTextUndoEnabled = false,
+            ).deletedTextUndoEnabled,
         )
     }
 

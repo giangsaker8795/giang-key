@@ -51,6 +51,8 @@ class SettingsSearchMatcherTest {
         assertTrue("Từ điển cá nhân" in titles("them nhieu tu"))
         assertTrue("Chạm 2 lần dấu cách thành dấu chấm" in titles("dau cham"))
         assertTrue("Chạm 2 lần dấu cách thành dấu chấm" in titles("double space"))
+        assertTrue("Khôi phục chữ xoá nhầm" in titles("hoan tac xoa"))
+        assertTrue("Khôi phục chữ xoá nhầm" in titles("undo delete"))
     }
 
     @Test

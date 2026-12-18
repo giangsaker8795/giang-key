@@ -12,6 +12,7 @@ internal class SuggestionBarState(private val show: (List<SuggestionChip>) -> Un
     private var personal: List<String> = emptyList()
     private var correction: CorrectionPreview? = null
     private var shortcutUndo: String? = null
+    private var deletedUndo: String? = null
     private var shown: List<SuggestionChip>? = null
 
     /** The personal suggestion service's or the editor's latest words. */
@@ -33,6 +34,13 @@ internal class SuggestionBarState(private val show: (List<SuggestionChip>) -> Un
         publish()
     }
 
+    /** The deleted text a `↩` chip would put back, or null when that beat is over. */
+    fun showDeleted(value: String?) {
+        if (value == deletedUndo) return
+        deletedUndo = value
+        publish()
+    }
+
     /**
      * A tapped suggestion, re-indexed into the list its source gave: correction chips come
      * first and repeats are dropped, so a slot is not the source's index.
@@ -43,7 +51,7 @@ internal class SuggestionBarState(private val show: (List<SuggestionChip>) -> Un
     }
 
     private fun publish() {
-        val next = SuggestionBarComposer.compose(correction, personal, shortcutUndo)
+        val next = SuggestionBarComposer.compose(correction, personal, shortcutUndo, deletedUndo)
         if (next == shown) return
         shown = next
         runCatching { show(next) }

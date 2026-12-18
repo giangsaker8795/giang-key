@@ -16,6 +16,8 @@ data class SmartCompositionPreferences(
     val typoCorrectionEnabled: Boolean = true,
     /** Turn a second space after a word into a full stop and a space. */
     val doubleSpacePeriodEnabled: Boolean = true,
+    /** Offer one-tap restore after a word swipe or selection delete. */
+    val deletedTextUndoEnabled: Boolean = true,
 ) {
     /** Defaults for absent Preferences DataStore keys. */
     companion object {

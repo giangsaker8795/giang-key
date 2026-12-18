@@ -6,6 +6,7 @@ import app.funput.funput.ime.editing.gestures.ImeGestureEditor
 import app.funput.funput.ime.editing.mode.ImeTypingMode
 import app.funput.funput.ime.editing.typing.ImeTypingHandler
 import app.funput.funput.ime.editing.typing.ImeTypingSession
+import app.funput.funput.ime.editing.undo.DeletedTextUndo
 import app.funput.funput.ime.shortcuts.ImeShortcutCoordinator
 import app.funput.funput.ime.shortcuts.ImeShortcutSession
 import app.funput.funput.keyboard.model.KeyAction
@@ -21,7 +22,9 @@ internal class ImeKeyActionHandler(
     private val shortcuts: ImeShortcutSession = ImeShortcutSession(composition.engine),
     private val rawKeyEditor: () -> Boolean = { false },
     private val allowsDoubleSpacePeriod: () -> Boolean = { true },
+    allowsDeletedTextUndo: () -> Boolean = { true },
 ) {
+    private val deletedTextUndo = DeletedTextUndo(allowsDeletedTextUndo)
     private val mode = ImeTypingMode()
     private val suggestions = ImeSuggestionSession(composition, connection)
     private val shortcutCoordinator = ImeShortcutCoordinator(composition, shortcuts, connection)
@@ -32,9 +35,22 @@ internal class ImeKeyActionHandler(
             if (mode.suggestionsAllowed) suggestions.reset()
         },
         allowsDoubleSpacePeriod = allowsDoubleSpacePeriod,
+        onWordDeleted = deletedTextUndo::capture,
     )
     var smartGesturesEnabled: Boolean by gestures::enabled
     var doubleSpacePeriodEnabled: Boolean by gestures::doubleSpacePeriodEnabled
+    var deletedTextUndoEnabled: Boolean by deletedTextUndo::enabled
+
+    /** The deleted text a toolbar chip would restore, or null when the beat is over. */
+    fun deletedTextUndoChip(): String? = deletedTextUndo.chipText()
+
+    fun undoDeletedText(): Boolean {
+        val restored = deletedTextUndo.undo(connection())
+        if (restored) finish()
+        return restored
+    }
+
+    fun clearDeletedTextUndo() = deletedTextUndo.clear()
     val typingSession = ImeTypingSession()
     private val typing = ImeTypingHandler(
         composition = composition,
@@ -58,6 +74,7 @@ internal class ImeKeyActionHandler(
         onCompositionChanged = suggestions::updateComposition,
         onCompositionCleared = { if (usesVietnameseComposition) suggestions.reset() },
         rawKeyEditor = rawKeyEditor,
+        onSelectionDeleted = deletedTextUndo::capture,
     )
 
     val language: KeyboardLanguage get() = mode.language
@@ -75,9 +92,22 @@ internal class ImeKeyActionHandler(
         suggestions.reset()
         if (mode.suggestionsAllowed) suggestions.readContext()
         gestures.reset()
+        deletedTextUndo.clear()
     }
 
     fun onKeyAction(action: KeyAction) {
+        // Typing or moving on ends the undo beat. Page switches do not: the
+        // chip lives in the toolbar and stays reachable from symbol pages.
+        when (action) {
+            is KeyAction.Input,
+            KeyAction.Space,
+            KeyAction.Enter,
+            KeyAction.NewLine,
+            is KeyAction.ToggleLanguage,
+            is KeyAction.MoveCursor,
+            -> deletedTextUndo.clear()
+            else -> Unit
+        }
         if (gestures.consume(action)) return
         when (action) {
             is KeyAction.Input -> typing.input(action.text, action.touch)
@@ -97,10 +127,26 @@ internal class ImeKeyActionHandler(
         }
     }
 
-    fun onEmojiSelected(emoji: String) = typing.commitExternal(emoji)
-    fun onClipboardSelected(text: String) = typing.commitExternal(text)
-    fun commitVoiceText(text: String): Boolean = typing.commitVoice(text)
-    fun previewVoiceText(text: String): Boolean = typing.previewVoice(text)
+    fun onEmojiSelected(emoji: String) {
+        deletedTextUndo.clear()
+        typing.commitExternal(emoji)
+    }
+
+    fun onClipboardSelected(text: String) {
+        deletedTextUndo.clear()
+        typing.commitExternal(text)
+    }
+
+    fun commitVoiceText(text: String): Boolean {
+        deletedTextUndo.clear()
+        return typing.commitVoice(text)
+    }
+
+    fun previewVoiceText(text: String): Boolean {
+        deletedTextUndo.clear()
+        return typing.previewVoice(text)
+    }
+
     fun clearVoicePreview(): Boolean = typing.clearVoicePreview()
 
     fun finish() {
@@ -134,6 +180,8 @@ internal class ImeKeyActionHandler(
     private fun backspace() {
         // A range delete ends every word-level tracker, not just the composition.
         if (backspaceHandler.deleteSelection()) return finish()
+        // Ordinary Backspace is the user moving on from the last large deletion.
+        deletedTextUndo.clear()
         val direct = !usesVietnameseComposition
         backspaceHandler.perform()
         if (direct && mode.suggestionsAllowed) suggestions.backspaceDirect()

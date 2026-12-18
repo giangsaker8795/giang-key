@@ -45,6 +45,12 @@ internal enum class SmartInputToggle(
         { it.onDoubleSpacePeriodChanged },
         listOf("double space", "period", "dau cham", "2 lan cach", "hai lan cach"),
     ),
+    DELETED_TEXT_UNDO(
+        R.string.settings_deleted_text_undo_title, R.string.settings_deleted_text_undo_summary,
+        FunputIcons.Restore, { it.smartComposition.deletedTextUndoEnabled },
+        { it.onDeletedTextUndoChanged },
+        listOf("undo delete", "restore deleted", "hoan tac xoa", "khoi phuc xoa", "xoa nham"),
+    ),
     SUGGESTIONS(
         R.string.settings_personal_suggestions_title, R.string.settings_personal_suggestions_description,
         FunputIcons.Suggestions, { it.personalSuggestionsEnabled }, { it.onPersonalSuggestionsChanged },

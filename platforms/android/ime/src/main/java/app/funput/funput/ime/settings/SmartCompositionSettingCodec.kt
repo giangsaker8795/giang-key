@@ -10,6 +10,7 @@ internal object SmartCompositionSettingCodec {
         extraOnsets: String? = null,
         typoCorrectionEnabled: Boolean? = null,
         doubleSpacePeriodEnabled: Boolean? = null,
+        deletedTextUndoEnabled: Boolean? = null,
     ) = SmartCompositionPreferences(
         spellCheckEnabled = spellCheckEnabled ?: SmartCompositionPreferences.Default.spellCheckEnabled,
         smartRestoreEnabled = smartRestoreEnabled ?: SmartCompositionPreferences.Default.smartRestoreEnabled,
@@ -22,5 +23,7 @@ internal object SmartCompositionSettingCodec {
         typoCorrectionEnabled = typoCorrectionEnabled ?: SmartCompositionPreferences.Default.typoCorrectionEnabled,
         doubleSpacePeriodEnabled = doubleSpacePeriodEnabled
             ?: SmartCompositionPreferences.Default.doubleSpacePeriodEnabled,
+        deletedTextUndoEnabled = deletedTextUndoEnabled
+            ?: SmartCompositionPreferences.Default.deletedTextUndoEnabled,
     )
 }

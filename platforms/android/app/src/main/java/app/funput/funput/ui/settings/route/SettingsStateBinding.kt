@@ -118,6 +118,9 @@ internal fun rememberSettingsScreenState(
         onDoubleSpacePeriodChanged = { enabled ->
             scope.launch { settings.smartCompositionStore.setDoubleSpacePeriodEnabled(enabled) }
         },
+        onDeletedTextUndoChanged = { enabled ->
+            scope.launch { settings.smartCompositionStore.setDeletedTextUndoEnabled(enabled) }
+        },
         onPersonalSuggestionsChanged = { enabled ->
             scope.launch { settings.personalSuggestionStore.setEnabled(enabled) }
         },

@@ -33,6 +33,7 @@ internal class ImeSettingsController(
     private val onPersonalSuggestionsChanged: (PersonalSuggestionPreferences) -> Unit,
     private val onAutoCapitalizeChanged: (Boolean) -> Unit = {},
     private val onDoubleSpacePeriodChanged: (Boolean) -> Unit = {},
+    private val onDeletedTextUndoChanged: (Boolean) -> Unit = {},
 ) {
     private val placementState = ImePlacementSettingsState(onViewSettingsChanged)
     var inputMethod = InputMethodSettings.DefaultInputMethod
@@ -114,6 +115,7 @@ internal class ImeSettingsController(
         applyEngineConfiguration()
         onAutoCapitalizeChanged(value.autoCapitalizeEnabled)
         onDoubleSpacePeriodChanged(value.doubleSpacePeriodEnabled)
+        onDeletedTextUndoChanged(value.deletedTextUndoEnabled)
     }
 
     /**

@@ -72,6 +72,7 @@ internal fun testSettingsState(
     onAutoCapitalizeChanged = { onSmartChanged("capitalization", it) },
     onTypoCorrectionChanged = { onSmartChanged("typos", it) },
     onDoubleSpacePeriodChanged = { onSmartChanged("double-space", it) },
+    onDeletedTextUndoChanged = { onSmartChanged("deleted-undo", it) },
     onPersonalSuggestionsChanged = { onSmartChanged("suggestions", it) },
     onClipboardEnabledChanged = {},
     onClipboardExpirySelected = onClipboardExpirySelected,

@@ -15,12 +15,15 @@ internal object SuggestionBarComposer {
         correction: CorrectionPreview?,
         personal: List<String>,
         shortcutUndo: String? = null,
+        deletedUndo: String? = null,
     ): List<SuggestionChip> {
         val leading = when (correction) {
             is CorrectionPreview.Offered -> offer(correction.typed, correction.candidates)
             is CorrectionPreview.Parked -> offer(correction.typed, correction.candidates)
             is CorrectionPreview.Applied -> listOf(SuggestionChip(correction.typed, SuggestionChipKind.CORRECTION_UNDO))
-            null -> shortcutUndo?.let {
+            null -> deletedUndo?.let {
+                listOf(SuggestionChip(it, SuggestionChipKind.DELETED_UNDO))
+            } ?: shortcutUndo?.let {
                 listOf(SuggestionChip(it, SuggestionChipKind.SHORTCUT_UNDO))
             }.orEmpty()
         }

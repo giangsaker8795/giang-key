@@ -65,6 +65,11 @@ internal fun createImeEditingSession(
         allowsDoubleSpacePeriod = {
             editorRuntime.policy.allowsAutoCapitalization && !editorRuntime.policy.isRawKeyEditor
         },
+        // Passwords, addresses, code fields and raw-key editors never keep
+        // deleted text in memory for the undo chip.
+        allowsDeletedTextUndo = {
+            editorRuntime.policy.allowsCorrection && !editorRuntime.policy.isRawKeyEditor
+        },
     )
     val clipboard = ImeClipboardSession(
         context = context,

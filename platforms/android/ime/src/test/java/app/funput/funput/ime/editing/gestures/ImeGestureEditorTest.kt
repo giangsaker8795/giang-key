@@ -10,6 +10,8 @@ import app.funput.funput.ime.nativebridge.VietnameseEngine
 import app.funput.funput.keyboard.model.KeyAction
 import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ImeGestureEditorTest {
@@ -85,6 +87,57 @@ class ImeGestureEditorTest {
         assertEquals("xin chao  ", document.text)
     }
 
+    @Test
+    fun aWordSwipeCanBeUndoneExactly() {
+        val document = GestureDocument("xin chào ")
+        val handler = handler(document)
+
+        handler.onKeyAction(KeyAction.DeleteWord)
+
+        assertEquals("xin ", document.text)
+        assertEquals("chào", handler.deletedTextUndoChip())
+        assertTrue(handler.undoDeletedText())
+        assertEquals("xin chào ", document.text)
+        assertNull(handler.deletedTextUndoChip())
+    }
+
+    @Test
+    fun typingAfterAWordSwipeClearsTheUndoChip() {
+        val document = GestureDocument("xin chào ")
+        val handler = handler(document)
+        handler.onKeyAction(KeyAction.DeleteWord)
+
+        handler.onKeyAction(KeyAction.Input("character-a", "a"))
+
+        assertNull(handler.deletedTextUndoChip())
+    }
+
+    @Test
+    fun turningOffDeletedTextUndoKeepsNoChip() {
+        val document = GestureDocument("xin chào ")
+        val handler = handler(document)
+        handler.deletedTextUndoEnabled = false
+
+        handler.onKeyAction(KeyAction.DeleteWord)
+
+        assertEquals("xin ", document.text)
+        assertNull(handler.deletedTextUndoChip())
+    }
+
+    @Test
+    fun deletingASelectionCanBeUndoneExactly() {
+        val document = GestureDocument("xin chào bạn")
+        val handler = handler(document)
+        document.select(4, 8)
+
+        handler.onKeyAction(KeyAction.Backspace)
+
+        assertEquals("xin  bạn", document.text)
+        assertEquals("chào", handler.deletedTextUndoChip())
+        assertTrue(handler.undoDeletedText())
+        assertEquals("xin chào bạn", document.text)
+    }
+
     private fun spaceTwice(
         document: GestureDocument,
         handler: ImeKeyActionHandler = handler(document),
@@ -116,6 +169,14 @@ internal class GestureDocument(initial: String) {
     private val document = StringBuilder(initial)
     var cursor: Int = initial.length
         private set
+    private var selectionStart = -1
+    private var selectionEnd = -1
+
+    fun select(start: Int, end: Int) {
+        selectionStart = start
+        selectionEnd = end
+        cursor = end
+    }
 
     /** How many key events the IME handed to the editor. Their contents cannot be read here:
      *  android.jar's KeyEvent getters throw in a JVM unit test. */
@@ -129,22 +190,40 @@ internal class GestureDocument(initial: String) {
         when (method.name) {
             "commitText" -> true.also {
                 val value = arguments?.first().toString()
-                document.insert(cursor, value)
-                cursor += value.length
+                if (selectionStart >= 0) {
+                    document.delete(selectionStart, selectionEnd)
+                    document.insert(selectionStart, value)
+                    cursor = selectionStart + value.length
+                    selectionStart = -1
+                    selectionEnd = -1
+                } else {
+                    document.insert(cursor, value)
+                    cursor += value.length
+                }
             }
             "deleteSurroundingText" -> true.also {
                 val count = arguments?.first() as Int
                 document.delete(cursor - count, cursor)
                 cursor -= count
             }
-            "getSelectedText" -> null
-            "getTextBeforeCursor" -> document.substring(
-                (cursor - arguments?.first() as Int).coerceAtLeast(0), cursor,
-            )
-            "getTextAfterCursor" -> document.substring(
-                cursor, (cursor + arguments?.first() as Int).coerceAtMost(document.length),
-            )
-            "setSelection" -> true.also { cursor = arguments?.first() as Int }
+            "getSelectedText" -> if (selectionStart >= 0) {
+                document.substring(selectionStart, selectionEnd)
+            } else {
+                null
+            }
+            "getTextBeforeCursor" -> {
+                val base = if (selectionStart >= 0) selectionStart else cursor
+                document.substring((base - arguments?.first() as Int).coerceAtLeast(0), base)
+            }
+            "getTextAfterCursor" -> {
+                val base = if (selectionEnd >= 0) selectionEnd else cursor
+                document.substring(base, (base + arguments?.first() as Int).coerceAtMost(document.length))
+            }
+            "setSelection" -> true.also {
+                cursor = arguments?.first() as Int
+                selectionStart = -1
+                selectionEnd = -1
+            }
             "getExtractedText" -> null
             "sendKeyEvent" -> true.also { keyEventCount++ }
             "finishComposingText", "beginBatchEdit", "endBatchEdit" -> true

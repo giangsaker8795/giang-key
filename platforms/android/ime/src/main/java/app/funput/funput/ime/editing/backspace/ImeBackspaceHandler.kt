@@ -17,6 +17,7 @@ internal class ImeBackspaceHandler(
     private val onCompositionChanged: () -> Unit,
     private val onCompositionCleared: () -> Unit,
     private val rawKeyEditor: () -> Boolean = { false },
+    private val onSelectionDeleted: (String, String, String) -> Unit = { _, _, _ -> },
 ) {
     private val corrections = CorrectionUndo(composition)
 
@@ -32,9 +33,14 @@ internal class ImeBackspaceHandler(
      */
     fun deleteSelection(): Boolean {
         val current = connection() ?: return false
-        if (composition.isComposing || current.getSelectedText(0).isNullOrEmpty()) return false
+        val selected = current.getSelectedText(0)?.toString()
+        if (composition.isComposing || selected.isNullOrEmpty()) return false
+        val beforeAnchor = current.getTextBeforeCursor(AnchorLookback, 0)?.toString().orEmpty()
+        val afterAnchor = current.getTextAfterCursor(AnchorLookback, 0)?.toString().orEmpty()
         corrections.dropParked()
-        editor.execute(current, ImeEditCommand.DeleteBackward)
+        if (editor.execute(current, ImeEditCommand.DeleteBackward)) {
+            onSelectionDeleted(selected, beforeAnchor, afterAnchor)
+        }
         return true
     }
 
@@ -67,5 +73,9 @@ internal class ImeBackspaceHandler(
             current.endBatchEdit()
         }
         if (composition.isComposing) onCompositionChanged() else onCompositionCleared()
+    }
+
+    private companion object {
+        const val AnchorLookback = 16
     }
 }

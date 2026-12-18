@@ -64,6 +64,7 @@ internal class ImeEditingSession(
             SuggestionChipKind.CORRECTION_CANDIDATE -> correctionBar.accept(selection.text)
             SuggestionChipKind.CORRECTION_UNDO -> correctionBar.undo()
             SuggestionChipKind.SHORTCUT_UNDO -> shortcutUndo.undo()
+            SuggestionChipKind.DELETED_UNDO -> actionHandler.undoDeletedText()
             SuggestionChipKind.SUGGESTION -> bar.personalSelection(selection)?.let { picked ->
                 if (!editorRuntime.selectCompletion(picked, actionHandler::finish)) {
                     suggestionService.select(picked, actionHandler)
@@ -86,6 +87,7 @@ internal class ImeEditingSession(
     private fun refreshBars() {
         bar.showCorrection(previewer.compute(composition.composingText))
         bar.showShortcut(shortcutUndo.chipText())
+        bar.showDeleted(actionHandler.deletedTextUndoChip())
     }
 
     fun startActionHandler() {
@@ -104,6 +106,7 @@ internal class ImeEditingSession(
 
     /** Ends the current input without tearing down the engine. */
     fun finishInput() {
+        actionHandler.clearDeletedTextUndo()
         actionHandler.typingSession.end()
         clipboard.stop()
         actionHandler.finish()
@@ -113,6 +116,7 @@ internal class ImeEditingSession(
     }
 
     fun finishInputView() {
+        actionHandler.clearDeletedTextUndo()
         actionHandler.typingSession.end()
         clipboard.stop()
     }
@@ -130,6 +134,7 @@ internal class ImeEditingSession(
     }
 
     fun windowHidden() {
+        actionHandler.clearDeletedTextUndo()
         actionHandler.typingSession.end()
         clipboard.stop()
         suggestionService.flush()
