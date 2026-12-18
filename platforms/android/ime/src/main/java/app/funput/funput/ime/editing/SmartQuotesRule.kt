@@ -139,11 +139,22 @@ internal object SmartQuotesRule {
         val before = beforeCursor?.toString().orEmpty()
         val token = before.takeLastWhile { !it.isWhitespace() }
         if (token.isEmpty() || token.any { it == '@' || it == '\\' }) return null
+        // "(tm)", "(c)" and "(r)" carry their own opening mark, so the whole
+        // token is tried before any opening mark is stripped for "(5m2".
+        StandaloneSymbols[token]?.let { return token to it }
+        StandaloneSymbols[token.lowercase()]?.let { return token to it }
+
         val core = token.trimStart('(', '[', '{', '“', '‘', '«')
         if (core.isEmpty()) return null
 
         StandaloneSymbols[core]?.let { return core to it }
         StandaloneSymbols[core.lowercase()]?.let { return core to it }
+        // Wrapped once more, "((tm)" or "[(tm)": the symbol keeps its own
+        // parenthesis and only that suffix is replaced.
+        if (core != token) {
+            StandaloneSymbols["($core"]?.let { return "($core" to it }
+            StandaloneSymbols["($core".lowercase()]?.let { return "($core" to it }
+        }
 
         UnitPattern.matchEntire(core)?.let { match ->
             val (number, unit, power) = match.destructured

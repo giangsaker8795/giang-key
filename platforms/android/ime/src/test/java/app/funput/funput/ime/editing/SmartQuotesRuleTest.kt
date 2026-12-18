@@ -162,6 +162,10 @@ class SmartQuotesRuleTest {
         assertEquals("<=" to "≤", SmartQuotesRule.confirmsSmartSymbol("nhỏ <="))
         assertEquals("+-" to "±", SmartQuotesRule.confirmsSmartSymbol("sai số +-"))
         assertEquals("(tm)" to "™", SmartQuotesRule.confirmsSmartSymbol("Giang Key (tm)"))
+        assertEquals("(c)" to "©", SmartQuotesRule.confirmsSmartSymbol("bản quyền (c)"))
+        assertEquals("(TM)" to "™", SmartQuotesRule.confirmsSmartSymbol("Giang Key (TM)"))
+        // Wrapped once more, only the symbol's own parenthesis is replaced.
+        assertEquals("(tm)" to "™", SmartQuotesRule.confirmsSmartSymbol("xem ((tm)"))
         assertEquals("H2O" to "H₂O", SmartQuotesRule.confirmsSmartSymbol("nước H2O"))
     }
 
@@ -172,6 +176,7 @@ class SmartQuotesRuleTest {
         assertNull(SmartQuotesRule.confirmsSmartSymbol("lúc 24h30"))
         assertNull(SmartQuotesRule.confirmsSmartSymbol("lúc 7h60"))
         assertNull(SmartQuotesRule.confirmsSmartSymbol("a<="))
+        assertNull(SmartQuotesRule.confirmsSmartSymbol("mã x(tm)"))
         assertNull(SmartQuotesRule.confirmsSmartSymbol("gửi a@b"))
         assertNull(SmartQuotesRule.confirmsSmartSymbol(null))
     }
