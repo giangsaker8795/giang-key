@@ -46,7 +46,7 @@ class BackupRulesTest {
             File("platforms/android/app/src/main/res/xml/$name"),
         )
         val file = candidates.firstOrNull(File::isFile)
-        assertTrue("Missing backup rules $name in ${candidates.map(File::path)}", file != null)
+        assertTrue("Missing backup rules $name in ${candidates.map { it.path }}", file != null)
         return file!!.readText()
     }
 
