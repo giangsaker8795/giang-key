@@ -75,6 +75,14 @@ class SpeechSetupScreenTest {
         compose.onNodeWithTag("speech-guide-popup").assertDoesNotExist()
         compose.onNodeWithTag("speech-guide-settings").assertDoesNotExist()
     }
+    @Test fun voiceCommandGuideIsListed() {
+        compose.setContent { FunputUiTheme(false) {
+            SpeechSetupScreen(SpeechSetupState(), {}, {}, {}, {}, {})
+        } }
+        compose.onNodeWithTag(FunputScreenListTag).performScrollToNode(hasTestTag("speech-commands"))
+        compose.onNodeWithTag("speech-commands").assertExists()
+        compose.onNodeWithText("Xoá từ · Xoá chữ · Xoá câu cuối").assertExists()
+    }
     @Test fun productionGateRendersAnInertSwitchAndNoPermissionAction() {
         compose.setContent { FunputUiTheme(false) {
             SpeechSetupScreen(SpeechSetupState(featureAvailable = false),

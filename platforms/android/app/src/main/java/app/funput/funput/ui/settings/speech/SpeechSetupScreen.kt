@@ -49,6 +49,23 @@ internal fun SpeechSetupScreen(
                     modifier = Modifier.testTag("speech-permission"))
             }
         }
+        item("commands") {
+            FunputSection(title = stringResource(R.string.speech_commands_title),
+                footer = stringResource(R.string.speech_commands_footer),
+                modifier = Modifier.testTag("speech-commands")) {
+                FunputRow(title = stringResource(R.string.speech_commands_delete),
+                    summary = stringResource(R.string.speech_commands_delete_summary))
+                FunputDivider()
+                FunputRow(title = stringResource(R.string.speech_commands_punctuation),
+                    summary = stringResource(R.string.speech_commands_punctuation_summary))
+                FunputDivider()
+                FunputRow(title = stringResource(R.string.speech_commands_layout),
+                    summary = stringResource(R.string.speech_commands_layout_summary))
+                FunputDivider()
+                FunputRow(title = stringResource(R.string.speech_commands_symbols),
+                    summary = stringResource(R.string.speech_commands_symbols_summary))
+            }
+        }
         if (state.featureAvailable && state.availability == SpeechAvailability.AVAILABLE) {
             item("languages") { SpeechLanguagesSection(state, preferredLocale, onRefresh, onDownload, guide.show) }
         } else if (state.featureAvailable && state.availability != SpeechAvailability.UNSUPPORTED_OS) {

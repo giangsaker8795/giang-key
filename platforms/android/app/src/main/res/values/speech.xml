@@ -11,6 +11,16 @@
     <string name="speech_save_error">Chưa lưu được cài đặt. Hãy thử lại.</string>
     <string name="speech_feature_unavailable">Nhập giọng nói chưa được bật trong bản này.</string>
     <string name="speech_unsupported_os">Nhập giọng nói cần Android 12 trở lên.</string>
+    <string name="speech_commands_title">Lệnh nói</string>
+    <string name="speech_commands_footer">Nói nguyên câu lệnh để xoá. Dấu câu nói kèm trong câu sẽ thành ký tự, chữ đầu câu sau dấu chấm, dấu hỏi, dấu than hoặc xuống đoạn tự viết hoa.</string>
+    <string name="speech_commands_delete">Xoá từ · Xoá chữ · Xoá câu cuối</string>
+    <string name="speech_commands_delete_summary">Nói riêng 1 câu lệnh, không kèm nội dung khác</string>
+    <string name="speech_commands_punctuation">Dấu chấm · Dấu phẩy · Dấu hỏi · Dấu than · Hai chấm · Ba chấm</string>
+    <string name="speech_commands_punctuation_summary">Ví dụ: “Xin chào dấu chấm” thành “Xin chào.”</string>
+    <string name="speech_commands_layout">Xuống dòng · Xuống đoạn · Mở ngoặc · Đóng ngoặc kép</string>
+    <string name="speech_commands_layout_summary">Xuống đoạn để cách 1 dòng trống giữa 2 đoạn</string>
+    <string name="speech_commands_symbols">Phần trăm · Dấu cộng · Dấu bằng · A còng · Gạch dưới · Dấu thăng</string>
+    <string name="speech_commands_symbols_summary">Ví dụ: “50 dấu phần trăm” thành “50%”, “ten a còng gmail” thành “ten@gmail”</string>
     <string name="speech_service_unavailable">Chưa có dịch vụ nhận dạng trên thiết bị. Hãy mở lại màn hình để kiểm tra.</string>
 
     <!-- Languages: one row each, the status underneath, one action at the end. -->

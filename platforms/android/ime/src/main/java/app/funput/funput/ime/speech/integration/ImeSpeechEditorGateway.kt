@@ -13,6 +13,7 @@ import app.funput.funput.ime.speech.editor.SpeechEditorTracker
 import app.funput.funput.ime.speech.editor.SpeechSelection
 import app.funput.funput.ime.speech.session.SpeechCancellation
 import app.funput.funput.ime.speech.session.SpeechEditorAnchor
+import app.funput.funput.ime.speech.commands.SpeechSentenceDeletion
 import app.funput.funput.ime.speech.commands.SpeechVoiceCommands
 import app.funput.funput.ime.speech.session.SpeechEditorGateway
 import app.funput.funput.keyboard.model.KeyAction
@@ -83,16 +84,32 @@ internal class ImeSpeechEditorGateway(
         when (val result = SpeechVoiceCommands.apply(text)) {
             is SpeechVoiceCommands.Result.Command -> {
                 clearPreview(anchor)
-                session.actionHandler.onKeyAction(
-                    when (result.action) {
-                        SpeechVoiceCommands.Action.DELETE_WORD -> KeyAction.DeleteWord
-                        SpeechVoiceCommands.Action.DELETE_CHARACTER -> KeyAction.Backspace
-                    },
-                )
+                if (result.action == SpeechVoiceCommands.Action.DELETE_SENTENCE) {
+                    deleteLastSentence()
+                } else {
+                    session.actionHandler.onKeyAction(
+                        when (result.action) {
+                            SpeechVoiceCommands.Action.DELETE_WORD -> KeyAction.DeleteWord
+                            SpeechVoiceCommands.Action.DELETE_CHARACTER -> KeyAction.Backspace
+                            SpeechVoiceCommands.Action.DELETE_SENTENCE -> KeyAction.Backspace
+                        },
+                    )
+                }
                 tracker.endComposing(anchor)
                 return true
             }
             is SpeechVoiceCommands.Result.Text -> return commitText(anchor, result.text)
+        }
+    }
+
+    /** "Xoá câu cuối": remove only the last sentence before the caret, never a selection. */
+    private fun deleteLastSentence() {
+        val connection = service.currentInputConnection ?: return
+        if (!connection.getSelectedText(0).isNullOrEmpty()) return
+        val context = connection.getTextBeforeCursor(SentenceLookback, 0)?.toString()
+        val span = SpeechSentenceDeletion.spanBeforeCursor(context) ?: return
+        if (connection.deleteSurroundingText(span, 0)) {
+            session.editorRuntime.updateCapitalization(preserveCapsLock = false)
         }
     }
 
@@ -108,3 +125,5 @@ internal class ImeSpeechEditorGateway(
         return committed
     }
 }
+
+private const val SentenceLookback = 2_000

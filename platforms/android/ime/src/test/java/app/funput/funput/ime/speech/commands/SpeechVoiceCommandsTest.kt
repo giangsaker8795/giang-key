@@ -42,6 +42,32 @@ class SpeechVoiceCommandsTest {
     }
 
     @Test
+    fun paragraphAndSymbolPhrasesBecomeCharacters() {
+        assertEquals("đoạn 1.\n\nĐoạn 2", text("đoạn 1 dấu chấm xuống đoạn đoạn 2"))
+        assertEquals("giảm 50% còn 2 + 2 = 4", text("giảm 50 dấu phần trăm còn 2 dấu cộng 2 dấu bằng 4"))
+        assertEquals("ten_giang@gmail #banhmi", text("ten gạch dưới giang a còng gmail dấu thăng banhmi"))
+        assertEquals("[ghi chú] \u201Cngon\u201D <ok>", text("mở ngoặc vuông ghi chú đóng ngoặc vuông mở ngoặc kép ngon đóng ngoặc kép mở ngoặc nhọn ok đóng ngoặc nhọn"))
+        assertEquals("2 \u00D7 3 \u00F7 2", text("2 dấu nhân 3 dấu chia 2"))
+    }
+
+    @Test
+    fun sentenceStartsAreCapitalizedAfterSpokenPunctuation() {
+        assertEquals("xin chào. Hôm nay ổn không? Rất ổn! Tiếp theo",
+            text("xin chào dấu chấm hôm nay ổn không dấu hỏi rất ổn dấu than tiếp theo"))
+        // A decimal point is not a sentence end.
+        assertEquals("nặng 3.5 kg", text("nặng 3.5 kg"))
+    }
+
+    @Test
+    fun deleteSentencePhrasesAreCommands() {
+        assertEquals(
+            SpeechVoiceCommands.Result.Command(SpeechVoiceCommands.Action.DELETE_SENTENCE),
+            SpeechVoiceCommands.apply("Xoá câu cuối."),
+        )
+        assertEquals("xoá câu này đi", text("xoá câu này đi"))
+    }
+
+    @Test
     fun standaloneNewlineAndDeleteVariantsAreCommands() {
         assertEquals("\n", text("xuống dòng"))
         assertEquals("\n", text("XUỐNG DÒNG"))

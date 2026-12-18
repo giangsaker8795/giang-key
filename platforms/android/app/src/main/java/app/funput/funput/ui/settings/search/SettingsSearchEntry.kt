@@ -58,7 +58,7 @@ private val rows = listOf(
     entry(R.string.settings_clipboard_capture_title, FunputIcons.Clipboard, SettingsPage.CLIPBOARD,
         "clipboard", "copy", "cut", "he thong", "system", "laban"),
     entry(R.string.speech_settings_title, FunputIcons.Microphone, SettingsPage.SPEECH,
-        "voice", "micro", "speech", "noi"),
+        "voice", "micro", "speech", "noi", "lenh noi", "dau cau", "xoa cau", "xuong doan", "dictation"),
     entry(R.string.settings_hardware_keyboard_show_title, FunputIcons.HardwareKeyboard, SettingsPage.HARDWARE_KEYBOARD,
         "hardware", "physical", "vat ly"),
     entry(R.string.settings_hardware_keyboard_hotkey_title, FunputIcons.Hotkey, SettingsPage.HARDWARE_KEYBOARD,

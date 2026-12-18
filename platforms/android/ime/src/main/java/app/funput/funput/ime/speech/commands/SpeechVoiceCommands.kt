@@ -10,7 +10,7 @@ package app.funput.funput.ime.speech.commands
  * every phrase must stand alone between spaces or string edges.
  */
 internal object SpeechVoiceCommands {
-    enum class Action { DELETE_WORD, DELETE_CHARACTER }
+    enum class Action { DELETE_WORD, DELETE_CHARACTER, DELETE_SENTENCE }
 
     sealed interface Result {
         data class Text(val text: String) : Result
@@ -22,6 +22,10 @@ internal object SpeechVoiceCommands {
     )
     private val deleteCharacterPhrases = setOf(
         "xoá ký tự", "xóa ký tự", "xoá chữ", "xóa chữ", "xoá một chữ", "xóa một chữ",
+    )
+    private val deleteSentencePhrases = setOf(
+        "xoá câu", "xóa câu", "xoá câu cuối", "xóa câu cuối",
+        "xoá câu vừa rồi", "xóa câu vừa rồi",
     )
 
     // Longest first so "dấu chấm than" wins over "dấu chấm", "chấm phẩy" over "dấu phẩy".
@@ -38,10 +42,26 @@ internal object SpeechVoiceCommands {
         "dấu phẩy" to ",",
         "dấu hỏi" to "?",
         "dấu than" to "!",
+        "mở ngoặc vuông" to "[",
+        "đóng ngoặc vuông" to "]",
+        "mở ngoặc kép" to "\u201C",
+        "đóng ngoặc kép" to "\u201D",
+        "mở ngoặc nhọn" to "<",
+        "đóng ngoặc nhọn" to ">",
         "mở ngoặc" to "(",
         "đóng ngoặc" to ")",
+        "dấu phần trăm" to "%",
+        "dấu cộng" to "+",
+        "dấu bằng" to "=",
+        "dấu nhân" to "\u00D7",
+        "dấu chia" to "\u00F7",
+        "dấu thăng" to "#",
         "gạch ngang" to "-",
         "gạch chéo" to "/",
+        "gạch dưới" to "_",
+        "a còng" to "@",
+        "xuống đoạn" to "\n\n",
+        "đoạn mới" to "\n\n",
         "xuống dòng" to "\n",
         "dòng mới" to "\n",
     )
@@ -51,18 +71,40 @@ internal object SpeechVoiceCommands {
         val command = trimmed.lowercase().trimEnd('.', '!', '?', ',', ';', ':').trim()
         if (command in deleteWordPhrases) return Result.Command(Action.DELETE_WORD)
         if (command in deleteCharacterPhrases) return Result.Command(Action.DELETE_CHARACTER)
+        if (command in deleteSentencePhrases) return Result.Command(Action.DELETE_SENTENCE)
         var text = trimmed
         for ((phrase, replacement) in inlinePhrases) {
             text = replacePhrase(text, phrase, replacement)
         }
         // A space the recogniser put before punctuation or a newline is not wanted.
-        text = text.replace(Regex(" +([.,!?;:%)])"), "$1")
-            .replace(Regex("([(]) +"), "$1")
-            // "a gạch ngang b" / "a gạch chéo b" join without spaces, like punctuation.
+        text = text.replace(Regex(" +([.,!?;:%\])>\u201D])"), "$1")
+            .replace(Regex("([([<\u201C]) +"), "$1")
+            // "a gạch ngang b" / "a gạch chéo b" / email and hashtag parts join directly.
             .replace(Regex(" +([-/]) +"), "$1")
+            .replace(Regex(" +([@_]) +"), "$1")
+            .replace(Regex("(#) +"), "$1")
             .replace(Regex(" +\n"), "\n")
             .replace(Regex("\n +"), "\n")
-        return Result.Text(text)
+            .trim()
+        return Result.Text(capitalizeSentences(text))
+    }
+
+    /** Dictation often lower-cases the word after spoken punctuation or a new paragraph. */
+    private fun capitalizeSentences(text: String): String {
+        val chars = text.toCharArray()
+        var capitalizeNext = false
+        for (i in chars.indices) {
+            val c = chars[i]
+            if (capitalizeNext && c.isLetter()) {
+                chars[i] = c.uppercaseChar()
+                capitalizeNext = false
+            } else if (c == '.' || c == '!' || c == '?' || c == '\n') {
+                capitalizeNext = true
+            } else if (!c.isWhitespace() && c != '\u201C' && c != '(' && c != '[' && c != '<') {
+                capitalizeNext = false
+            }
+        }
+        return String(chars)
     }
 
     private fun replacePhrase(text: String, phrase: String, replacement: String): String {
