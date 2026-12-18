@@ -76,6 +76,23 @@ class PersonalDictionaryScreenModelTest {
         assertEquals(2, model.page.count(DictionaryFilter.BLOCKED))
     }
 
+    @Test fun `adding a list tallies each outcome and reloads once`() = runBlocking {
+        model.reload()
+        val queriesBefore = store.queries.size
+
+        val result = model.addWords(listOf("Funput", "Giảng", "hai từ", "POCO"))
+
+        assertEquals(2, result.applied)
+        assertEquals(1, result.unchanged)
+        assertEquals(1, result.invalid)
+        assertEquals(listOf("Funput", "hai từ"), result.remainingWords)
+        assertEquals(
+            listOf("Funput", "Giảng", "hai từ", "POCO"),
+            store.edits.map { it.second },
+        )
+        assertEquals(queriesBefore + 1, store.queries.size)
+    }
+
     @Test fun `a store that cannot be reached is reported, not thrown`() = runBlocking {
         store.failsEdit = true
         assertNull(model.apply(DictionaryEditKind.ADD, "mới"))

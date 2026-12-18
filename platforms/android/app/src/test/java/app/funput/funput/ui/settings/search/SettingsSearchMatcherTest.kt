@@ -48,6 +48,7 @@ class SettingsSearchMatcherTest {
         assertTrue("Xuất cấu hình" in titles("sao luu"))
         assertTrue("Nhập cấu hình" in titles("chuyen may"))
         assertTrue("Xuất cấu hình" in titles("export"))
+        assertTrue("Từ điển cá nhân" in titles("them nhieu tu"))
     }
 
     @Test

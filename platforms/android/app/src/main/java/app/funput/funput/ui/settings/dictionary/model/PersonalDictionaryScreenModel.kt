@@ -92,6 +92,46 @@ internal class PersonalDictionaryScreenModel(
         return outcome
     }
 
+    /**
+     * Adds a pasted list in order and reloads once at the end. Entries that were already there,
+     * were refused, hit the added-word limit or could not be written stay in the result so the
+     * sheet can keep exactly those entries for fixing or retrying. A write failure or the limit
+     * stops the rest: continuing would only repeat the same refusal for every remaining word.
+     */
+    suspend fun addWords(words: List<String>): DictionaryBatchAddResult {
+        var applied = 0
+        var unchanged = 0
+        var invalid = 0
+        var limitReached = 0
+        var failed = 0
+        val remaining = mutableListOf<String>()
+        for ((index, word) in words.withIndex()) {
+            val outcome = try {
+                store.apply(DictionaryEditKind.ADD, word)
+            } catch (_: IOException) {
+                actionFailed = true
+                failed = words.size - index
+                remaining += words.drop(index)
+                break
+            }
+            when (outcome) {
+                DictionaryEditOutcome.APPLIED -> applied++
+                DictionaryEditOutcome.UNCHANGED -> { unchanged++; remaining += word }
+                DictionaryEditOutcome.INVALID -> { invalid++; remaining += word }
+                DictionaryEditOutcome.LIMIT_REACHED -> {
+                    limitReached = words.size - index
+                    remaining += words.drop(index)
+                    break
+                }
+            }
+        }
+        if (applied > 0) {
+            pendingLoad?.cancel()
+            load()
+        }
+        return DictionaryBatchAddResult(applied, unchanged, invalid, limitReached, failed, remaining)
+    }
+
     /** An edit from the list itself, whose outcome only matters when it fails. */
     fun edit(kind: DictionaryEditKind, word: String) {
         scope.launch { apply(kind, word) }

@@ -28,8 +28,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import app.funput.funput.R
-import app.funput.funput.ime.suggestions.dictionary.DictionaryEditKind
-import app.funput.funput.ime.suggestions.dictionary.DictionaryEditOutcome
 import app.funput.funput.ime.suggestions.dictionary.DictionaryLimits
 import app.funput.funput.ui.kit.cards.FunputSection
 import app.funput.funput.ui.kit.controls.FunputButton
@@ -38,9 +36,9 @@ import app.funput.funput.ui.kit.controls.FunputTextField
 import app.funput.funput.ui.kit.overlays.FunputDialog
 import app.funput.funput.ui.kit.overlays.FunputSheet
 import app.funput.funput.ui.kit.theme.FunputUi
+import app.funput.funput.ui.settings.dictionary.model.DictionaryBatchAddResult
 import app.funput.funput.ui.settings.dictionary.model.DictionaryWordDraft
 import app.funput.funput.ui.settings.dictionary.model.PersonalDictionaryScreenModel
-import app.funput.funput.ui.settings.dictionary.model.addMessage
 import kotlinx.coroutines.launch
 
 /**
@@ -51,24 +49,27 @@ import kotlinx.coroutines.launch
 internal fun DictionaryAddSheet(model: PersonalDictionaryScreenModel, dismiss: () -> Unit) {
     var draft by remember { mutableStateOf(DictionaryWordDraft()) }
     var message by remember { mutableStateOf<Int?>(null) }
+    var result by remember { mutableStateOf<DictionaryBatchAddResult?>(null) }
     var isSaving by remember { mutableStateOf(false) }
     var confirmsDiscard by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
-    val requestDismiss = { if (!isSaving) { if (draft.word.isEmpty()) dismiss() else confirmsDiscard = true } }
+    val requestDismiss = { if (!isSaving) { if (draft.isEmpty) dismiss() else confirmsDiscard = true } }
     val save = {
         if (draft.canSave && !isSaving) {
             isSaving = true
             scope.launch {
-                val outcome = model.apply(DictionaryEditKind.ADD, draft.word)
+                val batch = model.addWords(draft.validWords)
                 isSaving = false
-                if (outcome == DictionaryEditOutcome.APPLIED) return@launch dismiss()
-                message = outcome?.addMessage() ?: R.string.dictionary_action_error_body
                 model.actionFailed = false
+                if (batch.remainingWords.isEmpty() && draft.invalidWords.isEmpty()) return@launch dismiss()
+                result = batch
+                message = null
+                draft = DictionaryWordDraft((batch.remainingWords + draft.invalidWords).joinToString("\n"))
             }
         }
     }
-    FunputSheet(onDismiss = requestDismiss, gesturesEnabled = draft.word.isEmpty() && !isSaving) {
+    FunputSheet(onDismiss = requestDismiss, gesturesEnabled = draft.isEmpty && !isSaving) {
         Column(verticalArrangement = Arrangement.spacedBy(FunputUi.spacing.large), modifier = Modifier.fillMaxWidth()) {
             Box(Modifier.fillMaxWidth()) {
                 FunputButton(
@@ -81,7 +82,12 @@ internal fun DictionaryAddSheet(model: PersonalDictionaryScreenModel, dismiss: (
                     modifier = Modifier.align(Alignment.Center).semantics { heading() },
                 )
                 FunputButton(
-                    stringResource(R.string.dictionary_add_confirm), save, Modifier.align(Alignment.CenterEnd),
+                    if (draft.validWords.size > 1) {
+                        stringResource(R.string.dictionary_add_confirm_count, draft.validWords.size)
+                    } else {
+                        stringResource(R.string.dictionary_add_confirm)
+                    },
+                    save, Modifier.align(Alignment.CenterEnd),
                     style = FunputButtonStyle.PLAIN, enabled = draft.canSave && !isSaving,
                 )
             }
@@ -89,10 +95,22 @@ internal fun DictionaryAddSheet(model: PersonalDictionaryScreenModel, dismiss: (
             FunputTextField(
                 value = draft.text,
                 // Typing clears the last save's complaint, which was about the word before.
-                onValueChange = { draft = DictionaryWordDraft(it); message = null },
+                onValueChange = { draft = DictionaryWordDraft(it); message = null; result = null },
                 label = stringResource(R.string.dictionary_add_field),
                 placeholder = stringResource(R.string.dictionary_add_placeholder),
-                error = problem?.let { stringResource(it, DictionaryLimits.MAX_WORD_LENGTH) },
+                error = problem?.let {
+                    stringResource(
+                        it,
+                        if (it == R.string.dictionary_add_too_many) {
+                            DictionaryWordDraft.MaxBatchWords
+                        } else {
+                            DictionaryLimits.MAX_WORD_LENGTH
+                        },
+                    )
+                },
+                singleLine = false,
+                minLines = 3,
+                maxLines = 6,
                 enabled = !isSaving,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
                 modifier = Modifier.focusRequester(focus).testTag(DictionaryAddFieldTag),
@@ -100,6 +118,30 @@ internal fun DictionaryAddSheet(model: PersonalDictionaryScreenModel, dismiss: (
             if (problem == null) {
                 BasicText(
                     stringResource(R.string.dictionary_add_hint),
+                    style = FunputUi.typography.caption.copy(color = FunputUi.colors.secondaryLabel),
+                )
+            }
+            if (!draft.isEmpty && problem == null) {
+                BasicText(
+                    stringResource(
+                        R.string.dictionary_add_summary,
+                        draft.validWords.size,
+                        draft.duplicateCount,
+                        draft.invalidWords.size,
+                    ),
+                    style = FunputUi.typography.caption.copy(color = FunputUi.colors.secondaryLabel),
+                )
+            }
+            result?.let { batch ->
+                BasicText(
+                    stringResource(
+                        R.string.dictionary_add_result,
+                        batch.applied,
+                        batch.unchanged,
+                        batch.invalid,
+                        batch.limitReached,
+                        batch.failed,
+                    ),
                     style = FunputUi.typography.caption.copy(color = FunputUi.colors.secondaryLabel),
                 )
             }

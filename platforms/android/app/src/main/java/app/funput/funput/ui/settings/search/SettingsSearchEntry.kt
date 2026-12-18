@@ -69,7 +69,7 @@ private val rows = listOf(
         "hardware", "physical", "android"),
     // On the smart page, where the row into the dictionary is; search lands on pages, not their children.
     entry(R.string.dictionary_title, FunputIcons.Suggestions, SettingsPage.SMART_INPUT,
-        "tu dien", "dictionary", "chan tu", "block", "tu da hoc", "learned words", "them tu"),
+        "tu dien", "dictionary", "chan tu", "block", "tu da hoc", "learned words", "them tu", "them nhieu tu", "danh sach tu", "add words", "batch"),
     entry(R.string.settings_data_suggestions_title, FunputIcons.Delete, SettingsPage.DATA,
         "xoa", "goi y", "learned", "reset"),
     entry(R.string.settings_data_clipboard_title, FunputIcons.Clear, SettingsPage.DATA, "xoa", "clipboard", "ghim"),

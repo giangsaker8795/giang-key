@@ -55,7 +55,7 @@ class PersonalDictionaryScreenTest {
 
         compose.onNodeWithContentDescription("Thêm từ").performClick()
         compose.onNodeWithTag(DictionaryAddFieldTag).performTextInput("hai từ")
-        compose.onNodeWithText("Mỗi lần thêm một từ, không có dấu cách. Muốn thêm cả cụm, hãy dùng Gõ tắt.").assertExists()
+        compose.onNodeWithText("Mục có dấu cách không lưu được vào từ điển. Muốn thêm cả cụm, hãy dùng Gõ tắt.").assertExists()
         compose.onNodeWithText("Thêm").assertIsNotEnabled()
         compose.onNodeWithTag(DictionaryAddFieldTag).performTextReplacement("Funput")
         compose.onNodeWithText("Thêm").assertIsEnabled().performClick()
@@ -63,6 +63,23 @@ class PersonalDictionaryScreenTest {
         compose.waitUntil { store.edits.isNotEmpty() }
         assertEquals(DictionaryEditKind.ADD to "Funput", store.edits.single())
         compose.waitUntil { !compose.onAllText("Thanh gợi ý sẽ hiện") }
+    }
+
+    @Test
+    fun `adding a pasted list saves valid words and keeps invalid entries`() {
+        val store = compose.showDictionary(DictionaryTestStore(learned("được")))
+
+        compose.onNodeWithContentDescription("Thêm từ").performClick()
+        compose.onNodeWithTag(DictionaryAddFieldTag).performTextInput("Giảng\nPOCO, giảng; hai từ")
+        compose.onNodeWithText("2 từ sẵn sàng thêm, 1 mục trùng sẽ bỏ qua, 1 mục lỗi sẽ giữ lại để sửa.").assertExists()
+        compose.onNodeWithText("Thêm 2 từ").assertIsEnabled().performClick()
+
+        compose.waitUntil { store.edits.size == 2 }
+        assertEquals(listOf("Giảng", "POCO"), store.edits.map { it.second })
+        compose.waitUntil {
+            compose.onAllText("Đã thêm 2 từ, 0 từ đã có, 0 từ lỗi, 0 từ chạm giới hạn, 0 từ chưa ghi được. Các mục chưa thêm vẫn ở trong ô nhập.")
+        }
+        compose.onNodeWithText("hai từ").assertExists()
     }
 
     @OptIn(ExperimentalTestApi::class)

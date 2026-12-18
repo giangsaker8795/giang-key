@@ -22,6 +22,24 @@ class DictionaryPageRulesTest {
         assertNull(DictionaryWordDraft("").problem)
     }
 
+    @Test fun `a pasted list splits, dedupes and keeps invalid entries apart`() {
+        val draft = DictionaryWordDraft("Giảng\nPOCO, funput; FUNPUT\nhai từ\n" + "ệ".repeat(33))
+
+        assertEquals(listOf("Giảng", "POCO", "funput"), draft.validWords)
+        assertEquals(1, draft.duplicateCount)
+        assertEquals(listOf("hai từ", "ệ".repeat(33)), draft.invalidWords)
+        assertTrue(draft.canSave)
+        assertNull(draft.problem)
+        assertEquals("giảng, poco, funput", draft.suggestionPreview)
+    }
+
+    @Test fun `a pasted list is capped at one hundred entries`() {
+        val draft = DictionaryWordDraft((1..101).joinToString("\n") { "tu$it" })
+
+        assertEquals(R.string.dictionary_add_too_many, draft.problem)
+        assertFalse(draft.canSave)
+    }
+
     @Test fun `only an applied add closes the sheet`() {
         assertNull(DictionaryEditOutcome.APPLIED.addMessage())
         assertEquals(R.string.dictionary_add_unchanged, DictionaryEditOutcome.UNCHANGED.addMessage())
