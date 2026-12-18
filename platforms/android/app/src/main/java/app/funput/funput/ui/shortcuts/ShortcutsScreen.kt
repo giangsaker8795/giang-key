@@ -52,7 +52,13 @@ internal fun ShortcutsScreen(model: ShortcutsScreenModel, tabBar: (@Composable (
             onDelete = { pendingDelete = it },
         )
     }
-    editor?.let { entry -> ShortcutEditorSheet(model, entry) { editor = null } }
+    editor?.let { entry ->
+        ShortcutEditorSheet(
+            model = model,
+            original = entry,
+            onDuplicate = { editor = model.duplicateDraft(it) },
+        ) { editor = null }
+    }
     if (showsOptions) ShortcutOptionsSheet(model) { showsOptions = false }
     pendingDelete?.let { entry ->
         DeleteShortcutDialog(entry, dismiss = { pendingDelete = null }) {

@@ -32,6 +32,32 @@ class ShortcutsScreenModelTest {
         assertFalse(model.isDuplicate(TextShortcut(trigger = "VN", expansion = "khác")))
     }
 
+    @Test fun `search folds accents and sort orders by trigger`() {
+        val entries = listOf(
+            TextShortcut(trigger = "zz", expansion = "Đặng Văn Giảng"),
+            TextShortcut(trigger = "aa", expansion = "bánh mì"),
+            TextShortcut(trigger = "dc", expansion = "được rồi"),
+        )
+        val model = loadedModel(FakeStore(ShortcutLibrary(entries = entries, sortAlphabetically = true)))
+
+        assertEquals(listOf("aa", "dc", "zz"), model.filteredEntries.map { it.trigger })
+        model.query = "dang giang"
+        assertEquals(listOf("zz"), model.filteredEntries.map { it.trigger })
+        model.query = "duoc"
+        assertEquals(listOf("dc"), model.filteredEntries.map { it.trigger })
+    }
+
+    @Test fun `invalid trigger is not saved and duplicate draft is free`() {
+        val original = TextShortcut(trigger = "vn", expansion = "việt nam")
+        val store = FakeStore(ShortcutLibrary(entries = listOf(original)))
+        val model = loadedModel(store)
+
+        model.save(TextShortcut(trigger = "x.y", expansion = "không bao giờ mở")) {}
+        assertEquals(0, store.saveCount)
+        assertEquals("vn2", model.duplicateDraft(original).trigger)
+        assertEquals(original, model.caseVariant(TextShortcut(trigger = "VN", expansion = "x")))
+    }
+
     @Test fun `writes are serialized and overlapping mutations are ignored`() {
         val store = FakeStore(ShortcutLibrary()).apply { blockSave = true }
         val model = loadedModel(store)

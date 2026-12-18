@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import app.funput.funput.R
+import app.funput.funput.shortcuts.model.ShortcutTriggerError
 import app.funput.funput.shortcuts.model.TextShortcut
 import app.funput.funput.ui.kit.controls.FunputButton
 import app.funput.funput.ui.kit.controls.FunputButtonStyle
@@ -36,10 +37,13 @@ internal fun ShortcutEditorForm(
     onDraftChange: (TextShortcut) -> Unit,
     onCancel: () -> Unit,
     onSave: () -> Unit,
+    onDuplicate: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val colors = FunputUi.colors
     val duplicate = model.isDuplicate(draft)
+    val triggerError = draft.triggerError
+    val caseVariant = if (!duplicate && triggerError == null) model.caseVariant(draft) else null
     Column(
         verticalArrangement = Arrangement.spacedBy(FunputUi.spacing.large),
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -61,7 +65,7 @@ internal fun ShortcutEditorForm(
                 text = stringResource(R.string.shortcuts_save),
                 onClick = onSave,
                 style = FunputButtonStyle.PLAIN,
-                enabled = model.canWrite && draft.isValid && !duplicate,
+                enabled = model.canWrite && draft.canSave && !duplicate,
                 modifier = Modifier.align(Alignment.CenterEnd),
             )
         }
@@ -70,7 +74,12 @@ internal fun ShortcutEditorForm(
             onValueChange = { onDraftChange(draft.copy(trigger = it)) },
             label = stringResource(R.string.shortcuts_trigger),
             placeholder = stringResource(R.string.shortcuts_trigger_example),
-            error = if (duplicate) stringResource(R.string.shortcuts_duplicate) else null,
+            error = when {
+                duplicate -> stringResource(R.string.shortcuts_duplicate)
+                triggerError != null && draft.trigger.isNotEmpty() ->
+                    stringResource(triggerError.label)
+                else -> null
+            },
             enabled = !model.isSaving,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
@@ -78,6 +87,12 @@ internal fun ShortcutEditorForm(
             ),
             modifier = Modifier.testTag("shortcuts-editor-trigger"),
         )
+        caseVariant?.let { variant ->
+            BasicText(
+                text = stringResource(R.string.shortcuts_case_variant, variant.trigger),
+                style = FunputUi.typography.caption.copy(color = colors.secondaryLabel),
+            )
+        }
         FunputTextField(
             value = draft.expansion,
             onValueChange = { onDraftChange(draft.copy(expansion = it)) },
@@ -89,11 +104,29 @@ internal fun ShortcutEditorForm(
             enabled = !model.isSaving,
             modifier = Modifier.testTag("shortcuts-editor-expansion"),
         )
+        if (draft.canSave && !duplicate) {
+            BasicText(
+                text = stringResource(
+                    R.string.shortcuts_preview,
+                    draft.trigger,
+                    draft.expansion.replace('\n', ' '),
+                ),
+                style = FunputUi.typography.caption.copy(color = colors.secondaryLabel),
+                maxLines = 2,
+            )
+        }
         BasicText(
             text = stringResource(R.string.shortcuts_reopen_hint),
             style = FunputUi.typography.caption.copy(color = colors.secondaryLabel),
         )
         if (editing) {
+            FunputButton(
+                text = stringResource(R.string.shortcuts_duplicate_entry),
+                onClick = onDuplicate,
+                style = FunputButtonStyle.SECONDARY,
+                enabled = model.canWrite,
+                modifier = Modifier.fillMaxWidth(),
+            )
             FunputButton(
                 text = stringResource(R.string.shortcuts_delete_entry),
                 onClick = onDelete,
@@ -104,3 +137,15 @@ internal fun ShortcutEditorForm(
         }
     }
 }
+
+/** The sentence shown under the trigger field for each reason it can never fire. */
+private val ShortcutTriggerError.label: Int
+    get() = when (this) {
+        ShortcutTriggerError.EMPTY -> R.string.shortcuts_trigger_empty
+        ShortcutTriggerError.WHITESPACE -> R.string.shortcuts_trigger_whitespace
+        ShortcutTriggerError.NO_WORD -> R.string.shortcuts_trigger_no_word
+        ShortcutTriggerError.INNER_SYMBOL -> R.string.shortcuts_trigger_inner_symbol
+        ShortcutTriggerError.LONG_PREFIX -> R.string.shortcuts_trigger_long_prefix
+        ShortcutTriggerError.LONG_SUFFIX -> R.string.shortcuts_trigger_long_suffix
+        ShortcutTriggerError.SILENT_SUFFIX -> R.string.shortcuts_trigger_silent_suffix
+    }

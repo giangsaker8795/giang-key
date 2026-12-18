@@ -22,6 +22,7 @@ import app.funput.funput.ui.shortcuts.ShortcutsScreenModel
 internal fun ShortcutEditorSheet(
     model: ShortcutsScreenModel,
     original: TextShortcut,
+    onDuplicate: (TextShortcut) -> Unit,
     dismiss: () -> Unit,
 ) {
     var draft by remember(original) { mutableStateOf(original) }
@@ -41,6 +42,7 @@ internal fun ShortcutEditorSheet(
             onDraftChange = { draft = it },
             onCancel = requestDismiss,
             onSave = { model.save(draft, dismiss) },
+            onDuplicate = { onDuplicate(original) },
             onDelete = { confirmsDelete = true },
         )
     }

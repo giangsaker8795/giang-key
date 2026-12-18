@@ -7,6 +7,7 @@ import app.funput.funput.shortcuts.model.ShortcutLibrary
 import app.funput.funput.shortcuts.model.TextShortcut
 import app.funput.funput.shortcuts.persistence.ShortcutsStorageError
 import app.funput.funput.shortcuts.persistence.ShortcutsStoring
+import app.funput.funput.ui.settings.search.SettingsSearchMatcher
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,10 +35,21 @@ internal class ShortcutsScreenModel(
     val canWrite get() = hasLoaded && loadError == null && !isLoading && !isSaving
     val filteredEntries: List<TextShortcut>
         get() {
-            val search = query.trim()
-            return if (search.isEmpty()) library.entries else library.entries.filter {
-                it.trigger.contains(search, ignoreCase = true) ||
-                    it.expansion.contains(search, ignoreCase = true)
+            val words = SettingsSearchMatcher.words(query)
+            val found = if (words.isEmpty()) library.entries else library.entries.filter { entry ->
+                SettingsSearchMatcher.matches(
+                    words,
+                    SettingsSearchMatcher.normalize("${entry.trigger} ${entry.expansion}"),
+                )
+            }
+            return if (library.sortAlphabetically) {
+                found.sortedWith(
+                    compareBy<TextShortcut> { SettingsSearchMatcher.normalize(it.trigger) }
+                        .thenBy { it.trigger }
+                        .thenBy { it.expansion },
+                )
+            } else {
+                found
             }
         }
 
@@ -59,10 +71,12 @@ internal class ShortcutsScreenModel(
     }
 
     fun isDuplicate(entry: TextShortcut) = library.isDuplicate(entry)
+    fun caseVariant(entry: TextShortcut) = library.caseVariant(entry)
+    fun duplicateDraft(entry: TextShortcut) = library.duplicateDraft(entry)
     fun contains(entry: TextShortcut) = library.entries.any { it.id == entry.id }
 
     fun save(entry: TextShortcut, saved: () -> Unit) {
-        if (!canWrite || !entry.isValid) return
+        if (!canWrite || !entry.canSave) return
         if (isDuplicate(entry)) return Unit.also { saveError = ShortcutsStorageError.DuplicateTrigger }
         val isNew = !contains(entry)
         val entries = library.entries.toMutableList()

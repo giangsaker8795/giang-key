@@ -26,6 +26,7 @@ class FileShortcutsStoreTest {
             isEnabled = false,
             smartCase = false,
             inEnglish = false,
+            sortAlphabetically = true,
         )
         FileShortcutsStore(directory).save(expected)
         assertEquals(expected, FileShortcutsStore(directory).load())

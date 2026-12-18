@@ -9,6 +9,7 @@ import app.funput.funput.ui.kit.cards.FunputDivider
 import app.funput.funput.ui.kit.cards.FunputSection
 import app.funput.funput.ui.kit.controls.FunputButton
 import app.funput.funput.ui.kit.icons.FunputIcons
+import app.funput.funput.ui.kit.icons.FunputListIcons
 import app.funput.funput.ui.kit.overlays.FunputSheet
 import app.funput.funput.ui.kit.rows.FunputRowDefaults
 import app.funput.funput.ui.kit.rows.ToggleRow
@@ -38,6 +39,17 @@ internal fun ShortcutOptionsSheet(model: ShortcutsScreenModel, dismiss: () -> Un
                 checked = library.inEnglish,
                 onCheckedChange = { value -> model.updateOptions { it.copy(inEnglish = value) } },
                 icon = FunputIcons.Language,
+                enabled = model.canWrite,
+            )
+            FunputDivider(startInset = FunputRowDefaults.IconDividerInset)
+            ToggleRow(
+                title = stringResource(R.string.shortcuts_sort_alphabetically),
+                summary = stringResource(R.string.shortcuts_sort_alphabetically_summary),
+                checked = library.sortAlphabetically,
+                onCheckedChange = { value ->
+                    model.updateOptions { it.copy(sortAlphabetically = value) }
+                },
+                icon = FunputListIcons.Sort,
                 enabled = model.canWrite,
             )
         }

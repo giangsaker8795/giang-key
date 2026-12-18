@@ -8,6 +8,15 @@ data class TextShortcut(
     val trigger: String = "",
     val expansion: String = "",
 ) {
+    /** Stored-data validity: an older file stays readable even if a trigger cannot fire. */
     val isValid: Boolean
         get() = trigger.isNotBlank() && expansion.isNotBlank()
+
+    /** Why this trigger can never expand, or null when it can. */
+    val triggerError: ShortcutTriggerError?
+        get() = ShortcutTriggerRules.error(trigger)
+
+    /** Whether the editor may save this entry as it stands. */
+    val canSave: Boolean
+        get() = expansion.isNotBlank() && triggerError == null
 }

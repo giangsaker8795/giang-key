@@ -82,7 +82,11 @@ internal fun LazyListScope.shortcutsSections(
                     ) {
                         LinkRow(
                             title = entry.trigger,
-                            summary = entry.expansion,
+                            summary = if (entry.triggerError != null) {
+                                stringResource(R.string.shortcuts_invalid_summary, entry.expansion)
+                            } else {
+                                entry.expansion
+                            },
                             summaryMaxLines = 2,
                             onClick = { onEdit(entry) },
                             enabled = page.canWrite,

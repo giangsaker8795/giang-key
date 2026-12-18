@@ -67,6 +67,30 @@ class ShortcutsScreenTest {
     }
 
     @Test
+    fun `search without accents, preview, duplicate and invalid trigger`() {
+        val store = compose.showShortcuts(
+            ShortcutLibrary(entries = listOf(testShortcut("vn", "việt nam"))),
+        )
+
+        compose.onNodeWithTag(ShortcutsSearchTag).performTextInput("viet nam")
+        compose.onNodeWithText("việt nam").assertExists()
+        compose.onNodeWithText("vn").performClick()
+        compose.onNodeWithText("Xem trước: vn → việt nam").assertExists()
+        compose.onNodeWithText("Nhân bản gõ tắt").performClick()
+        compose.onNodeWithText("Thêm gõ tắt").assertExists()
+        compose.onNodeWithText("Lưu").performClick()
+        compose.waitUntil { store.value.entries.size == 2 }
+        assertEquals("vn2", store.value.entries.last().trigger)
+        compose.waitUntil { editorClosed() }
+
+        compose.onNodeWithContentDescription("Thêm gõ tắt").performClick()
+        compose.onNodeWithTag("shortcuts-editor-trigger").performTextInput("x.y")
+        compose.onNodeWithTag("shortcuts-editor-expansion").performTextInput("không mở")
+        compose.onNodeWithText("Ký hiệu chỉ được đứng ở đầu hoặc cuối chữ tắt.").assertExists()
+        compose.onNodeWithText("Lưu").assertIsNotEnabled()
+    }
+
+    @Test
     fun `the empty state offers to add the first shortcut`() {
         compose.showShortcuts(ShortcutLibrary())
 
@@ -106,6 +130,8 @@ class ShortcutsScreenTest {
         compose.onNodeWithText("Tự nhận diện hoa/thường").performClick()
         compose.waitUntil { !store.value.smartCase }
         compose.onNodeWithText("Gõ tắt khi dùng tiếng Anh").assertIsOn()
+        compose.onNodeWithText("Sắp xếp từ A đến Z").performClick()
+        compose.waitUntil { store.value.sortAlphabetically }
         compose.onNodeWithText("Xong").performClick()
 
         compose.onNodeWithContentDescription("Thêm gõ tắt").performClick()

@@ -320,6 +320,19 @@
     <string name="shortcuts_smart_case_summary">Gõ vn → việt nam, Vn → Việt nam, VN → VIỆT NAM. Tắt để chỉ khớp đúng chữ tắt đã lưu.</string>
     <string name="shortcuts_in_english">Gõ tắt khi dùng tiếng Anh</string>
     <string name="shortcuts_in_english_summary">Vẫn thay chữ tắt khi bàn phím ở chế độ tiếng Anh.</string>
+    <string name="shortcuts_sort_alphabetically">Sắp xếp từ A đến Z</string>
+    <string name="shortcuts_sort_alphabetically_summary">Xếp danh sách theo chữ tắt thay vì thứ tự đã thêm.</string>
+    <string name="shortcuts_duplicate_entry">Nhân bản gõ tắt</string>
+    <string name="shortcuts_preview">Xem trước: %1$s → %2$s</string>
+    <string name="shortcuts_case_variant">Đã có “%1$s” chỉ khác hoa/thường. Cả 2 vẫn dùng được, mỗi chữ tắt khớp đúng cách gõ của nó.</string>
+    <string name="shortcuts_invalid_summary">Chữ tắt này không bao giờ mở rộng, hãy sửa lại. Nội dung: %1$s</string>
+    <string name="shortcuts_trigger_empty">Chữ tắt đang trống.</string>
+    <string name="shortcuts_trigger_whitespace">Chữ tắt không được có dấu cách.</string>
+    <string name="shortcuts_trigger_no_word">Chữ tắt cần có chữ, không chỉ có ký hiệu hay số.</string>
+    <string name="shortcuts_trigger_inner_symbol">Ký hiệu chỉ được đứng ở đầu hoặc cuối chữ tắt.</string>
+    <string name="shortcuts_trigger_long_prefix">Phần ký hiệu ở đầu dài quá 8 ký tự.</string>
+    <string name="shortcuts_trigger_long_suffix">Ở cuối chữ tắt chỉ được có một ký hiệu.</string>
+    <string name="shortcuts_trigger_silent_suffix">Chữ tắt không được kết thúc bằng @ hoặc /.</string>
 
     <!-- Enter key: send in chosen apps, issue #636 -->
     <string name="settings_section_enter_key">Phím Enter</string>

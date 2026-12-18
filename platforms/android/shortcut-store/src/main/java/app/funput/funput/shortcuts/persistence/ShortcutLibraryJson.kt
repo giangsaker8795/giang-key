@@ -13,6 +13,7 @@ internal object ShortcutLibraryJson {
         .put("isEnabled", library.isEnabled)
         .put("smartCase", library.smartCase)
         .put("inEnglish", library.inEnglish)
+        .put("sortAlphabetically", library.sortAlphabetically)
         .toString()
 
     fun decode(text: String): ShortcutLibrary {
@@ -27,6 +28,8 @@ internal object ShortcutLibraryJson {
             isEnabled = root.getBoolean("isEnabled"),
             smartCase = root.getBoolean("smartCase"),
             inEnglish = root.getBoolean("inEnglish"),
+            // Absent in files written before the sort option existed.
+            sortAlphabetically = root.optBoolean("sortAlphabetically", false),
             schemaVersion = version,
         ).also(ShortcutLibrary::validate)
     }
