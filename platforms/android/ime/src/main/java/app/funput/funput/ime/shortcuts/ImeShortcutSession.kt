@@ -4,6 +4,7 @@ import android.view.inputmethod.InputConnection
 import app.funput.funput.ime.editing.composition.CompositionBoundary
 import app.funput.funput.ime.editing.composition.singleCodePointOrNull
 import app.funput.funput.ime.nativebridge.VietnameseEngine
+import app.funput.funput.shortcuts.model.DynamicShortcutText
 import app.funput.funput.shortcuts.model.ShortcutLibrary
 
 /** Owns the shortcut snapshot installed in one active input session. */
@@ -37,7 +38,7 @@ internal class ImeShortcutSession(private val engine: VietnameseEngine) {
             return connection.commitText(text, CursorAfterText).let { false }
         }
         val previous = directWord
-        val replacement = engine.processBoundary(codePoint)
+        val replacement = engine.processBoundary(codePoint)?.let(DynamicShortcutText::expand)
         directWord = ""
         val expanded = replacement != null && replaceSafely(connection, previous, replacement)
         if (!expanded) {

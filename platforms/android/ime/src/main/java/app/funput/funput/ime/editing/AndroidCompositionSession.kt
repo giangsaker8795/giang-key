@@ -9,6 +9,7 @@ import app.funput.funput.ime.editing.correction.TypoCorrection
 import app.funput.funput.ime.editing.reopen.PreviousWordReopener
 import app.funput.funput.ime.nativebridge.VietnameseEngine
 import app.funput.funput.keyboard.touch.KeyTouchEvidence
+import app.funput.funput.shortcuts.model.DynamicShortcutText
 
 /** Maps the shared engine buffer onto Android's composing-text primitives. */
 internal class AndroidCompositionSession(
@@ -86,6 +87,7 @@ internal class AndroidCompositionSession(
     ): Boolean {
         val previous = composingText
         val replacement = corrections.atBoundary(previous, engine.processBoundary(codePoint), text)
+            ?.let(DynamicShortcutText::expand)
         // Only a space leaves the words either side of it adjacent; the tracker
         // has no other way to know which boundary this was.
         val token = replacement?.removeSuffix(text)?.ifEmpty { null } ?: previous.ifEmpty { null }

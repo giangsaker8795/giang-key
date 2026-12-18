@@ -287,6 +287,7 @@
     <string name="shortcuts_add">Thêm gõ tắt</string>
     <string name="shortcuts_enabled">Bật gõ tắt</string>
     <string name="shortcuts_enabled_summary">Gõ chữ tắt rồi dấu cách hoặc dấu câu để thay bằng nội dung đầy đủ.</string>
+    <string name="shortcuts_dynamic_hint">Chèn ngày giờ tự động trong nội dung: {ngay} {gio} {ngaygio} {thu} {homqua} {ngaymai}. Gõ {{ngay}} để giữ nguyên chữ.</string>
     <string name="shortcuts_reopen_hint">Thay đổi có hiệu lực khi mở lại bàn phím Giang Key.</string>
     <string name="shortcuts_search">Tìm chữ tắt hoặc nội dung</string>
     <string name="shortcuts_clear_search">Xoá tìm kiếm</string>

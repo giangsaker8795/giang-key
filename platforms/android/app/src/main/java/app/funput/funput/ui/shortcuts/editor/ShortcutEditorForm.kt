@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import app.funput.funput.R
+import app.funput.funput.shortcuts.model.DynamicShortcutText
 import app.funput.funput.shortcuts.model.ShortcutTriggerError
 import app.funput.funput.shortcuts.model.TextShortcut
 import app.funput.funput.ui.kit.controls.FunputButton
@@ -104,12 +105,16 @@ internal fun ShortcutEditorForm(
             enabled = !model.isSaving,
             modifier = Modifier.testTag("shortcuts-editor-expansion"),
         )
+        BasicText(
+            text = stringResource(R.string.shortcuts_dynamic_hint),
+            style = FunputUi.typography.caption.copy(color = colors.secondaryLabel),
+        )
         if (draft.canSave && !duplicate) {
             BasicText(
                 text = stringResource(
                     R.string.shortcuts_preview,
                     draft.trigger,
-                    draft.expansion.replace('\n', ' '),
+                    DynamicShortcutText.expand(draft.expansion).replace('\n', ' '),
                 ),
                 style = FunputUi.typography.caption.copy(color = colors.secondaryLabel),
                 maxLines = 2,
