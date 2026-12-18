@@ -115,6 +115,9 @@ internal fun rememberSettingsScreenState(
         onTypoCorrectionChanged = { enabled ->
             scope.launch { settings.smartCompositionStore.setTypoCorrectionEnabled(enabled) }
         },
+        onDoubleSpacePeriodChanged = { enabled ->
+            scope.launch { settings.smartCompositionStore.setDoubleSpacePeriodEnabled(enabled) }
+        },
         onPersonalSuggestionsChanged = { enabled ->
             scope.launch { settings.personalSuggestionStore.setEnabled(enabled) }
         },

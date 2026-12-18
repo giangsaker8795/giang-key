@@ -62,6 +62,9 @@ internal fun createImeEditingSession(
         connection = connection,
         enterCommand = { editorRuntime.policy.editorAction.command },
         rawKeyEditor = { editorRuntime.policy.isRawKeyEditor },
+        allowsDoubleSpacePeriod = {
+            editorRuntime.policy.allowsAutoCapitalization && !editorRuntime.policy.isRawKeyEditor
+        },
     )
     val clipboard = ImeClipboardSession(
         context = context,

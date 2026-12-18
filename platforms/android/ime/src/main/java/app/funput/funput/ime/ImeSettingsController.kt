@@ -32,6 +32,7 @@ internal class ImeSettingsController(
     private val onViewSettingsChanged: () -> Unit,
     private val onPersonalSuggestionsChanged: (PersonalSuggestionPreferences) -> Unit,
     private val onAutoCapitalizeChanged: (Boolean) -> Unit = {},
+    private val onDoubleSpacePeriodChanged: (Boolean) -> Unit = {},
 ) {
     private val placementState = ImePlacementSettingsState(onViewSettingsChanged)
     var inputMethod = InputMethodSettings.DefaultInputMethod
@@ -112,6 +113,7 @@ internal class ImeSettingsController(
         smartComposition = value
         applyEngineConfiguration()
         onAutoCapitalizeChanged(value.autoCapitalizeEnabled)
+        onDoubleSpacePeriodChanged(value.doubleSpacePeriodEnabled)
     }
 
     /**

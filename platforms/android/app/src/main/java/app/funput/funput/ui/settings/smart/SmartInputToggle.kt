@@ -39,6 +39,12 @@ internal enum class SmartInputToggle(
         { it.smartComposition.typoCorrectionEnabled }, { it.onTypoCorrectionChanged },
         listOf("typo", "go nham", "sua loi", "autocorrect"),
     ),
+    DOUBLE_SPACE_PERIOD(
+        R.string.settings_double_space_period_title, R.string.settings_double_space_period_summary,
+        FunputIcons.Capitalize, { it.smartComposition.doubleSpacePeriodEnabled },
+        { it.onDoubleSpacePeriodChanged },
+        listOf("double space", "period", "dau cham", "2 lan cach", "hai lan cach"),
+    ),
     SUGGESTIONS(
         R.string.settings_personal_suggestions_title, R.string.settings_personal_suggestions_description,
         FunputIcons.Suggestions, { it.personalSuggestionsEnabled }, { it.onPersonalSuggestionsChanged },

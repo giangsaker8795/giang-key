@@ -14,12 +14,22 @@ class SmartCompositionSettingCodecTest {
         assertTrue(decoded.smartRestoreEnabled)
         assertTrue(decoded.autoCapitalizeEnabled)
         assertTrue("typo correction is on for everyone, as on iOS", decoded.typoCorrectionEnabled)
+        assertTrue("double space period is on by default", decoded.doubleSpacePeriodEnabled)
         assertEquals(SmartCompositionPreferences.Default, decoded)
     }
 
     @Test
     fun `typo correction can be turned off`() {
         assertFalse(SmartCompositionSettingCodec.decode(null, null, null, typoCorrectionEnabled = false).typoCorrectionEnabled)
+    }
+
+    @Test
+    fun `double space period can be turned off`() {
+        assertFalse(
+            SmartCompositionSettingCodec.decode(
+                null, null, null, doubleSpacePeriodEnabled = false,
+            ).doubleSpacePeriodEnabled,
+        )
     }
 
     @Test

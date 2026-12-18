@@ -61,6 +61,7 @@ internal class SettingsScreenState(
     val onSpellCheckChanged: (Boolean) -> Unit,
     val onAutoCapitalizeChanged: (Boolean) -> Unit,
     val onTypoCorrectionChanged: (Boolean) -> Unit = {},
+    val onDoubleSpacePeriodChanged: (Boolean) -> Unit = {},
     val onPersonalSuggestionsChanged: (Boolean) -> Unit,
     val onClipboardEnabledChanged: (Boolean) -> Unit,
     val onClipboardCaptureSystemCopiesChanged: (Boolean) -> Unit = {},

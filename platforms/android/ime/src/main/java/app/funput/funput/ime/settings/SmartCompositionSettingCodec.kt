@@ -9,6 +9,7 @@ internal object SmartCompositionSettingCodec {
         autoCapitalizeEnabled: Boolean?,
         extraOnsets: String? = null,
         typoCorrectionEnabled: Boolean? = null,
+        doubleSpacePeriodEnabled: Boolean? = null,
     ) = SmartCompositionPreferences(
         spellCheckEnabled = spellCheckEnabled ?: SmartCompositionPreferences.Default.spellCheckEnabled,
         smartRestoreEnabled = smartRestoreEnabled ?: SmartCompositionPreferences.Default.smartRestoreEnabled,
@@ -19,5 +20,7 @@ internal object SmartCompositionSettingCodec {
         extraOnsets = if (extraOnsets == null) ExtraOnsetLetters.All
         else ExtraOnsetLetters.parse(extraOnsets),
         typoCorrectionEnabled = typoCorrectionEnabled ?: SmartCompositionPreferences.Default.typoCorrectionEnabled,
+        doubleSpacePeriodEnabled = doubleSpacePeriodEnabled
+            ?: SmartCompositionPreferences.Default.doubleSpacePeriodEnabled,
     )
 }

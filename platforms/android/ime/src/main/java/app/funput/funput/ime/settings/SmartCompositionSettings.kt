@@ -26,6 +26,7 @@ class SmartCompositionSettings(context: Context) {
                 autoCapitalizeEnabled = values[AutoCapitalizeEnabledKey],
                 extraOnsets = values[ExtraOnsetsSettings.SelectionKey],
                 typoCorrectionEnabled = values[TypoCorrectionEnabledKey],
+                doubleSpacePeriodEnabled = values[DoubleSpacePeriodEnabledKey],
             )
         }
         .distinctUntilChanged()
@@ -46,10 +47,15 @@ class SmartCompositionSettings(context: Context) {
         dataStore.edit { it[TypoCorrectionEnabledKey] = enabled }
     }
 
+    suspend fun setDoubleSpacePeriodEnabled(enabled: Boolean) {
+        dataStore.edit { it[DoubleSpacePeriodEnabledKey] = enabled }
+    }
+
     private companion object {
         val SpellCheckEnabledKey = booleanPreferencesKey("spell_check_enabled")
         val SmartRestoreEnabledKey = booleanPreferencesKey("smart_restore_enabled")
         val AutoCapitalizeEnabledKey = booleanPreferencesKey("auto_capitalize_enabled")
         val TypoCorrectionEnabledKey = booleanPreferencesKey("typo_correction_enabled")
+        val DoubleSpacePeriodEnabledKey = booleanPreferencesKey("double_space_period_enabled")
     }
 }

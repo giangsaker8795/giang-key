@@ -14,6 +14,8 @@ data class SmartCompositionPreferences(
     val extraOnsets: ExtraOnsetLetters = ExtraOnsetLetters.All,
     /** Repair a key slipped onto its neighbour when the word ends. On for everyone, as on iOS. */
     val typoCorrectionEnabled: Boolean = true,
+    /** Turn a second space after a word into a full stop and a space. */
+    val doubleSpacePeriodEnabled: Boolean = true,
 ) {
     /** Defaults for absent Preferences DataStore keys. */
     companion object {

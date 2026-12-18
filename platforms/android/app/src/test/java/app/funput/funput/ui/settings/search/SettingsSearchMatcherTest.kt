@@ -49,6 +49,8 @@ class SettingsSearchMatcherTest {
         assertTrue("Nhập cấu hình" in titles("chuyen may"))
         assertTrue("Xuất cấu hình" in titles("export"))
         assertTrue("Từ điển cá nhân" in titles("them nhieu tu"))
+        assertTrue("Chạm 2 lần dấu cách thành dấu chấm" in titles("dau cham"))
+        assertTrue("Chạm 2 lần dấu cách thành dấu chấm" in titles("double space"))
     }
 
     @Test

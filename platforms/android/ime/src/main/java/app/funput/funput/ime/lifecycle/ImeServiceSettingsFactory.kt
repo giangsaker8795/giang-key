@@ -26,4 +26,5 @@ internal fun createServiceSettings(
         session.typo.wordSource.applyResetToken(preferences.resetToken)
     },
     onAutoCapitalizeChanged = session.editorRuntime::setAutoCapitalizeEnabled,
+    onDoubleSpacePeriodChanged = { session.actionHandler.doubleSpacePeriodEnabled = it },
 )
