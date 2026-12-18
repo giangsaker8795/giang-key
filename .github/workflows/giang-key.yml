@@ -1,0 +1,118 @@
+name: Giang Key
+# Giang duyet 2026-12-19: GitHub public + Actions (GitLab het phut CI).
+# Mac dinh chi APK arm64 + du unit test 8 module; x86_64 chi khi Giang yeu cau.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      build_x86_64:
+        description: "Build them APK x86_64 gia lap"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Cache Gradle/Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.cargo/registry
+          key: giang-key-${{ hashFiles('platforms/android/gradle/wrapper/gradle-wrapper.properties', 'Cargo.lock') }}
+      - name: Android SDK + NDK + Rust
+        run: |
+          set -euo pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-37.2" "build-tools;37.0.0" "platform-tools" "ndk;29.0.14206865"
+          rustup target add aarch64-linux-android
+          if [ "${{ inputs.build_x86_64 }}" = "true" ]; then
+            rustup target add x86_64-linux-android
+          fi
+          java -version; rustc --version
+      - name: Build APK arm64 + kiem tra
+        working-directory: platforms/android
+        run: |
+          set -euo pipefail
+          version_args=()
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            version_name="${GITHUB_REF_NAME#v}"
+            version_code="$(python3 -c '
+          import re, sys
+          m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)-debug(\d+)", sys.argv[1])
+          print(int(m.group(1))*100000 + int(m.group(2))*1000 + int(m.group(3))*100 + int(m.group(4))) if m else sys.exit(1)
+          ' "$version_name")"
+            version_args=("-Pfunput.versionName=$version_name" "-Pfunput.versionCode=$version_code")
+            echo "Version from tag: $version_name ($version_code)"
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug --console=plain \
+            -Pgiang.abiFilters=arm64-v8a "${version_args[@]}"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/dist/GiangKey-DEBUG.apk"
+          if [ "${{ inputs.build_x86_64 }}" = "true" ]; then
+            ./gradlew --no-daemon :app:assembleDebug --console=plain \
+              -Pgiang.abiFilters=x86_64 "${version_args[@]}"
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/dist/GiangKey-DEBUG-x86_64.apk"
+          else
+            echo "Bo qua APK x86_64 (mac dinh chi arm64)"
+          fi
+          apk="$GITHUB_WORKSPACE/dist/GiangKey-DEBUG.apk"
+          ls -lh "$apk"; sha256sum "$apk"
+          python3 - "$apk" <<'PYEOF'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              libs = [n for n in apk.namelist() if n.startswith("lib/")]
+          assert libs and all(n.startswith("lib/arm64-v8a/") for n in libs), libs
+          print("OK: APK dien thoai chi co lib/arm64-v8a (khong build x86_64)")
+          PYEOF
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump permissions "$apk" || true
+          if "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump permissions "$apk" | grep -q INTERNET; then
+            echo "FAIL: APK con quyen INTERNET"; exit 1
+          fi
+          echo "OK: khong quyen INTERNET"
+      - name: Unit test 8 module
+        working-directory: platforms/android
+        run: |
+          set -uo pipefail
+          ./gradlew --no-daemon --console=plain \
+            :app:testDebugUnitTest :ime:testDebugUnitTest \
+            :keyboard-renderer:testDebugUnitTest :keyboard-ui:testDebugUnitTest \
+            :funput-ui:testDebugUnitTest :shortcut-store:testDebugUnitTest \
+            :theme-runtime:testDebugUnitTest :theme-store:testDebugUnitTest \
+            :app:compileDebugAndroidTestKotlin :ime:compileDebugAndroidTestKotlin \
+            :keyboard-ui:compileDebugAndroidTestKotlin
+          status=$?
+          echo "=== UNIT TEST SUMMARY ==="
+          for module in app ime keyboard-renderer keyboard-ui funput-ui shortcut-store theme-runtime theme-store; do
+            dir="$module/build/test-results/testDebugUnitTest"
+            if [ -d "$dir" ]; then
+              awk -F'"' '/<testsuite / { for (i=1;i<=NF;i++) {
+                  if ($(i-1) ~ / tests=$/) t+=$i
+                  if ($(i-1) ~ / failures=$/) f+=$i
+                  if ($(i-1) ~ / errors=$/) e+=$i
+                  if ($(i-1) ~ / skipped=$/) s+=$i } }
+                END { printf "%-18s tests=%d failures=%d errors=%d skipped=%d\n", m, t, f, e, s }' \
+                m="$module" "$dir"/*.xml
+            else
+              echo "$module: no test results (task did not run)"
+            fi
+          done
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          echo "OK: toan bo unit test pass, androidTest bien dich duoc"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GiangKey-DEBUG
+          path: dist/*.apk
+          retention-days: 30

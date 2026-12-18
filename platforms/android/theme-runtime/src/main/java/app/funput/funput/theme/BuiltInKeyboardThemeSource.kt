@@ -6,6 +6,14 @@ object BuiltInKeyboardThemeSource : InstalledThemeSource {
 
     override fun loadThemes(): List<KeyboardThemeDescriptor> = listOf(
         KeyboardThemeDescriptor(
+            id = KeyboardThemeId.GraphiteAi,
+            version = 1,
+            name = "Graphite AI",
+            author = "Giang.Pro.VN",
+            origin = KeyboardThemeOrigin.BUILT_IN,
+            theme = KeyboardThemes.GraphiteAi,
+        ),
+        KeyboardThemeDescriptor(
             id = KeyboardThemeId.LiquidGlass,
             version = 1,
             name = "Liquid Glass",

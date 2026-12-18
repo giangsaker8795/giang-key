@@ -7,8 +7,8 @@ import org.junit.Test
 class KeyboardThemeSettingCodecTest {
     @Test
     fun missingOrMalformedSettingFallsBackToTheDefaultTheme() {
-        assertEquals(KeyboardThemeId.LiquidGlass, KeyboardThemeSettingCodec.decode(null))
-        assertEquals(KeyboardThemeId.LiquidGlass, KeyboardThemeSettingCodec.decode("invalid theme"))
+        assertEquals(KeyboardThemeId.GraphiteAi, KeyboardThemeSettingCodec.decode(null))
+        assertEquals(KeyboardThemeId.GraphiteAi, KeyboardThemeSettingCodec.decode("invalid theme"))
     }
 
     @Test

@@ -23,7 +23,7 @@ class InstalledThemeRepositoryTest {
             ),
             repository.themes.map(KeyboardThemeDescriptor::id),
         )
-        assertSame(KeyboardThemes.LiquidGlass, repository.defaultTheme.theme)
+        assertSame(KeyboardThemes.GraphiteAi, repository.defaultTheme.theme)
     }
 
     @Test
@@ -35,7 +35,7 @@ class InstalledThemeRepositoryTest {
         )
 
         assertEquals(customThemeId, repository.find(customThemeId)?.id)
-        assertEquals(KeyboardThemeId.LiquidGlass, repository.resolve(KeyboardThemeId.of("missing")).id)
+        assertEquals(KeyboardThemeId.GraphiteAi, repository.resolve(KeyboardThemeId.of("missing")).id)
     }
 
     @Test

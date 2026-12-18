@@ -28,9 +28,9 @@ class KeyboardThemeCatalogTest {
     }
 
     @Test
-    fun localCatalogUsesLiquidGlassAsDefault() {
-        assertEquals(KeyboardThemeId.LiquidGlass, LocalKeyboardThemeCatalog.defaultTheme.id)
-        assertSame(KeyboardThemes.LiquidGlass, LocalKeyboardThemeCatalog.defaultTheme.theme)
+    fun localCatalogUsesGraphiteAiAsDefault() {
+        assertEquals(KeyboardThemeId.GraphiteAi, LocalKeyboardThemeCatalog.defaultTheme.id)
+        assertSame(KeyboardThemes.GraphiteAi, LocalKeyboardThemeCatalog.defaultTheme.theme)
     }
 
     @Test
