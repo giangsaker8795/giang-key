@@ -73,6 +73,31 @@ class SmartQuotesHandlerTest {
     }
 
     @Test
+    fun unitsDimensionsTimesAndSymbolsConvertOnTheConfirmingSpace() {
+        val cases = listOf(
+            "diện tích 5m2" to "diện tích 5m² ",
+            "nóng 30oC" to "nóng 30°C ",
+            "khổ 20x30" to "khổ 20×30 ",
+            "lúc 7h30" to "lúc 7:30 ",
+            "nhỏ <=" to "nhỏ ≤ ",
+        )
+        for ((before, after) in cases) {
+            val document = GestureDocument(before)
+            handler(document).onKeyAction(KeyAction.Space)
+            assertEquals(after, document.text)
+        }
+    }
+
+    @Test
+    fun codesAndInvalidTimesStayExactlyAsTypedThroughTheHandler() {
+        for (before in listOf("mã AB5m2", "màu 0x30", "lúc 24h30", "a<=")) {
+            val document = GestureDocument(before)
+            handler(document).onKeyAction(KeyAction.Space)
+            assertEquals("$before ", document.text)
+        }
+    }
+
+    @Test
     fun anApostropheInsideAnEnglishWordStaysStraight() {
         val document = GestureDocument("don")
         val handler = handler(document)

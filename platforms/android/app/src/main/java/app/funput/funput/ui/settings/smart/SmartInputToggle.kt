@@ -63,7 +63,8 @@ internal enum class SmartInputToggle(
         { it.onSmartQuotesChanged },
         listOf(
             "ngoac cong", "smart quotes", "dau ba cham", "ngoac kep", "dau nhay",
-            "ellipsis", "en dash", "gach ngang",
+            "ellipsis", "en dash", "gach ngang", "don vi", "met vuong", "do c",
+            "ky hieu", "smart symbols", "kich thuoc", "gio giac",
         ),
     ),
     SMART_PAIRS(

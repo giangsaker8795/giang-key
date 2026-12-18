@@ -101,4 +101,19 @@ class SpeechVoiceCommandsTest {
             SpeechVoiceCommands.apply("Xoá chữ!"),
         )
     }
+
+    @Test
+    fun spokenUnitsAndComparisonsBecomeSymbols() {
+        assertEquals("diện tích 5 m\u00B2 thể tích 2 m\u00B3",
+            text("diện tích 5 mét vuông thể tích 2 mét khối"))
+        assertEquals("5 cm\u00B2", text("5 xăng ti mét vuông"))
+        assertEquals("5 \u2264 6 \u2265 4 sai số \u00B1 1 \u2248 7",
+            text("5 nhỏ hơn hoặc bằng 6 lớn hơn hoặc bằng 4 sai số cộng trừ 1 xấp xỉ 7"))
+    }
+
+    @Test
+    fun spokenAngleDegreesJoinTheirNumberButTheNounStays() {
+        assertEquals("góc 90\u00B0", text("góc 90 độ"))
+        assertEquals("mức độ ổn", text("mức độ ổn"))
+    }
 }

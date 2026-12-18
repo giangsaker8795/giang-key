@@ -181,7 +181,7 @@
     <string name="settings_punctuation_cleanup_title">Dọn dấu câu thông minh</string>
     <string name="settings_punctuation_cleanup_summary">Tự xoá khoảng trắng thừa trước dấu câu, sau ngoặc mở và thêm khoảng trắng sau dấu câu, ngoặc đóng khi gõ chữ tiếp. Ví dụ: xin chào . thành xin chào., chào,bạn thành chào, bạn, ( chào) bạn thành (chào) bạn.</string>
     <string name="settings_smart_quotes_title">Dấu ngoặc cong thông minh</string>
-    <string name="settings_smart_quotes_summary">Tự đổi ngoặc kép thẳng thành “ ”, ngoặc đơn thẳng thành ‘ ’, 3 dấu chấm thành … và 2 dấu gạch ngang giữa 2 khoảng trắng thành –. Ví dụ: gõ \"chào\" được “chào”, xong... được xong…</string>
+    <string name="settings_smart_quotes_summary">Tự đổi ngoặc thẳng thành ngoặc cong, 3 dấu chấm thành … và đơn vị, kích thước, giờ, ký hiệu thành dạng đẹp khi gõ dấu cách. Ví dụ: 5m2 thành 5m², 30oC thành 30°C, 20x30 thành 20×30, 7h30 thành 7:30</string>
     <string name="settings_smart_pairs_title">Cặp ngoặc thông minh</string>
     <string name="settings_smart_pairs_summary">Gõ ( [ { tự thêm ngoặc đóng và để con trỏ ở giữa, gõ ngoặc đóng ngay trước ngoặc đóng sẵn có thì nhảy qua, xoá giữa cặp trống xoá cả 2. Bôi đen chữ rồi gõ ngoặc hoặc dấu nháy để bọc chữ đó. Ví dụ: gõ ( được () với con trỏ ở giữa.</string>
     <string name="settings_list_continuation_title">Tiếp nối danh sách thông minh</string>

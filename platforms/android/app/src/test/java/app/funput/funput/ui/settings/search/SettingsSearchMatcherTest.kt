@@ -63,6 +63,8 @@ class SettingsSearchMatcherTest {
         assertTrue("Dấu ngoặc cong thông minh" in titles("ngoac cong"))
         assertTrue("Dấu ngoặc cong thông minh" in titles("smart quotes"))
         assertTrue("Dấu ngoặc cong thông minh" in titles("dau ba cham"))
+        assertTrue("Dấu ngoặc cong thông minh" in titles("met vuong"))
+        assertTrue("Dấu ngoặc cong thông minh" in titles("smart symbols"))
     }
 
     @Test

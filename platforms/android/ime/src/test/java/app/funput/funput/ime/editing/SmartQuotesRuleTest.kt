@@ -129,6 +129,7 @@ class SmartQuotesRuleTest {
         assertEquals("3/4" to "¾", SmartQuotesRule.confirmsFraction("còn 3/4"))
         assertEquals("1/3" to "⅓", SmartQuotesRule.confirmsFraction("(1/3"))
         assertEquals("2/3" to "⅔", SmartQuotesRule.confirmsFraction("được 2/3"))
+        assertEquals("3/8" to "⅜", SmartQuotesRule.confirmsFraction("thêm 3/8"))
     }
 
     @Test
@@ -137,5 +138,41 @@ class SmartQuotesRuleTest {
         assertNull(SmartQuotesRule.confirmsFraction("11/2"))
         assertNull(SmartQuotesRule.confirmsFraction("tỉ lệ 5/2"))
         assertNull(SmartQuotesRule.confirmsFraction(null))
+    }
+
+    @Test
+    fun unitsAndDegreesBecomeTheirGlyphsOnTheConfirmingSpace() {
+        assertEquals("5m2" to "5m²", SmartQuotesRule.confirmsSmartSymbol("diện tích 5m2"))
+        assertEquals("m3" to "m³", SmartQuotesRule.confirmsSmartSymbol("theo m3"))
+        assertEquals("12cm3" to "12cm³", SmartQuotesRule.confirmsSmartSymbol("(12cm3"))
+        assertEquals("30oC" to "30°C", SmartQuotesRule.confirmsSmartSymbol("nóng 30oC"))
+        assertEquals("-5*F" to "-5°F", SmartQuotesRule.confirmsSmartSymbol("lạnh -5*F"))
+    }
+
+    @Test
+    fun dimensionsAndClockTimesBecomeReadableOnTheConfirmingSpace() {
+        assertEquals("20x30" to "20×30", SmartQuotesRule.confirmsSmartSymbol("khổ 20x30"))
+        assertEquals("2,5x3x4" to "2,5×3×4", SmartQuotesRule.confirmsSmartSymbol("hộp 2,5x3x4"))
+        assertEquals("7h30" to "7:30", SmartQuotesRule.confirmsSmartSymbol("lúc 7h30"))
+        assertEquals("19g05p" to "19:05", SmartQuotesRule.confirmsSmartSymbol("lúc 19g05p"))
+    }
+
+    @Test
+    fun standaloneSymbolsBecomeTheirGlyphsOnTheConfirmingSpace() {
+        assertEquals("<=" to "≤", SmartQuotesRule.confirmsSmartSymbol("nhỏ <="))
+        assertEquals("+-" to "±", SmartQuotesRule.confirmsSmartSymbol("sai số +-"))
+        assertEquals("(tm)" to "™", SmartQuotesRule.confirmsSmartSymbol("Giang Key (tm)"))
+        assertEquals("H2O" to "H₂O", SmartQuotesRule.confirmsSmartSymbol("nước H2O"))
+    }
+
+    @Test
+    fun codesHexAndInvalidTimesStayExactlyAsTyped() {
+        assertNull(SmartQuotesRule.confirmsSmartSymbol("mã AB5m2"))
+        assertNull(SmartQuotesRule.confirmsSmartSymbol("màu 0x30"))
+        assertNull(SmartQuotesRule.confirmsSmartSymbol("lúc 24h30"))
+        assertNull(SmartQuotesRule.confirmsSmartSymbol("lúc 7h60"))
+        assertNull(SmartQuotesRule.confirmsSmartSymbol("a<="))
+        assertNull(SmartQuotesRule.confirmsSmartSymbol("gửi a@b"))
+        assertNull(SmartQuotesRule.confirmsSmartSymbol(null))
     }
 }

@@ -46,6 +46,16 @@ internal object SpeechVoiceCommands {
         "mũi tên trái" to "\u2190",
         "mũi tên lên" to "\u2191",
         "mũi tên xuống" to "\u2193",
+        "xăng ti mét vuông" to "cm\u00B2",
+        "xăng-ti-mét vuông" to "cm\u00B2",
+        "mi li mét vuông" to "mm\u00B2",
+        "ki lô mét vuông" to "km\u00B2",
+        "mét vuông" to "m\u00B2",
+        "mét khối" to "m\u00B3",
+        "nhỏ hơn hoặc bằng" to "\u2264",
+        "lớn hơn hoặc bằng" to "\u2265",
+        "cộng trừ" to "\u00B1",
+        "xấp xỉ" to "\u2248",
         "mở ngoặc vuông" to "[",
         "đóng ngoặc vuông" to "]",
         "ngoặc vuông mở" to "[",
@@ -95,6 +105,9 @@ internal object SpeechVoiceCommands {
         for ((phrase, replacement) in inlinePhrases) {
             text = replacePhrase(text, phrase, replacement)
         }
+        // A number followed by the word for degrees is an angle: "90 độ" is 90°,
+        // while the ordinary noun in "mức độ" has no digit before it and stays.
+        text = text.replace(Regex("(?iu)(\\d) +độ(?![\\p{L}\\p{N}])"), "$1\u00B0")
         // A space the recogniser put before punctuation or a newline is not wanted.
         text = text.replace(Regex(" +([.,!?;:%\\])>\u201D\u00B0])"), "$1")
             .replace(Regex("([(\\[<\u201C]) +"), "$1")
@@ -102,8 +115,8 @@ internal object SpeechVoiceCommands {
             // and the unit letter joins the sign.
             .replace(Regex("(\u00B0) +([CF])"), "$1$2")
             // Arrows and the long dash stand between spaces: "a mũi tên phải b".
-            .replace(Regex("([^\\s])([\u2190-\u2193\u2014])"), "$1 $2")
-            .replace(Regex("([\u2190-\u2193\u2014])([^\\s])"), "$1 $2")
+            .replace(Regex("([^\\s])([\u2190-\u2193\u2014\u2264\u2265\u00B1\u2248])"), "$1 $2")
+            .replace(Regex("([\u2190-\u2193\u2014\u2264\u2265\u00B1\u2248])([^\\s])"), "$1 $2")
             // "a gạch ngang b" / "a gạch chéo b" / email and hashtag parts join directly.
             .replace(Regex(" +([-/]) +"), "$1")
             .replace(Regex(" +([@_]) +"), "$1")
