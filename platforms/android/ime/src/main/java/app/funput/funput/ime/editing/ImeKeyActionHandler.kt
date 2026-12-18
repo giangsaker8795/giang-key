@@ -27,12 +27,14 @@ internal class ImeKeyActionHandler(
     private val shortcutCoordinator = ImeShortcutCoordinator(composition, shortcuts, connection)
     private val gestures = ImeGestureEditor(
         composition, editor, connection, ::backspace,
-    ) {
-        shortcutCoordinator.finish()
-        if (mode.suggestionsAllowed) suggestions.reset()
-    }
+        onSuggestionsCleared = {
+            shortcutCoordinator.finish()
+            if (mode.suggestionsAllowed) suggestions.reset()
+        },
+        allowsDoubleSpacePeriod = allowsDoubleSpacePeriod,
+    )
     var smartGesturesEnabled: Boolean by gestures::enabled
-    var doubleSpacePeriodEnabled: Boolean = true
+    var doubleSpacePeriodEnabled: Boolean by gestures::doubleSpacePeriodEnabled
     val typingSession = ImeTypingSession()
     private val typing = ImeTypingHandler(
         composition = composition,
@@ -79,7 +81,7 @@ internal class ImeKeyActionHandler(
         if (gestures.consume(action)) return
         when (action) {
             is KeyAction.Input -> typing.input(action.text, action.touch)
-            KeyAction.Space -> if (!convertDoubleSpaceToPeriod()) typing.input(" ")
+            KeyAction.Space -> typing.input(" ")
             KeyAction.Backspace -> backspace()
             KeyAction.Enter -> typing.enter()
             KeyAction.NewLine -> typing.newLine()
@@ -93,27 +95,6 @@ internal class ImeKeyActionHandler(
             KeyAction.SwitchInputMethod,
             -> Unit
         }
-    }
-
-    /**
-     * A second space right after a finished word becomes ". " in place.
-     * Voice text never passes through here, so Mẫu A dictation is untouched.
-     */
-    private fun convertDoubleSpaceToPeriod(): Boolean {
-        if (!doubleSpacePeriodEnabled || !allowsDoubleSpacePeriod() || composition.isComposing) {
-            return false
-        }
-        val current = connection() ?: return false
-        if (!current.getSelectedText(0).isNullOrEmpty()) return false
-        val before = current.getTextBeforeCursor(DoubleSpaceLookback, 0)
-        if (!DoubleSpacePeriodRule.shouldConvert(before)) return false
-        val converted = editor.execute(current, ImeEditCommand.DeleteSurrounding(1)) &&
-            editor.execute(current, ImeEditCommand.CommitText(". "))
-        if (converted) {
-            shortcutCoordinator.finish()
-            suggestions.reset()
-        }
-        return converted
     }
 
     fun onEmojiSelected(emoji: String) = typing.commitExternal(emoji)
@@ -165,10 +146,6 @@ internal class ImeKeyActionHandler(
         mode.selectLanguage(value)
         composition.setEnabled(usesVietnameseComposition)
         suggestions.reset()
-    }
-
-    private companion object {
-        const val DoubleSpaceLookback = 128
     }
 
     private val usesVietnameseComposition: Boolean

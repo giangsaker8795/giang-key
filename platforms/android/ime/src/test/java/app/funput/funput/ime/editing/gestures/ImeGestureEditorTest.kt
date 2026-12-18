@@ -52,6 +52,22 @@ class ImeGestureEditorTest {
     }
 
     @Test
+    fun turningOffTheDoubleSpaceSettingKeepsTwoSpaces() {
+        val document = GestureDocument("xin chao")
+        val handler = handler(document)
+        handler.doubleSpacePeriodEnabled = false
+        spaceTwice(document, handler)
+        assertEquals("xin chao  ", document.text)
+    }
+
+    @Test
+    fun aDomainIsNotSubstituted() {
+        val document = GestureDocument("giang.pro.vn")
+        spaceTwice(document)
+        assertEquals("giang.pro.vn  ", document.text)
+    }
+
+    @Test
     fun aPunctuatedEndingIsNotSubstitutedAgain() {
         val document = GestureDocument("xin chao. ")
         spaceTwice(document)

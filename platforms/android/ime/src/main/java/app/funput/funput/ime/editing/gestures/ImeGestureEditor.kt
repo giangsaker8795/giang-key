@@ -2,6 +2,7 @@ package app.funput.funput.ime.editing.gestures
 
 import android.view.inputmethod.InputConnection
 import app.funput.funput.ime.editing.AndroidCompositionSession
+import app.funput.funput.ime.editing.DoubleSpacePeriodRule
 import app.funput.funput.ime.editing.ImeEditCommand
 import app.funput.funput.ime.editing.InputConnectionEditor
 import app.funput.funput.ime.editing.caret.CaretLineKeys
@@ -19,8 +20,16 @@ internal class ImeGestureEditor(
     private val connection: () -> InputConnection?,
     private val fallbackBackspace: () -> Unit,
     private val onSuggestionsCleared: () -> Unit,
+    private val allowsDoubleSpacePeriod: () -> Boolean = { true },
 ) {
     var enabled = true
+        set(value) {
+            field = value
+            if (!value) tracker.reset()
+        }
+
+    /** The dedicated double-space setting; turning it off also breaks any pending sequence. */
+    var doubleSpacePeriodEnabled = true
         set(value) {
             field = value
             if (!value) tracker.reset()
@@ -50,12 +59,15 @@ internal class ImeGestureEditor(
     fun onSelectionChanged(position: Int) = pan.onSelectionChanged(position)
 
     private fun applySmartSpace(): Boolean {
-        if (!enabled) return false
+        if (!enabled || !doubleSpacePeriodEnabled || !allowsDoubleSpacePeriod()) return false
         if (!tracker.registerSpace()) return false
         val current = connection() ?: return false
         if (!current.getSelectedText(0).isNullOrEmpty()) return false
         val context = current.getTextBeforeCursor(ContextLookback, 0)?.toString()
+        // Sentence rule first, then the address/link guard: emails, URLs, and
+        // domains keep their two spaces exactly as typed.
         if (!SentencePunctuationRule.appliesTo(context)) return false
+        if (!DoubleSpacePeriodRule.shouldConvert(context)) return false
         composition.finish(current)
         editor.execute(current, ImeEditCommand.DeleteSurrounding(1))
         editor.execute(current, ImeEditCommand.CommitText(". "))
