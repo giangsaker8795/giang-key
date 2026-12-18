@@ -72,11 +72,11 @@ class ClipboardHistoryStoreRobustnessTest {
     fun `loading expired entries does not rewrite storage`() {
         val directory = temporaryClipboardDirectory()
         val file = directory.resolve("clipboard.json")
-        ClipboardHistoryStore(directory).record(clipboardEntry("tạm"), ClipboardEpoch)
+        ClipboardHistoryStore(directory, ClipboardExpiry.HOUR).record(clipboardEntry("tạm"), ClipboardEpoch)
         val storedJson = file.readText()
 
         val later = ClipboardEpoch.plusSeconds(3_601)
-        assertTrue(ClipboardHistoryStore(directory).load(later).isEmpty())
+        assertTrue(ClipboardHistoryStore(directory, ClipboardExpiry.HOUR).load(later).isEmpty())
         assertEquals(storedJson, file.readText())
     }
 

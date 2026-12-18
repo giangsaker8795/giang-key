@@ -23,7 +23,7 @@ class ClipboardHistoryStoreBehaviorTest {
 
     @Test
     fun `expiry boundary removes unpinned and preserves pinned entries`() {
-        val store = store()
+        val store = ClipboardHistoryStore(temporaryClipboardDirectory(), ClipboardExpiry.HOUR)
         store.record(clipboardEntry("tạm", sourceToken = "1"), ClipboardEpoch)
         store.record(clipboardEntry("ghim", pinned = true, sourceToken = "2"), ClipboardEpoch)
         val expiry = ClipboardEpoch.plus(ClipboardExpiry.HOUR.duration)

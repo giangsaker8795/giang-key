@@ -71,6 +71,8 @@ class ExtraOnsetsSettingsTest {
     }
 
     @Test fun `selection survives closing and reopening the settings file`() = runBlocking {
+        // Absent key means Giang Key default all-on; seed explicit off for this selection.
+        store.setEnabled(false)
         store.setLetter(ExtraOnsetLetter.J, true)
         store.setLetter(ExtraOnsetLetter.F, true)
         job.cancelAndJoin()

@@ -67,7 +67,7 @@ internal object SpeechVoiceCommands {
 
     private fun replacePhrase(text: String, phrase: String, replacement: String): String {
         val pattern = Regex(
-            "(?i)(?<![\\p{L}\\p{N}])" + Regex.escape(phrase) + "(?![\\p{L}\\p{N}])",
+            "(?iu)(?<![\\p{L}\\p{N}])" + Regex.escape(phrase) + "(?![\\p{L}\\p{N}])",
         )
         return pattern.replace(text) { replacement }
     }

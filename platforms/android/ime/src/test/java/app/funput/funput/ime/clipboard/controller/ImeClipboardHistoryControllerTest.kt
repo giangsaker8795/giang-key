@@ -58,7 +58,12 @@ class ImeClipboardHistoryControllerTest {
 
     @Test
     fun `expiry change reloads an open panel from the replacement store`() {
-        val prefs = MutableStateFlow(ClipboardPreferences.Default.copy(enabled = true))
+        val prefs = MutableStateFlow(
+            ClipboardPreferences.Default.copy(
+                enabled = true,
+                expiry = app.funput.funput.ime.clipboard.model.ClipboardExpiry.HOUR,
+            ),
+        )
         val fixture = fixture(prefs)
         val old = ClipboardEntry(
             text = "old", sourceToken = "old",
