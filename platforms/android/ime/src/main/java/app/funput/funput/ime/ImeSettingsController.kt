@@ -14,6 +14,7 @@ import app.funput.funput.ime.settings.PersonalSuggestionPreferences
 import app.funput.funput.ime.settings.PersonalSuggestionSettings
 import app.funput.funput.ime.settings.SmartCompositionPreferences
 import app.funput.funput.ime.settings.SmartCompositionSettings
+import app.funput.funput.ime.settings.SpacebarLogoSettings
 import app.funput.funput.ime.settings.ToneStyle
 import app.funput.funput.ime.settings.ToneStyleSettings
 import app.funput.funput.ime.settings.gestures.SmartGestureSettings
@@ -21,6 +22,7 @@ import app.funput.funput.ime.settings.layout.ToolbarLayoutSettings
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
 import app.funput.funput.keyboard.layout.toolbar.ToolbarArrangement
 import app.funput.funput.keyboard.model.KeyboardInputMethod
+import app.funput.funput.keyboard.model.SpacebarLogo
 import kotlinx.coroutines.CoroutineScope
 
 /** Keeps persisted IME settings synchronized with native and view state. */
@@ -41,6 +43,8 @@ internal class ImeSettingsController(
     var feedback = KeyboardFeedbackPreferences.Default
         private set
     var showsNumberRow = NumberRowSettings.DefaultShowsNumberRow
+        private set
+    var spacebarLogo = SpacebarLogoSettings.DefaultLogo
         private set
     var toolbarArrangement = ToolbarArrangement.Default
         private set
@@ -79,6 +83,7 @@ internal class ImeSettingsController(
         KeyboardThemeSettings(context).selection.collectIn(scope, ::applyThemeSelection)
         KeyboardFeedbackSettings(context).preferences.collectIn(scope, ::applyFeedback)
         NumberRowSettings(context).showsNumberRow.collectIn(scope, ::applyShowsNumberRow)
+        SpacebarLogoSettings(context).logo.collectIn(scope, ::applySpacebarLogo)
         ToolbarLayoutSettings(context).preferences.collectIn(scope) { prefs ->
             val next = prefs.toArrangement()
             if (next != toolbarArrangement) { toolbarArrangement = next; onViewSettingsChanged() }
@@ -135,6 +140,11 @@ internal class ImeSettingsController(
     private fun applyShowsNumberRow(value: Boolean) {
         if (value == showsNumberRow) return
         showsNumberRow = value; onViewSettingsChanged()
+    }
+
+    private fun applySpacebarLogo(value: SpacebarLogo) {
+        if (value == spacebarLogo) return
+        spacebarLogo = value; onViewSettingsChanged()
     }
 
     private fun applySmartGestures(value: Boolean) {

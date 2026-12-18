@@ -40,6 +40,7 @@ internal fun FunputKeyboardView.applyImeState(
         showsNumberRow = settings.showsNumberRow,
         toolbarArrangement = settings.toolbarArrangement,
     )
+    spacebarLogo = settings.spacebarLogo
 }
 
 internal fun FunputKeyboardView.configureForEditor(

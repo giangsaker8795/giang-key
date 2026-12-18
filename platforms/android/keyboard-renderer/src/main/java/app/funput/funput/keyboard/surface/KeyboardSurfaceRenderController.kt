@@ -13,6 +13,7 @@ import app.funput.funput.keyboard.model.KeyboardEditorMode
 import app.funput.funput.keyboard.model.KeyboardEnterAction
 import app.funput.funput.keyboard.model.KeyboardLanguage
 import app.funput.funput.keyboard.model.ShiftState
+import app.funput.funput.keyboard.model.SpacebarLogo
 import app.funput.funput.keyboard.popover.rendering.KeyPopupLayout
 import app.funput.funput.keyboard.rendering.KeyboardCanvasRenderer
 import app.funput.funput.keyboard.utility.KeyboardVoiceWaveState
@@ -59,6 +60,15 @@ internal class KeyboardSurfaceRenderController(
         get() = renderer.voiceWaveState
         set(value) { renderer.voiceWaveState = value; invalidate() }
     val voiceWaveNeedsFrame: Boolean get() = renderer.voiceWaveNeedsFrame
+
+    /** Spacebar logo from Settings; a change only repaints, the layout is untouched. */
+    var spacebarLogo: SpacebarLogo
+        get() = renderer.spacebarLogo
+        set(value) {
+            if (value == renderer.spacebarLogo) return
+            renderer.spacebarLogo = value
+            invalidate()
+        }
 
     /** The user's "Xem trước phím"; the next press draws with it, so nothing needs redrawing now. */
     var keyPreviewsEnabled = true

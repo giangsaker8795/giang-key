@@ -53,6 +53,10 @@ internal fun AppearanceRoute(
             onCreateTheme = onCreateTheme,
             onEditTheme = onEditTheme,
             onDeleteTheme = onDeleteTheme,
+            spacebarLogo = settings.spacebarLogo,
+            onSpacebarLogoSelected = { logo ->
+                scope.launch { settings.spacebarLogoStore.setLogo(logo) }
+            },
         ),
         tabBar = tabBar,
     )

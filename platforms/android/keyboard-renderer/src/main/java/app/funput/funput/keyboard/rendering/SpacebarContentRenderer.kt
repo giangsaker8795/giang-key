@@ -5,10 +5,11 @@ import android.graphics.Paint
 import android.graphics.Path
 import app.funput.funput.keyboard.layout.ResolvedKey
 import app.funput.funput.keyboard.model.KeyboardLanguage
+import app.funput.funput.keyboard.model.SpacebarLogo
 import app.funput.funput.theme.KeyboardTheme
 import kotlin.math.min
 
-/** Draws the current language and bidirectional swipe affordances inside Spacebar. */
+/** Draws the chosen spacebar logo and the bidirectional swipe affordances inside Spacebar. */
 internal class SpacebarContentRenderer(private val metrics: RenderMetrics) {
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val chevronPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -23,15 +24,24 @@ internal class SpacebarContentRenderer(private val metrics: RenderMetrics) {
         theme: KeyboardTheme,
         language: KeyboardLanguage,
         customLabel: String? = null,
+        logo: SpacebarLogo = SpacebarLogo.Default,
     ) {
-        labelPaint.color = theme.secondaryLabelColor
-        labelPaint.textSize = metrics.labelSp(LabelSizeSp, theme)
-        labelPaint.typeface = KeyLabelTypography.specialTypeface(theme)
-        labelPaint.getFontMetrics(fontMetrics)
         val centerX = key.bounds.centerX
         val centerY = key.bounds.centerY
-        val baseline = centerY - (fontMetrics.ascent + fontMetrics.descent) / 2f
-        canvas.drawText(customLabel ?: language.displayLabel, centerX, baseline, labelPaint)
+        // A panel-search label replaces the logo outright and drops the chevrons with it:
+        // there is no language swipe to advertise while searching a panel.
+        val label = customLabel ?: logo.labelFor(language)
+        if (label != null) {
+            val isMark = customLabel == null && logo == SpacebarLogo.G
+            labelPaint.color = if (isMark) theme.accentColor else theme.secondaryLabelColor
+            labelPaint.textSize = metrics.labelSp(if (isMark) MarkSizeSp else LabelSizeSp, theme)
+            labelPaint.typeface = KeyLabelTypography.specialTypeface(theme)
+            // Keep the centred text clear of the chevrons even on a narrow spacebar.
+            labelPaint.shrinkToFit(label, key.bounds.width - metrics.dp(ChevronClearanceDp))
+            labelPaint.getFontMetrics(fontMetrics)
+            val baseline = centerY - (fontMetrics.ascent + fontMetrics.descent) / 2f
+            canvas.drawText(label, centerX, baseline, labelPaint)
+        }
 
         if (customLabel != null) return
 
@@ -63,6 +73,8 @@ internal class SpacebarContentRenderer(private val metrics: RenderMetrics) {
 
     private companion object {
         const val LabelSizeSp = 12f
+        const val MarkSizeSp = 17f
+        const val ChevronClearanceDp = 96f
         const val MaxChevronOffsetDp = 68f
         const val MaxChevronHeightDp = 7f
         const val ChevronWidthRatio = 0.62f

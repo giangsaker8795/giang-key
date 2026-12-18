@@ -7,6 +7,7 @@ import app.funput.funput.keyboard.model.KeyRole
 import app.funput.funput.keyboard.model.KeyboardEnterAction
 import app.funput.funput.keyboard.model.KeyboardLanguage
 import app.funput.funput.keyboard.model.ShiftState
+import app.funput.funput.keyboard.model.SpacebarLogo
 import app.funput.funput.theme.KeyboardTheme
 
 /** Draws key surfaces and text while delegating symbolic key artwork. */
@@ -31,6 +32,7 @@ internal class KeyRenderer(private val metrics: RenderMetrics) {
         language: KeyboardLanguage,
         enterAction: KeyboardEnterAction,
         clipboardOfferActive: Boolean = false,
+        spacebarLogo: SpacebarLogo = SpacebarLogo.Default,
     ) {
         if (key.spec.role == KeyRole.PLACEHOLDER) return
         val isActivated = key.active || (key.spec.role == KeyRole.SHIFT && shiftState.isActive)
@@ -42,6 +44,7 @@ internal class KeyRenderer(private val metrics: RenderMetrics) {
                 theme,
                 language,
                 customLabel = key.spec.spaceLabelOverride,
+                logo = spacebarLogo,
             )
             !iconRenderer.draw(canvas, key, shiftState, enterAction, clipboardOfferActive) ->
                 drawLabels(canvas, key, theme, shiftState)

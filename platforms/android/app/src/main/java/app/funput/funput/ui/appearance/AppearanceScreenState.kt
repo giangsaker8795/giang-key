@@ -3,6 +3,7 @@ package app.funput.funput.ui.appearance
 import androidx.compose.runtime.Immutable
 import app.funput.funput.ime.settings.AppearanceMode
 import app.funput.funput.ime.settings.KeyboardThemeSlot
+import app.funput.funput.keyboard.model.SpacebarLogo
 import app.funput.funput.theme.KeyboardThemeDescriptor
 import app.funput.funput.theme.KeyboardThemeId
 
@@ -30,4 +31,6 @@ internal class AppearanceScreenState(
     val onCreateTheme: () -> Unit,
     val onEditTheme: (KeyboardThemeId) -> Unit,
     val onDeleteTheme: (KeyboardThemeId) -> Unit,
+    val spacebarLogo: SpacebarLogo = SpacebarLogo.Default,
+    val onSpacebarLogoSelected: (SpacebarLogo) -> Unit = {},
 )

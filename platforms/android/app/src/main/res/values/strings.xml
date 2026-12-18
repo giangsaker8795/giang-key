@@ -224,6 +224,12 @@
     <string name="appearance_slot_assigning">Đang gán cho</string>
     <string name="appearance_slot_light_named">Sáng · %1$s</string>
     <string name="appearance_slot_dark_named">Tối · %1$s</string>
+    <string name="appearance_section_spacebar">Phím cách</string>
+    <string name="appearance_spacebar_logo">Logo trên phím cách</string>
+    <string name="appearance_spacebar_logo_g">G</string>
+    <string name="appearance_spacebar_logo_giang_key">Giang Key</string>
+    <string name="appearance_spacebar_logo_language">Tiếng Việt</string>
+    <string name="appearance_spacebar_logo_blank">Trống</string>
     <string name="nav_news">Tin tức</string>
     <string name="nav_me">Tôi</string>
     <string name="about_version">Phiên bản %1$s</string>

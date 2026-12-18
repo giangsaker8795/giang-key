@@ -4,6 +4,7 @@ import app.funput.funput.keyboard.KeyboardDimensions
 import app.funput.funput.keyboard.layout.letters.KeyboardLayouts
 import app.funput.funput.keyboard.layout.letters.qwertyLayout
 import app.funput.funput.keyboard.model.KeyboardInputMethod
+import app.funput.funput.keyboard.model.KeyboardLayoutMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -105,6 +106,61 @@ class KeyboardGeometryTest {
             suggestionBar.emojiKey,
             keyboard.keyAt(suggestionBar.emojiKey.bounds.centerX, suggestionBar.emojiKey.bounds.centerY),
         )
+    }
+
+    /**
+     * No bottom overflow at narrow widths: the panel height measured for the width, the
+     * toolbar strip included, must contain every key with the bottom padding intact, at
+     * every sizing scale. 330dp is the narrow phone width this keyboard is checked at.
+     */
+    @Test
+    fun narrowWidthsNeverOverflowTheBottom() {
+        val profiles = listOf(
+            KeyboardSizingProfile.scaled(KeyboardSizingProfile.MinScale),
+            KeyboardSizingProfile.Default,
+            KeyboardSizingProfile.scaled(KeyboardSizingProfile.MaxScale),
+        )
+        for (widthDp in listOf(280f, 320f, 330f, 360f)) {
+            for (profile in profiles) {
+                for (showsNumberRow in listOf(true, false)) {
+                    val spec = KeyboardGeometrySpec.fromProfile(1f, profile)
+                    val heightDp = KeyboardDimensions.recommendedHeightDp(
+                        KeyboardInputMethod.TELEX,
+                        profile = profile,
+                        widthDp = widthDp,
+                        showsNumberRow = showsNumberRow,
+                    )
+                    val layout = KeyboardLayoutResolver.resolve(
+                        inputMethod = KeyboardInputMethod.TELEX,
+                        mode = KeyboardLayoutMode.LETTERS,
+                        showsNumberRow = showsNumberRow,
+                    )
+                    val keyboard = KeyboardGeometry.resolve(
+                        layout = layout,
+                        width = widthDp,
+                        height = heightDp,
+                        spec = spec,
+                    )
+                    val where = "width=$widthDp scale=${profile.heightScale} numberRow=$showsNumberRow"
+                    keyboard.keys.forEach { key ->
+                        assertTrue("$where ${key.spec.id} left", key.bounds.left >= 0f)
+                        assertTrue("$where ${key.spec.id} right", key.bounds.right <= widthDp + 0.5f)
+                        assertTrue(
+                            "$where ${key.spec.id} bottom ${key.bounds.bottom} of $heightDp",
+                            key.bounds.bottom <= heightDp - spec.verticalPadding + 0.5f,
+                        )
+                        assertTrue("$where ${key.spec.id} hit bottom", key.hitBounds.bottom <= heightDp + 0.5f)
+                    }
+                    keyboard.suggestionBar?.let { bar ->
+                        assertTrue("$where toolbar top", bar.bounds.top >= 0f)
+                        assertTrue(
+                            "$where toolbar above rows",
+                            bar.bounds.bottom <= keyboard.rows.first().first().bounds.top + 0.5f,
+                        )
+                    }
+                }
+            }
+        }
     }
 
     private fun resolve(inputMethod: KeyboardInputMethod): ResolvedKeyboard = KeyboardGeometry.resolve(

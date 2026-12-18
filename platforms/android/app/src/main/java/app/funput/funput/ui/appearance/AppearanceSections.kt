@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import app.funput.funput.R
 import app.funput.funput.ime.settings.AppearanceMode
 import app.funput.funput.ime.settings.KeyboardThemeSlot
+import app.funput.funput.keyboard.model.SpacebarLogo
 import app.funput.funput.theme.KeyboardThemeDescriptor
 import app.funput.funput.theme.KeyboardThemeOrigin
 import app.funput.funput.ui.appearance.gallery.ThemeCard
@@ -32,6 +33,7 @@ internal fun LazyListScope.appearanceSections(
 ) {
     item(key = "app") { AppModeSection(state) }
     item(key = "keyboard-mode") { KeyboardModeSection(state) }
+    item(key = "spacebar-logo") { SpacebarLogoSection(state) }
     themeSection(SystemThemesTag, R.string.theme_gallery_system_section, state.systemThemes, state, onThemeActions)
     themeSection(UserThemesTag, R.string.theme_gallery_user_section, state.userThemes, state, onThemeActions)
 }
@@ -77,6 +79,29 @@ private fun KeyboardModeSection(state: AppearanceScreenState) {
                 onSelect = { index -> state.onSlotSelected(slots[index]) },
             )
         }
+    }
+}
+
+/** The logo centred on the spacebar; the language-swipe chevrons stay either way. */
+@Composable
+private fun SpacebarLogoSection(state: AppearanceScreenState) {
+    val logos = SpacebarLogo.entries
+    FunputSection(title = stringResource(R.string.appearance_section_spacebar)) {
+        SegmentedRow(
+            title = stringResource(R.string.appearance_spacebar_logo),
+            options = logos.map { logo ->
+                stringResource(
+                    when (logo) {
+                        SpacebarLogo.G -> R.string.appearance_spacebar_logo_g
+                        SpacebarLogo.GIANG_KEY -> R.string.appearance_spacebar_logo_giang_key
+                        SpacebarLogo.LANGUAGE -> R.string.appearance_spacebar_logo_language
+                        SpacebarLogo.BLANK -> R.string.appearance_spacebar_logo_blank
+                    },
+                )
+            },
+            selectedIndex = logos.indexOf(state.spacebarLogo).coerceAtLeast(0),
+            onSelect = { index -> state.onSpacebarLogoSelected(logos[index]) },
+        )
     }
 }
 

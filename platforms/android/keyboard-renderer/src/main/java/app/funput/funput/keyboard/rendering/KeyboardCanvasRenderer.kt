@@ -16,6 +16,7 @@ import app.funput.funput.keyboard.layout.KeyboardSizingProfile
 import app.funput.funput.keyboard.model.KeyboardEnterAction
 import app.funput.funput.keyboard.model.KeyboardLanguage
 import app.funput.funput.keyboard.model.ShiftState
+import app.funput.funput.keyboard.model.SpacebarLogo
 import app.funput.funput.theme.KeyboardTheme
 import app.funput.funput.theme.KeyboardThemeBackgroundImage
 import app.funput.funput.theme.LocalKeyboardThemeCatalog
@@ -44,6 +45,12 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
     var voiceWaveState: KeyboardVoiceWaveState
         get() = voiceWave.state
         set(value) { voiceWave.state = value }
+
+    /** The spacebar centre logo picked in Settings; read on every frame, never cached in a layout. */
+    var spacebarLogo: SpacebarLogo = SpacebarLogo.Default
+
+    // Reused for every faded layer instead of allocating a RectF per key per frame.
+    private val fadedBounds = RectF()
 
     /** True while the voice wave is engaged or still retracting into the microphone. */
     val voiceWaveNeedsFrame: Boolean get() = voiceWave.needsFrame
@@ -108,7 +115,7 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
                     ?: SuggestionBand.chips(suggestions, bar.suggestionsBounds)
                 // Suggestions yield the toolbar row to the voice wave as it slides out.
                 drawFaded(canvas, reveal, bar.suggestionsBounds.let {
-                    RectF(it.left, it.top, it.right, it.bottom)
+                    fadedBounds.apply { set(it.left, it.top, it.right, it.bottom) }
                 }) {
                     suggestionBarRenderer.draw(canvas, bar.suggestionsBounds, segments, pressedKeys)
                 }
@@ -117,22 +124,26 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
         val clipboardOfferActive = clipboardHint != null
         fun drawKey(key: ResolvedKey) = keyRenderer.draw(
             canvas, key, theme, pressedKeys.isPressed(key.spec.id), shiftState, language,
-            enterAction, clipboardOfferActive,
+            enterAction, clipboardOfferActive, spacebarLogo,
         )
         // Toolbar icons the wave pushes away fade and slide right as it leaves the mic;
         // the microphone itself stays put — the wave is part of its own toolbar row.
-        keyboard.keys.filter { it.spec.role in DisplacedToolbarRoles }.forEach { key ->
+        // Plain loops, no filter{}: this runs on every frame (each keystroke, and every
+        // animation frame while the voice wave is out), so it must not allocate lists.
+        for (key in keyboard.keys) {
+            if (key.spec.role !in DisplacedToolbarRoles) continue
             if (reveal <= 0f) drawKey(key) else if (reveal < 1f) {
                 canvas.withSave {
                     translate(reveal * key.bounds.width * 0.7f, 0f)
-                    drawFaded(canvas, reveal, key.bounds.let {
-                        RectF(it.left, it.top, it.right, it.bottom)
-                    }) { drawKey(key) }
+                    fadedBounds.set(key.bounds.left, key.bounds.top, key.bounds.right, key.bounds.bottom)
+                    drawFaded(canvas, reveal, fadedBounds) { drawKey(key) }
                 }
             }
         }
         keyboard.suggestionBar?.let { voiceWave.draw(canvas, it) }
-        keyboard.keys.filter { it.spec.role !in DisplacedToolbarRoles }.forEach(::drawKey)
+        for (key in keyboard.keys) {
+            if (key.spec.role !in DisplacedToolbarRoles) drawKey(key)
+        }
         val alternatePreview = interaction?.alternatePreview
         keyboard.keys.forEach { key ->
             if (alternatePreview == null && pressedKeys.isPressed(key.spec.id) &&
