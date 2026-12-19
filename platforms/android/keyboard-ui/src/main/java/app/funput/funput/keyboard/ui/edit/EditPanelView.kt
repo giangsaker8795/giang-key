@@ -184,7 +184,7 @@ internal class EditPanelView(context: Context) : KeyboardPanelComposeView(contex
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center) {
-            BasicText(label, TextStyle(
+            BasicText(label, style = TextStyle(
                 if (active) Color.White else Color(colors.readableOn(colors.searchSurface, colors.label)),
                 14.sp, fontWeight = FontWeight.Medium,
             ))

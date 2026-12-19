@@ -117,7 +117,7 @@ private fun Header(pinned: Boolean, palette: KeyboardPanelPalette) {
                 .padding(horizontal = 22.dp, vertical = 10.dp),
         ) {
             BasicText(stringResource(R.string.clipboard_enable),
-                TextStyle(Color.White, 14.sp, fontWeight = FontWeight.Medium))
+                style = TextStyle(Color.White, 14.sp, fontWeight = FontWeight.Medium))
         }
     }
 }
