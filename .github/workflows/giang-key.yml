@@ -110,6 +110,29 @@ jobs:
               echo "$module: no test results (task did not run)"
             fi
           done
+          # Surface failed test names as annotations + step summary so they
+          # are readable without admin log access (public repo).
+          python3 - <<'PYEOF2'
+          import glob, os, xml.etree.ElementTree as ET
+          lines = []
+          for path in sorted(glob.glob("*/build/test-results/testDebugUnitTest/*.xml")):
+              root = ET.parse(path).getroot()
+              for case in root.iter("testcase"):
+                  for bad in list(case):
+                      if bad.tag in ("failure", "error"):
+                          name = f"{case.get('classname')}.{case.get('name')}"
+                          msg = (bad.get("message") or "")[:300].replace("\n", " ")
+                          lines.append(f"{name} :: {msg}")
+          for line in lines:
+              print(f"::error::FAILED TEST {line}")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a") as f:
+                  f.write("## Unit test failures\n\n")
+                  f.write("\n".join(f"- `{l}`" for l in lines) or "none")
+                  f.write("\n")
+          print(f"Failed tests: {len(lines)}")
+          PYEOF2
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           echo "OK: toan bo unit test pass, androidTest bien dich duoc"
       - uses: actions/upload-artifact@v4
