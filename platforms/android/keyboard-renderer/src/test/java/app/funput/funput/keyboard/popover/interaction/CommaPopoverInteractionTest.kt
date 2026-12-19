@@ -33,7 +33,7 @@ class CommaPopoverInteractionTest {
 
     @Test
     fun `drag and release invokes each function exactly once without text`() {
-        listOf("placement", "settings").forEachIndexed { index, name ->
+        listOf("language", "placement", "settings").forEachIndexed { index, name ->
             val subject = CommaPopoverSubject()
             subject.down()
             subject.hold()
@@ -78,7 +78,7 @@ class CommaPopoverInteractionTest {
         subject.release(pointer = 2, keyId = null)
         subject.release(pointer = 3, keyId = null)
 
-        assertEquals(listOf("cancelPointers", "placement"), subject.events)
+        assertEquals(listOf("cancelPointers", "language"), subject.events)
         assertTrue(subject.input.isEmpty())
         assertTrue(subject.pending.isEmpty())
     }
@@ -86,7 +86,7 @@ class CommaPopoverInteractionTest {
     @Test
     fun `TalkBack routes functions through the same callbacks`() {
         val subject = CommaPopoverSubject()
-        subject.controller.emitAlternate(subject.comma.id, 1)
+        subject.controller.emitAlternate(subject.comma.id, 2)
 
         assertEquals(listOf("cancelPointers", "settings"), subject.events)
         assertTrue(subject.input.isEmpty())

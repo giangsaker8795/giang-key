@@ -21,7 +21,9 @@ internal class CommaPopoverSubject {
     val controller = KeyboardInteractionController(
         keySpec = { id -> listOf(comma, period).firstOrNull { it.id == id } },
         suggestionSelection = { null },
-        onAction = { input += it },
+        onAction = {
+            if (it is KeyAction.ToggleLanguage) opened("language") else input += it
+        },
         utilities = KeyboardUtilityDispatcher {
             when (it) {
                 KeyboardUtilityAction.PLACEMENT -> opened("placement")

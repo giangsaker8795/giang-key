@@ -94,7 +94,11 @@ class KeyboardAccessibilitySnapshotTest {
     fun `comma exposes named function actions to TalkBack`() {
         val actions = snapshot().nodes.first { it.keyId == "comma" }.alternateActions
         assertEquals(
-            listOf("Tùy chỉnh vị trí bàn phím", "Cài đặt, mở ứng dụng Funput"),
+            listOf(
+                "Chuyển ngôn ngữ Tiếng Việt và Tiếng Anh",
+                "Tùy chỉnh vị trí bàn phím",
+                "Cài đặt, mở ứng dụng Funput",
+            ),
             actions.map { it.label },
         )
     }
