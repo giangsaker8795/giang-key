@@ -10,6 +10,7 @@ class KeyboardThemeCatalogTest {
     fun localCatalogContainsBuiltInThemesInDisplayOrder() {
         assertEquals(
             listOf(
+                KeyboardThemeId.GraphiteAi,
                 KeyboardThemeId.LiquidGlass,
                 KeyboardThemeId.Dark,
                 KeyboardThemeId.Light,
@@ -22,7 +23,7 @@ class KeyboardThemeCatalogTest {
             LocalKeyboardThemeCatalog.themes.map(KeyboardThemeDescriptor::id),
         )
         assertEquals(
-            List(8) { KeyboardThemeOrigin.BUILT_IN },
+            List(9) { KeyboardThemeOrigin.BUILT_IN },
             LocalKeyboardThemeCatalog.themes.map(KeyboardThemeDescriptor::origin),
         )
     }
@@ -36,9 +37,16 @@ class KeyboardThemeCatalogTest {
     @Test
     fun bundledThemesShareTheIosKeyShape() {
         LocalKeyboardThemeCatalog.themes.forEach { descriptor ->
-            assertEquals(6f, descriptor.theme.keyCornerRadiusDp, 0f)
-            assertEquals(0f, descriptor.theme.keyBorderWidthDp, 0f)
-            assertEquals(0, descriptor.theme.keyBorderColor ushr 24)
+            if (descriptor.id == KeyboardThemeId.GraphiteAi) {
+                // Graphite AI (Giang, 2026-12-19) is deliberately glass rounded
+                // keys with a faint cyan edge, unlike the iOS-shape presets.
+                assertEquals(10f, descriptor.theme.keyCornerRadiusDp, 0f)
+                assertEquals(1f, descriptor.theme.keyBorderWidthDp, 0f)
+            } else {
+                assertEquals(6f, descriptor.theme.keyCornerRadiusDp, 0f)
+                assertEquals(0f, descriptor.theme.keyBorderWidthDp, 0f)
+                assertEquals(0, descriptor.theme.keyBorderColor ushr 24)
+            }
             // A preset that insets its keycaps draws smaller keys than every other preset.
             assertEquals(0f, descriptor.theme.keycapInsetDp, 0f)
         }
@@ -51,7 +59,7 @@ class KeyboardThemeCatalogTest {
             LocalKeyboardThemeCatalog.resolve(KeyboardThemeId.Light).theme,
         )
         assertSame(
-            KeyboardThemes.LiquidGlass,
+            KeyboardThemes.GraphiteAi,
             LocalKeyboardThemeCatalog.resolve(KeyboardThemeId.of("future-theme")).theme,
         )
         assertSame(
