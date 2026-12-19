@@ -106,7 +106,7 @@ class AppearanceScreenTest {
         var creates = 0
         show(testAppearanceState(onCreateTheme = { creates += 1 }))
 
-        compose.onNodeWithTag(CreateThemeTag).performScrollTo().performClick()
+        compose.onNodeWithTag(CreateThemeTag).performClick()
         scrollToTheme(KeyboardThemeId.Dark)
         compose.onNodeWithContentDescription("Tuỳ chọn cho chủ đề Ink").assertDoesNotExist()
         compose.onNodeWithTag(FunputScreenListTag).performScrollToNode(hasText("Chưa có chủ đề nào của bạn"))
