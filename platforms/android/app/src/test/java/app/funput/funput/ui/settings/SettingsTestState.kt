@@ -77,6 +77,7 @@ internal fun testSettingsState(
     onSmartQuotesChanged = { onSmartChanged("smart-quotes", it) },
     onListContinuationChanged = { onSmartChanged("list-continuation", it) },
     onSmartPairsChanged = { onSmartChanged("smart-pairs", it) },
+    onSmartNumbersChanged = { onSmartChanged("smart-numbers", it) },
     onPersonalSuggestionsChanged = { onSmartChanged("suggestions", it) },
     onClipboardEnabledChanged = {},
     onClipboardExpirySelected = onClipboardExpirySelected,

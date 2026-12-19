@@ -48,6 +48,8 @@ internal class ImeKeyActionHandler(
     var listContinuationEnabled = true
     /** Auto-closed brackets, skip-over, empty-pair delete and selection wrap. */
     var smartPairsEnabled = true
+    /** Vietnamese money shorthand, thousand separators and double-capital repair. */
+    var smartNumbersEnabled = true
 
     /** The deleted text a toolbar chip would restore, or null when the beat is over. */
     fun deletedTextUndoChip(): String? = deletedTextUndo.chipText()
@@ -135,6 +137,7 @@ internal class ImeKeyActionHandler(
             }
             KeyAction.Space -> {
                 smartQuotesPlan(" ")?.beforeTyping?.let(::applySmartQuotes)
+                smartNumberEdit()?.let(::applySmartQuotes)
                 typing.input(" ")
             }
             KeyAction.Backspace -> backspace()
@@ -358,6 +361,23 @@ internal class ImeKeyActionHandler(
             SmartQuotesRule.restoresApostrophe(before, typed) ->
                 SmartQuotesPlan(beforeTyping = SmartQuotesEdit("’", "'"))
             else -> null
+        }
+    }
+
+    /**
+     * The Vietnamese money/number or double-capital rewrite the Space being typed
+     * confirms. Same guards as smart quotes: no selection, no mid-word caret, and
+     * fields the shared guard excludes are never rewritten.
+     */
+    private fun smartNumberEdit(): SmartQuotesEdit? {
+        if (!smartNumbersEnabled || !allowsDoubleSpacePeriod()) return null
+        val current = connection() ?: return null
+        if (!current.getSelectedText(0).isNullOrEmpty()) return null
+        val after = current.getTextAfterCursor(1, 0)?.toString().orEmpty()
+        if (after.firstOrNull()?.isLetterOrDigit() == true) return null
+        val before = current.getTextBeforeCursor(PunctuationLookback, 0)?.toString() ?: return null
+        return SmartNumberRule.confirms(before)?.let { (suffix, replacement) ->
+            SmartQuotesEdit(suffix, replacement)
         }
     }
 

@@ -67,6 +67,7 @@ internal class SettingsScreenState(
     val onSmartQuotesChanged: (Boolean) -> Unit = {},
     val onListContinuationChanged: (Boolean) -> Unit = {},
     val onSmartPairsChanged: (Boolean) -> Unit = {},
+    val onSmartNumbersChanged: (Boolean) -> Unit = {},
     val onPersonalSuggestionsChanged: (Boolean) -> Unit,
     val onClipboardEnabledChanged: (Boolean) -> Unit,
     val onClipboardCaptureSystemCopiesChanged: (Boolean) -> Unit = {},

@@ -32,6 +32,7 @@ class SmartCompositionSettings(context: Context) {
                 smartQuotesEnabled = values[SmartQuotesEnabledKey],
                 listContinuationEnabled = values[ListContinuationEnabledKey],
                 smartPairsEnabled = values[SmartPairsEnabledKey],
+                smartNumbersEnabled = values[SmartNumbersEnabledKey],
             )
         }
         .distinctUntilChanged()
@@ -76,6 +77,10 @@ class SmartCompositionSettings(context: Context) {
         dataStore.edit { it[SmartPairsEnabledKey] = enabled }
     }
 
+    suspend fun setSmartNumbersEnabled(enabled: Boolean) {
+        dataStore.edit { it[SmartNumbersEnabledKey] = enabled }
+    }
+
     private companion object {
         val SpellCheckEnabledKey = booleanPreferencesKey("spell_check_enabled")
         val SmartRestoreEnabledKey = booleanPreferencesKey("smart_restore_enabled")
@@ -87,5 +92,6 @@ class SmartCompositionSettings(context: Context) {
         val SmartQuotesEnabledKey = booleanPreferencesKey("smart_quotes_enabled")
         val ListContinuationEnabledKey = booleanPreferencesKey("list_continuation_enabled")
         val SmartPairsEnabledKey = booleanPreferencesKey("smart_pairs_enabled")
+        val SmartNumbersEnabledKey = booleanPreferencesKey("smart_numbers_enabled")
     }
 }

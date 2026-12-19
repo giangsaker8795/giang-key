@@ -76,6 +76,15 @@ internal enum class SmartInputToggle(
             "ngoac nhon", "boc chu", "wrap",
         ),
     ),
+    SMART_NUMBERS(
+        R.string.settings_smart_numbers_title, R.string.settings_smart_numbers_summary,
+        FunputIcons.Capitalize, { it.smartComposition.smartNumbersEnabled },
+        { it.onSmartNumbersChanged },
+        listOf(
+            "tien", "gia", "so tien", "nghin", "trieu", "ty", "50k", "1tr5",
+            "phan tach nghin", "thousand", "money", "chu hoa kep", "double capital",
+        ),
+    ),
     LIST_CONTINUATION(
         R.string.settings_list_continuation_title, R.string.settings_list_continuation_summary,
         FunputIcons.Clipboard, { it.smartComposition.listContinuationEnabled },

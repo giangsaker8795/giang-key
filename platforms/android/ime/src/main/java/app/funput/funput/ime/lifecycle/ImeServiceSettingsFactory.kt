@@ -32,4 +32,5 @@ internal fun createServiceSettings(
     onSmartQuotesChanged = { session.actionHandler.smartQuotesEnabled = it },
     onListContinuationChanged = { session.actionHandler.listContinuationEnabled = it },
     onSmartPairsChanged = { session.actionHandler.smartPairsEnabled = it },
+    onSmartNumbersChanged = { session.actionHandler.smartNumbersEnabled = it },
 )

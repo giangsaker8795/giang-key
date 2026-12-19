@@ -133,6 +133,9 @@ internal fun rememberSettingsScreenState(
         onSmartPairsChanged = { enabled ->
             scope.launch { settings.smartCompositionStore.setSmartPairsEnabled(enabled) }
         },
+        onSmartNumbersChanged = { enabled ->
+            scope.launch { settings.smartCompositionStore.setSmartNumbersEnabled(enabled) }
+        },
         onPersonalSuggestionsChanged = { enabled ->
             scope.launch { settings.personalSuggestionStore.setEnabled(enabled) }
         },

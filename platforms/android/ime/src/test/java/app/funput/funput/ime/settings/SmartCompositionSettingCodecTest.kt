@@ -20,6 +20,7 @@ class SmartCompositionSettingCodecTest {
         assertTrue("smart quotes are on by default", decoded.smartQuotesEnabled)
         assertTrue("list continuation is on by default", decoded.listContinuationEnabled)
         assertTrue("smart pairs are on by default", decoded.smartPairsEnabled)
+        assertTrue("smart numbers are on by default", decoded.smartNumbersEnabled)
         assertEquals(SmartCompositionPreferences.Default, decoded)
     }
 
@@ -75,6 +76,11 @@ class SmartCompositionSettingCodecTest {
             SmartCompositionSettingCodec.decode(
                 null, null, null, smartPairsEnabled = false,
             ).smartPairsEnabled,
+        )
+        assertFalse(
+            SmartCompositionSettingCodec.decode(
+                null, null, null, smartNumbersEnabled = false,
+            ).smartNumbersEnabled,
         )
     }
 

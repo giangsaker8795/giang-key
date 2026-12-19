@@ -183,7 +183,9 @@
     <string name="settings_smart_quotes_title">Dấu ngoặc cong thông minh</string>
     <string name="settings_smart_quotes_summary">Tự đổi ngoặc thẳng thành ngoặc cong, 3 dấu chấm thành … và đơn vị, kích thước, giờ, ký hiệu thành dạng đẹp khi gõ dấu cách. Ví dụ: 5m2 thành 5m², 30oC thành 30°C, 20x30 thành 20×30, 7h30 thành 7:30</string>
     <string name="settings_smart_pairs_title">Cặp ngoặc thông minh</string>
-    <string name="settings_smart_pairs_summary">Gõ ( [ { tự thêm ngoặc đóng và để con trỏ ở giữa, gõ ngoặc đóng ngay trước ngoặc đóng sẵn có thì nhảy qua, xoá giữa cặp trống xoá cả 2. Bôi đen chữ rồi gõ ngoặc hoặc dấu nháy để bọc chữ đó. Ví dụ: gõ ( được () với con trỏ ở giữa.</string>
+    <string name="settings_smart_pairs_summary">Gõ ( [ { tự thêm ngoặc đóng và để con trỏ ở giữa, gõ ngoặc đóng ngay trước ngoặc đóng sẵn có thì nhảy qua, xoá giữa cặp trống xoá cả 2. Bôi đen chữ rồi gõ ngoặc, dấu nháy hoặc dấu Markdown * _ ~ ` để bọc chữ đó. Ví dụ: gõ ( được () với con trỏ ở giữa.</string>
+    <string name="settings_smart_numbers_title">Số tiền và chữ hoa thông minh</string>
+    <string name="settings_smart_numbers_summary">Gõ dấu cách để đổi 50k thành 50.000, 1tr5 thành 1.500.000, 2tỷ thành 2.000.000.000 và số từ 5 chữ số thành dạng có dấu chấm phân tách nghìn. Hai chữ hoa đầu từ do gõ nhầm như HEllo hoặc ĐƯờng tự sửa thành Hello, Đường. Số điện thoại bắt đầu bằng 0, năm, mã và chữ viết tắt toàn hoa được giữ nguyên.</string>
     <string name="settings_list_continuation_title">Tiếp nối danh sách thông minh</string>
     <string name="settings_list_continuation_summary">Ấn Enter trong danh sách gạch đầu dòng, số thứ tự, ô chọn - [ ] hoặc trích dẫn &gt; sẽ tự tạo dòng tiếp theo. Ấn Enter ở mục trống sẽ bỏ dấu đầu dòng. Ví dụ: gõ - mua bột rồi Enter được dòng - mới, 1. rồi Enter thành 2.</string>
     <string name="settings_personal_suggestions_title">Gợi ý từ</string>

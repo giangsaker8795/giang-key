@@ -26,6 +26,8 @@ data class SmartCompositionPreferences(
     val listContinuationEnabled: Boolean = true,
     /** Auto-close brackets, skip over a closing bracket, wrap a selection. */
     val smartPairsEnabled: Boolean = true,
+    /** Vietnamese money shorthand, thousand separators and double-capital repair. */
+    val smartNumbersEnabled: Boolean = true,
 ) {
     /** Defaults for absent Preferences DataStore keys. */
     companion object {
