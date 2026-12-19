@@ -104,6 +104,7 @@ jobs:
           if [ "$status" -ne 0 ]; then
             grep -E 'FAILED|error:|e: |What went wrong|Could not|Execution failed' /tmp/gradle-test.log \
               | tail -8 | while IFS= read -r line; do echo "::error::GRADLE $line"; done
+            { echo '## Test log tail'; echo '```'; grep -E 'FAILED|tests completed' /tmp/gradle-test.log | tail -20; tail -30 /tmp/gradle-test.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "=== UNIT TEST SUMMARY ==="
           for module in app ime keyboard-renderer keyboard-ui funput-ui shortcut-store theme-runtime theme-store; do
