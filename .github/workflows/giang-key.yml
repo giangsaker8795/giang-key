@@ -12,6 +12,7 @@ on:
         default: false
 permissions:
   contents: read
+  checks: write
 jobs:
   build-debug:
     runs-on: ubuntu-latest
