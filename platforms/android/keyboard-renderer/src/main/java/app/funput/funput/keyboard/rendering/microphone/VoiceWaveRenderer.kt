@@ -138,7 +138,7 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
         drawHologram(canvas, centerX, centerY, radius)
         drawGlyph(canvas, crossSlot, check = false,
             color = theme.labelColor, alpha = reveal)
-        drawGlyph(canvas, checkSlot, check = true, color = CheckBlue,
+        drawGlyph(canvas, checkSlot, check = true, color = accent(),
             alpha = reveal * if (state.primaryEnabled) 1f else 0.35f)
         state.errorMessage?.let { drawError(canvas, bar, it, theme) }
     }
@@ -169,7 +169,7 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
                 val level = 0.12f + 0.88f * smoothedLevel.pow(0.7f)
                 val half = maxHalf * envelope * level * (0.35f + 0.65f * wave)
                 val fade = (1f - spread).coerceIn(0f, 1f)
-                barPaint.color = if (index % 3 == 0) WaveWhite else WaveBlue
+                barPaint.color = if (index % 3 == 0) WaveWhite else blend(accent(), Color.WHITE, 0.35f)
                 barPaint.alpha = (reveal * fade * 230f).toInt()
                 canvas.drawLine(x, centerY - half, x, centerY + half, barPaint)
                 distance += step
@@ -184,7 +184,7 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
         // Soft halo behind the ring.
         corePaint.shader = RadialGradient(
             centerX, centerY, radius * 1.45f,
-            intArrayOf(HaloBlue, Color.TRANSPARENT), null, Shader.TileMode.CLAMP,
+            intArrayOf(withAlpha(accent(), 90), Color.TRANSPARENT), null, Shader.TileMode.CLAMP,
         )
         corePaint.alpha = (reveal * 255).toInt()
         canvas.drawCircle(centerX, centerY, radius * 1.45f, corePaint)
@@ -195,7 +195,7 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
             canvas, centerX, centerY, radius,
             segments = OuterSegments, litFraction = 1f,
             rotation = phase * 0.35f, stroke = metrics.dp(2.4f),
-            litColor = RingBlue, dimColor = RingDim, alpha = reveal,
+            litColor = accent(), dimColor = blend(accent(), Color.WHITE, 0.55f), alpha = reveal,
         )
         // Dotted ring between the two segmented rings.
         ringPaint.color = WaveWhite
@@ -212,12 +212,12 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
             canvas, centerX, centerY, radius * 0.68f,
             segments = InnerSegments, litFraction = lit,
             rotation = -PI.toFloat() / 2f, stroke = metrics.dp(3f),
-            litColor = WaveWhite, dimColor = RingDim, alpha = reveal,
+            litColor = WaveWhite, dimColor = blend(accent(), Color.WHITE, 0.55f), alpha = reveal,
         )
         // Glowing core.
         corePaint.shader = RadialGradient(
             centerX, centerY, radius * 0.52f,
-            intArrayOf(CoreLight, CoreBlue), null, Shader.TileMode.CLAMP,
+            intArrayOf(blend(accent(), Color.WHITE, 0.85f), blend(accent(), Color.WHITE, 0.45f)), null, Shader.TileMode.CLAMP,
         )
         corePaint.alpha = 255
         canvas.drawCircle(centerX, centerY, radius * 0.52f, corePaint)
@@ -244,7 +244,7 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
     }
 
     private fun drawMicGlyph(canvas: Canvas, centerX: Float, centerY: Float, coreRadius: Float) {
-        glyphPaint.color = MicBlue
+        glyphPaint.color = blend(accent(), Color.BLACK, 0.35f)
         glyphPaint.alpha = 255
         glyphPaint.strokeWidth = coreRadius * 0.16f
         val unit = coreRadius * 0.62f
@@ -263,7 +263,7 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
         if (alpha <= 0f) return
         // Glass disc behind ✕/✓, like the demo's glowing buttons.
         corePaint.shader = null
-        corePaint.color = GlassBlue
+        corePaint.color = accent()
         corePaint.alpha = (alpha.coerceIn(0f, 1f) * 90f).toInt()
         val discRadius = minOf(slot.width, slot.height) * 0.34f
         canvas.drawCircle(slot.centerX, slot.centerY, discRadius, corePaint)
@@ -311,6 +311,9 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
         canvas.drawText(label, centerX, centerY - (metricsFm.ascent + metricsFm.descent) / 2f, textPaint)
     }
 
+    /** Theme accent drives the hologram so mic B matches the chosen theme. */
+    private fun accent(): Int = theme?.accentColor?.takeIf { it != 0 } ?: RingBlue
+
     private companion object {
         const val SlideDurationMs = 420f
         const val OuterSegments = 28
@@ -318,15 +321,21 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
         const val Dots = 36
         const val IdleRadiusFraction = 0.33f
         const val FullRadiusFraction = 0.47f
-        val MicBlue: Int = Color.rgb(21, 101, 192)
-        val CheckBlue: Int = Color.rgb(30, 136, 229)
         val RingBlue: Int = Color.rgb(66, 165, 245)
-        val RingDim: Int = Color.rgb(144, 202, 249)
-        val WaveBlue: Int = Color.rgb(100, 181, 246)
         val WaveWhite: Int = Color.rgb(255, 255, 255)
-        val CoreLight: Int = Color.rgb(227, 242, 253)
-        val CoreBlue: Int = Color.rgb(144, 202, 249)
-        val HaloBlue: Int = Color.argb(70, 66, 165, 245)
-        val GlassBlue: Int = Color.rgb(66, 165, 245)
     }
 }
+
+/** Mixes [color] toward [target] by [fraction] (0 = color, 1 = target), keeping alpha. */
+private fun blend(color: Int, target: Int, fraction: Float): Int {
+    fun channel(shift: Int): Int {
+        val from = color shr shift and 0xFF
+        val to = target shr shift and 0xFF
+        return (from + (to - from) * fraction).toInt().coerceIn(0, 255)
+    }
+    return (color and 0xFF000000.toInt()) or (channel(16) shl 16) or
+        (channel(8) shl 8) or channel(0)
+}
+
+private fun withAlpha(color: Int, alpha: Int): Int =
+    (alpha.coerceIn(0, 255) shl 24) or (color and 0x00FFFFFF)

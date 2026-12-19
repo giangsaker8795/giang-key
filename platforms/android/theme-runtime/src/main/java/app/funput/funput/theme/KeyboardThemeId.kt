@@ -24,8 +24,10 @@ value class KeyboardThemeId private constructor(val value: String) {
         val Blossom: KeyboardThemeId = KeyboardThemeId("blossom")
         val Orchid: KeyboardThemeId = KeyboardThemeId("orchid")
         val GraphiteAi: KeyboardThemeId = KeyboardThemeId("graphite-ai")
+        val MidnightAurora: KeyboardThemeId = KeyboardThemeId("midnight-aurora")
+        val CarbonNeon: KeyboardThemeId = KeyboardThemeId("carbon-neon")
 
-        /** Used when nothing is stored yet, so a fresh install opens on Graphite AI (Giang, 2026-12-19). */
+        /** Used when nothing is stored yet, so a fresh install opens on Graphite Glass Pro (Giang, 2026-12-19). */
         val Default: KeyboardThemeId = GraphiteAi
 
         /** Creates an identifier or throws when [value] is not safe to persist. */

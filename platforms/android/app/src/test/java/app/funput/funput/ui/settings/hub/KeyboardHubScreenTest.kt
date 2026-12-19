@@ -49,7 +49,7 @@ class KeyboardHubScreenTest {
         scrollTo("TẤT CẢ CÀI ĐẶT")
         val titles = listOf(
             "Gõ tiếng Việt", "Bố cục và kích thước", "Thông minh",
-            "Phản hồi khi chạm", "Clipboard", "Bàn phím rời",
+            "Phản hồi khi chạm", "Bộ nhớ tạm", "Bàn phím rời",
         )
         titles.forEach { title ->
             scrollTo(title)

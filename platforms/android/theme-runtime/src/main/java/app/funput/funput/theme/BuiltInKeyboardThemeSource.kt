@@ -8,10 +8,26 @@ object BuiltInKeyboardThemeSource : InstalledThemeSource {
         KeyboardThemeDescriptor(
             id = KeyboardThemeId.GraphiteAi,
             version = 1,
-            name = "Graphite AI",
+            name = "Graphite Glass Pro",
             author = "Giang.Pro.VN",
             origin = KeyboardThemeOrigin.BUILT_IN,
             theme = KeyboardThemes.GraphiteAi,
+        ),
+        KeyboardThemeDescriptor(
+            id = KeyboardThemeId.MidnightAurora,
+            version = 1,
+            name = "Midnight Aurora",
+            author = "Giang.Pro.VN",
+            origin = KeyboardThemeOrigin.BUILT_IN,
+            theme = KeyboardThemes.MidnightAurora,
+        ),
+        KeyboardThemeDescriptor(
+            id = KeyboardThemeId.CarbonNeon,
+            version = 1,
+            name = "Carbon Neon",
+            author = "Giang.Pro.VN",
+            origin = KeyboardThemeOrigin.BUILT_IN,
+            theme = KeyboardThemes.CarbonNeon,
         ),
         KeyboardThemeDescriptor(
             id = KeyboardThemeId.LiquidGlass,

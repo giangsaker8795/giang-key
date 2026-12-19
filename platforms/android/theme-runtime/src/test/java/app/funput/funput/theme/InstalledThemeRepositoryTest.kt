@@ -13,6 +13,8 @@ class InstalledThemeRepositoryTest {
         assertEquals(
             listOf(
                 KeyboardThemeId.GraphiteAi,
+                KeyboardThemeId.MidnightAurora,
+                KeyboardThemeId.CarbonNeon,
                 KeyboardThemeId.LiquidGlass,
                 KeyboardThemeId.Dark,
                 KeyboardThemeId.Light,

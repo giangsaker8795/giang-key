@@ -11,6 +11,8 @@ class KeyboardThemeCatalogTest {
         assertEquals(
             listOf(
                 KeyboardThemeId.GraphiteAi,
+                KeyboardThemeId.MidnightAurora,
+                KeyboardThemeId.CarbonNeon,
                 KeyboardThemeId.LiquidGlass,
                 KeyboardThemeId.Dark,
                 KeyboardThemeId.Light,
@@ -23,7 +25,7 @@ class KeyboardThemeCatalogTest {
             LocalKeyboardThemeCatalog.themes.map(KeyboardThemeDescriptor::id),
         )
         assertEquals(
-            List(9) { KeyboardThemeOrigin.BUILT_IN },
+            List(11) { KeyboardThemeOrigin.BUILT_IN },
             LocalKeyboardThemeCatalog.themes.map(KeyboardThemeDescriptor::origin),
         )
     }
@@ -37,10 +39,22 @@ class KeyboardThemeCatalogTest {
     @Test
     fun bundledThemesShareTheIosKeyShape() {
         LocalKeyboardThemeCatalog.themes.forEach { descriptor ->
-            if (descriptor.id == KeyboardThemeId.GraphiteAi) {
-                // Graphite AI (Giang, 2026-12-19) is deliberately glass rounded
-                // keys with a faint cyan edge, unlike the iOS-shape presets.
-                assertEquals(10f, descriptor.theme.keyCornerRadiusDp, 0f)
+            if (descriptor.id in setOf(
+                    KeyboardThemeId.GraphiteAi,
+                    KeyboardThemeId.MidnightAurora,
+                    KeyboardThemeId.CarbonNeon,
+                )
+            ) {
+                // Giang's 3 demo themes (2026-12-19) are deliberately glass rounded
+                // keys with an accent edge, unlike the iOS-shape presets.
+                assertEquals(
+                    when (descriptor.id) {
+                        KeyboardThemeId.MidnightAurora -> 12f
+                        KeyboardThemeId.CarbonNeon -> 8f
+                        else -> 10f
+                    },
+                    descriptor.theme.keyCornerRadiusDp, 0f,
+                )
                 assertEquals(1f, descriptor.theme.keyBorderWidthDp, 0f)
             } else {
                 assertEquals(6f, descriptor.theme.keyCornerRadiusDp, 0f)
@@ -69,6 +83,14 @@ class KeyboardThemeCatalogTest {
         assertSame(
             KeyboardThemes.GlassLight,
             LocalKeyboardThemeCatalog.resolve(KeyboardThemeId.GlassLight).theme,
+        )
+        assertSame(
+            KeyboardThemes.MidnightAurora,
+            LocalKeyboardThemeCatalog.resolve(KeyboardThemeId.MidnightAurora).theme,
+        )
+        assertSame(
+            KeyboardThemes.CarbonNeon,
+            LocalKeyboardThemeCatalog.resolve(KeyboardThemeId.CarbonNeon).theme,
         )
         assertSame(
             KeyboardThemes.LiquidGlass,

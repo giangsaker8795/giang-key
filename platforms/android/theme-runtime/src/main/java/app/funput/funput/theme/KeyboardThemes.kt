@@ -14,8 +14,14 @@ object KeyboardThemes {
     /** Dark blue-grey preset with solid Gboard-inspired key surfaces and a teal Enter key. */
     val Slate: KeyboardTheme = SlateKeyboardTheme
 
-    /** Graphite AI: graphite blue-grey, glass keys, faint cyan edge, hologram specials. */
+    /** Graphite Glass Pro (demo A, default): graphite blue-grey, glass keys, cyan edge. */
     val GraphiteAi: KeyboardTheme = GraphiteAiKeyboardTheme
+
+    /** Midnight Aurora (demo B): midnight violet ground, aurora teal accent. */
+    val MidnightAurora: KeyboardTheme = MidnightAuroraKeyboardTheme
+
+    /** Carbon Neon (demo C): carbon black ground, neon mint accent. */
+    val CarbonNeon: KeyboardTheme = CarbonNeonKeyboardTheme
 
     /**
      * Dark preset. Borderless, with key plates carried by a faint white wash rather than a solid

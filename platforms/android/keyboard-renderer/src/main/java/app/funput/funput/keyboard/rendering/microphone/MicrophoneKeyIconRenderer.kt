@@ -46,7 +46,7 @@ internal class MicrophoneKeyIconRenderer(private val metrics: RenderMetrics) {
         rect.set(x - radius, y - radius, x + radius, y + radius)
         val sweep = 360f / Segments
         for (segment in 0 until Segments) {
-            ringPaint.color = if (segment % 3 == 0) RingDim else RingBlue
+            ringPaint.color = if (segment % 3 == 0) blend(accent(), Color.WHITE, 0.55f) else accent()
             ringPaint.alpha = if (key.active) 255 else 210
             canvas.drawArc(rect, -90f + segment * sweep, sweep * 0.62f, false, ringPaint)
         }
@@ -54,12 +54,12 @@ internal class MicrophoneKeyIconRenderer(private val metrics: RenderMetrics) {
         val coreRadius = radius * 0.68f
         corePaint.shader = RadialGradient(
             x, y, coreRadius,
-            intArrayOf(CoreLight, CoreBlue), null, Shader.TileMode.CLAMP,
+            intArrayOf(blend(accent(), Color.WHITE, 0.85f), blend(accent(), Color.WHITE, 0.45f)), null, Shader.TileMode.CLAMP,
         )
         canvas.drawCircle(x, y, coreRadius, corePaint)
         corePaint.shader = null
         // Mic glyph.
-        glyphPaint.color = if (key.active) accentColor else MicBlue
+        glyphPaint.color = if (key.active) accent() else blend(accent(), Color.BLACK, 0.35f)
         glyphPaint.strokeWidth = coreRadius * 0.18f
         val unit = coreRadius * 0.66f
         rect.set(x - unit * 0.38f, y - unit, x + unit * 0.38f, y + unit * 0.3f)
@@ -70,12 +70,22 @@ internal class MicrophoneKeyIconRenderer(private val metrics: RenderMetrics) {
         canvas.drawLine(x - unit * 0.4f, y + unit * 1.05f, x + unit * 0.4f, y + unit * 1.05f, glyphPaint)
     }
 
+    /** Theme accent drives the hologram so mic B matches the chosen theme. */
+    private fun accent(): Int = if (accentColor != 0) accentColor else FallbackBlue
+
     private companion object {
         const val Segments = 16
-        val MicBlue: Int = Color.rgb(21, 101, 192)
-        val RingBlue: Int = Color.rgb(66, 165, 245)
-        val RingDim: Int = Color.rgb(144, 202, 249)
-        val CoreLight: Int = Color.rgb(227, 242, 253)
-        val CoreBlue: Int = Color.rgb(144, 202, 249)
+        val FallbackBlue: Int = Color.rgb(66, 165, 245)
     }
+}
+
+/** Mixes [color] toward [target] by [fraction] (0 = color, 1 = target), keeping alpha. */
+private fun blend(color: Int, target: Int, fraction: Float): Int {
+    fun channel(shift: Int): Int {
+        val from = color shr shift and 0xFF
+        val to = target shr shift and 0xFF
+        return (from + (to - from) * fraction).toInt().coerceIn(0, 255)
+    }
+    return (color and 0xFF000000.toInt()) or (channel(16) shl 16) or
+        (channel(8) shl 8) or channel(0)
 }
