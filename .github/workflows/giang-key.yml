@@ -64,6 +64,7 @@ jobs:
             -Pgiang.abiFilters=arm64-v8a "${version_args[@]}" 2>&1 | tee /tmp/gradle-build.log
           if [ "${PIPESTATUS[0]}" -ne 0 ]; then
             grep -E '^e: |error:|FAILED|What went wrong' /tmp/gradle-build.log | head -12 | while IFS= read -r line; do echo "::error::BUILD $line"; done
+            { echo '## Build log tail'; echo '```'; tail -40 /tmp/gradle-build.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/dist/GiangKey-DEBUG.apk"
@@ -183,6 +184,7 @@ jobs:
             -Pgiang.abiFilters=arm64-v8a "${version_args[@]}" 2>&1 | tee /tmp/gradle-release.log
           if [ "${PIPESTATUS[0]}" -ne 0 ]; then
             grep -E '^e: |error:|FAILED|What went wrong' /tmp/gradle-release.log | head -12 | while IFS= read -r line; do echo "::error::RELEASE $line"; done
+            { echo '## Release log tail'; echo '```'; tail -40 /tmp/gradle-release.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           rm -f keystore.properties upload-keystore.jks
