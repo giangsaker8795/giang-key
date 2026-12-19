@@ -11,5 +11,5 @@ enum class ToolbarSlot {
 
     /** Required slots keep their place when the row is tight; optional ones yield. */
     val yieldsWhenNarrow: Boolean
-        get() = this == PLACEMENT || this == CLIPBOARD
+        get() = this == PLACEMENT || this == CLIPBOARD || this == EDIT
 }
