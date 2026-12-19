@@ -68,6 +68,7 @@ internal class FunputSettingsState(
     val smartComposition: SmartCompositionPreferences,
     val personalSuggestions: PersonalSuggestionPreferences,
     val spacebarLogo: SpacebarLogo,
+    val spacebarCustomText: String,
 )
 
 @Composable
@@ -95,6 +96,8 @@ internal fun rememberFunputSettings(): FunputSettingsState {
         .collectAsState(PersonalSuggestionPreferences.Default)
     val spacebarLogo by stores.spacebarLogoStore.logo
         .collectAsState(SpacebarLogoSettings.DefaultLogo)
+    val spacebarCustomText by stores.spacebarLogoStore.customText
+        .collectAsState(SpacebarLogoSettings.DefaultCustomText)
 
     return FunputSettingsState(
         input = stores.input,
@@ -125,5 +128,6 @@ internal fun rememberFunputSettings(): FunputSettingsState {
         smartComposition = smartComposition,
         personalSuggestions = personalSuggestions,
         spacebarLogo = spacebarLogo,
+        spacebarCustomText = spacebarCustomText,
     )
 }

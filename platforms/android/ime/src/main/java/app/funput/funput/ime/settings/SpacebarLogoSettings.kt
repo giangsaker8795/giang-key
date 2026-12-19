@@ -22,16 +22,31 @@ class SpacebarLogoSettings(context: Context) {
         .map { preferences -> SpacebarLogoSettingCodec.decode(preferences[SpacebarLogoKey]) }
         .distinctUntilChanged()
 
+    val customText: Flow<String> = dataStore.data
+        .catch { error ->
+            if (error is IOException) emit(emptyPreferences()) else throw error
+        }
+        .map { preferences -> SpacebarLogoSettingCodec.decodeCustomText(preferences[CustomTextKey]) }
+        .distinctUntilChanged()
+
     suspend fun setLogo(logo: SpacebarLogo) {
         dataStore.edit { preferences ->
             preferences[SpacebarLogoKey] = SpacebarLogoSettingCodec.encode(logo)
         }
     }
 
+    suspend fun setCustomText(text: String) {
+        dataStore.edit { preferences ->
+            preferences[CustomTextKey] = SpacebarLogoSettingCodec.encodeCustomText(text)
+        }
+    }
+
     companion object {
         val DefaultLogo = SpacebarLogo.Default
+        const val DefaultCustomText = ""
 
         private val SpacebarLogoKey = stringPreferencesKey("spacebar_logo")
+        private val CustomTextKey = stringPreferencesKey("spacebar_logo_custom_text")
     }
 }
 
@@ -41,4 +56,9 @@ internal object SpacebarLogoSettingCodec {
     fun decode(value: String?): SpacebarLogo =
         SpacebarLogo.entries.firstOrNull { it.name == value }
             ?: SpacebarLogoSettings.DefaultLogo
+
+    fun encodeCustomText(value: String): String = SpacebarLogo.sanitizeCustomText(value)
+
+    fun decodeCustomText(value: String?): String =
+        SpacebarLogo.sanitizeCustomText(value.orEmpty())
 }

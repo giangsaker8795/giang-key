@@ -8,6 +8,7 @@ import app.funput.funput.keyboard.placement.KeyboardPlacementPreferences
 import app.funput.funput.keyboard.suggestion.actions.SuggestionAction
 import app.funput.funput.keyboard.ui.clipboard.KeyboardClipboardEntry
 import app.funput.funput.keyboard.ui.edit.KeyboardEditAction
+import app.funput.funput.keyboard.ui.edit.PinnedShortcutTemplate
 
 /** Host callbacks emitted by the complete Funput keyboard UI. */
 class FunputKeyboardCallbacks {
@@ -29,6 +30,7 @@ class FunputKeyboardCallbacks {
     var onClipboardClearRequested: (() -> Unit)? = null
     var onClipboardEnabledRequested: ((Boolean) -> Unit)? = null
     var onEditActionRequested: ((KeyboardEditAction) -> Unit)? = null
+    var onPinnedShortcutSelected: ((PinnedShortcutTemplate) -> Unit)? = null
     var onSuggestionSelected: ((SuggestionSelection) -> Unit)? = null
 
     /** Whether a long press on the suggestion may offer [SuggestionAction]s; none when unset. */
@@ -74,6 +76,9 @@ class FunputKeyboardCallbacks {
     internal fun dispatchClipboardClear() { onClipboardClearRequested?.invoke() }
     internal fun dispatchClipboardEnabled(enabled: Boolean) { onClipboardEnabledRequested?.invoke(enabled) }
     internal fun dispatchEditAction(action: KeyboardEditAction) { onEditActionRequested?.invoke(action) }
+    internal fun dispatchPinnedShortcut(template: PinnedShortcutTemplate) {
+        onPinnedShortcutSelected?.invoke(template)
+    }
 
     /** Forwards the keyboard surface's suggestion taps and long-press actions to the host. */
     internal fun bindSuggestions(surface: KeyboardCallbacks) {

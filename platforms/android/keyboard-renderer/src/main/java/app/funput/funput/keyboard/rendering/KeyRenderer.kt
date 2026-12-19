@@ -33,6 +33,7 @@ internal class KeyRenderer(private val metrics: RenderMetrics) {
         enterAction: KeyboardEnterAction,
         clipboardOfferActive: Boolean = false,
         spacebarLogo: SpacebarLogo = SpacebarLogo.Default,
+        spacebarCustomText: String = "",
     ) {
         if (key.spec.role == KeyRole.PLACEHOLDER) return
         val isActivated = key.active || (key.spec.role == KeyRole.SHIFT && shiftState.isActive)
@@ -45,6 +46,7 @@ internal class KeyRenderer(private val metrics: RenderMetrics) {
                 language,
                 customLabel = key.spec.spaceLabelOverride,
                 logo = spacebarLogo,
+                customLogoText = spacebarCustomText,
             )
             !iconRenderer.draw(canvas, key, shiftState, enterAction, clipboardOfferActive) ->
                 drawLabels(canvas, key, theme, shiftState)

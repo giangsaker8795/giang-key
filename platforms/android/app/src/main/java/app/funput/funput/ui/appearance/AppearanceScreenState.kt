@@ -33,4 +33,6 @@ internal class AppearanceScreenState(
     val onDeleteTheme: (KeyboardThemeId) -> Unit,
     val spacebarLogo: SpacebarLogo = SpacebarLogo.Default,
     val onSpacebarLogoSelected: (SpacebarLogo) -> Unit = {},
+    val spacebarCustomText: String = "",
+    val onSpacebarCustomTextChanged: (String) -> Unit = {},
 )

@@ -38,10 +38,12 @@ internal object ShortcutLibraryJson {
         .put("id", entry.id.toString())
         .put("trigger", entry.trigger)
         .put("expansion", entry.expansion)
+        .put("pinned", entry.pinned)
 
     private fun decodeEntry(value: JSONObject) = TextShortcut(
         id = UUID.fromString(value.getString("id")),
         trigger = value.getString("trigger"),
         expansion = value.getString("expansion"),
+        pinned = value.optBoolean("pinned", false),
     )
 }

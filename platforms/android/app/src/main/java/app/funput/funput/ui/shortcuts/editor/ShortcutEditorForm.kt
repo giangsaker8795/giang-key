@@ -23,6 +23,7 @@ import app.funput.funput.shortcuts.model.TextShortcut
 import app.funput.funput.ui.kit.controls.FunputButton
 import app.funput.funput.ui.kit.controls.FunputButtonStyle
 import app.funput.funput.ui.kit.controls.FunputTextField
+import app.funput.funput.ui.kit.rows.ToggleRow
 import app.funput.funput.ui.kit.theme.FunputUi
 import app.funput.funput.ui.shortcuts.ShortcutsScreenModel
 
@@ -105,6 +106,17 @@ internal fun ShortcutEditorForm(
             enabled = !model.isSaving,
             modifier = Modifier.testTag("shortcuts-editor-expansion"),
         )
+        ToggleRow(
+            title = stringResource(R.string.shortcuts_pinned),
+            summary = if (draft.pinned || model.canPin(draft)) {
+                stringResource(R.string.shortcuts_pinned_summary)
+            } else {
+                stringResource(R.string.shortcuts_pinned_full)
+            },
+            checked = draft.pinned,
+            onCheckedChange = { onDraftChange(draft.copy(pinned = it)) },
+            enabled = !model.isSaving && (draft.pinned || model.canPin(draft)),
+        )
         BasicText(
             text = stringResource(R.string.shortcuts_dynamic_hint),
             style = FunputUi.typography.caption.copy(color = colors.secondaryLabel),
@@ -114,7 +126,13 @@ internal fun ShortcutEditorForm(
                 text = stringResource(
                     R.string.shortcuts_preview,
                     draft.trigger,
-                    DynamicShortcutText.expand(draft.expansion).replace('\n', ' '),
+                    DynamicShortcutText.expandWithCursor(draft.expansion).let { expanded ->
+                        val offset = expanded.cursorOffset
+                        val shown = if (offset == null) expanded.text else {
+                            expanded.text.substring(0, offset) + "|" + expanded.text.substring(offset)
+                        }
+                        shown.replace('\n', ' ')
+                    },
                 ),
                 style = FunputUi.typography.caption.copy(color = colors.secondaryLabel),
                 maxLines = 2,

@@ -2,9 +2,17 @@ package app.funput.funput.ui.appearance
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import app.funput.funput.R
 import app.funput.funput.ime.settings.AppearanceMode
@@ -17,6 +25,7 @@ import app.funput.funput.ui.appearance.gallery.ThemeEmptyState
 import app.funput.funput.ui.kit.cards.FunputDivider
 import app.funput.funput.ui.kit.cards.FunputSection
 import app.funput.funput.ui.kit.cards.FunputSectionHeader
+import app.funput.funput.ui.kit.controls.FunputTextField
 import app.funput.funput.ui.kit.icons.FunputIcons
 import app.funput.funput.ui.kit.rows.FunputRowDefaults
 import app.funput.funput.ui.kit.rows.SegmentedRow
@@ -86,6 +95,15 @@ private fun KeyboardModeSection(state: AppearanceScreenState) {
 @Composable
 private fun SpacebarLogoSection(state: AppearanceScreenState) {
     val logos = SpacebarLogo.entries
+    var customText by remember { mutableStateOf(state.spacebarCustomText) }
+    var previousExternalText by remember { mutableStateOf(state.spacebarCustomText) }
+    LaunchedEffect(state.spacebarCustomText) {
+        val externalText = state.spacebarCustomText
+        if (externalText != previousExternalText) {
+            if (customText == previousExternalText) customText = externalText
+            previousExternalText = externalText
+        }
+    }
     FunputSection(title = stringResource(R.string.appearance_section_spacebar)) {
         SegmentedRow(
             title = stringResource(R.string.appearance_spacebar_logo),
@@ -96,12 +114,39 @@ private fun SpacebarLogoSection(state: AppearanceScreenState) {
                         SpacebarLogo.GIANG_KEY -> R.string.appearance_spacebar_logo_giang_key
                         SpacebarLogo.LANGUAGE -> R.string.appearance_spacebar_logo_language
                         SpacebarLogo.BLANK -> R.string.appearance_spacebar_logo_blank
+                        SpacebarLogo.CUSTOM -> R.string.appearance_spacebar_logo_custom
                     },
                 )
             },
             selectedIndex = logos.indexOf(state.spacebarLogo).coerceAtLeast(0),
             onSelect = { index -> state.onSpacebarLogoSelected(logos[index]) },
         )
+        if (state.spacebarLogo == SpacebarLogo.CUSTOM) {
+            FunputDivider(startInset = FunputRowDefaults.IconDividerInset)
+            FunputTextField(
+                value = customText,
+                onValueChange = { value ->
+                    val oneLine = value.map { char ->
+                        if (char.isWhitespace() || char.isISOControl()) ' ' else char
+                    }.joinToString("")
+                    val limited = if (
+                        oneLine.codePointCount(0, oneLine.length) <= SpacebarLogo.MaxCustomTextLength
+                    ) {
+                        oneLine
+                    } else {
+                        oneLine.substring(
+                            0,
+                            oneLine.offsetByCodePoints(0, SpacebarLogo.MaxCustomTextLength),
+                        )
+                    }
+                    customText = limited
+                    state.onSpacebarCustomTextChanged(limited)
+                },
+                label = stringResource(R.string.appearance_spacebar_logo_custom_label),
+                placeholder = stringResource(R.string.appearance_spacebar_logo_custom_placeholder),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
     }
 }
 

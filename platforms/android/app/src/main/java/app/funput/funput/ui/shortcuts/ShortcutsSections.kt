@@ -81,7 +81,11 @@ internal fun LazyListScope.shortcutsSections(
                         modifier = Modifier.testTag("shortcuts-entry-${entry.id}"),
                     ) {
                         LinkRow(
-                            title = entry.trigger,
+                            title = if (entry.pinned) {
+                                stringResource(R.string.shortcuts_pinned_badge, entry.trigger)
+                            } else {
+                                entry.trigger
+                            },
                             summary = if (entry.triggerError != null) {
                                 stringResource(R.string.shortcuts_invalid_summary, entry.expansion)
                             } else {

@@ -13,6 +13,11 @@ data class ShortcutLibrary(
     val sortAlphabetically: Boolean = false,
     val schemaVersion: Int = CurrentSchemaVersion,
 ) {
+    val pinnedEntries: List<TextShortcut> get() = entries.filter { it.pinned }.take(MaxPinned)
+
+    fun canPin(entry: TextShortcut): Boolean =
+        entry.pinned || entries.count { it.pinned && it.id != entry.id } < MaxPinned
+
     fun isDuplicate(entry: TextShortcut): Boolean =
         entries.any { it.id != entry.id && it.trigger == entry.trigger }
 
@@ -34,6 +39,7 @@ data class ShortcutLibrary(
         if (schemaVersion != CurrentSchemaVersion) throw ShortcutsStorageError.UnsupportedVersion
         val ids = HashSet<UUID>()
         val triggers = HashSet<String>()
+        if (entries.count { it.pinned } > MaxPinned) throw ShortcutsStorageError.InvalidData
         entries.forEach { entry ->
             if (!entry.isValid || !ids.add(entry.id)) throw ShortcutsStorageError.InvalidData
             if (!triggers.add(entry.trigger)) throw ShortcutsStorageError.DuplicateTrigger
@@ -42,5 +48,6 @@ data class ShortcutLibrary(
 
     companion object {
         const val CurrentSchemaVersion = 1
+        const val MaxPinned = 8
     }
 }

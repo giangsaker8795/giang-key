@@ -19,6 +19,17 @@ class SpacebarLogoSettingCodecTest {
     }
 
     @Test
+    fun customTextRoundTripsSanitized() {
+        assertEquals(
+            "Giang Pro VN",
+            SpacebarLogoSettingCodec.decodeCustomText(
+                SpacebarLogoSettingCodec.encodeCustomText("  Giang\nPro   VN  "),
+            ),
+        )
+        assertEquals("", SpacebarLogoSettingCodec.decodeCustomText(null))
+    }
+
+    @Test
     fun unknownValueDefaultsToTheGMark() {
         assertEquals(SpacebarLogo.G, SpacebarLogoSettingCodec.decode("giang-pro-vn"))
         assertEquals(SpacebarLogo.G, SpacebarLogoSettingCodec.decode(""))

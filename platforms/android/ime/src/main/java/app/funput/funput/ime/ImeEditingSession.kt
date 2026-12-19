@@ -142,12 +142,24 @@ internal class ImeEditingSession(
         clipboard.attach(view)
         localText.attach(view)
         view.callbacks.onEditActionRequested = ::performEditAction
+        view.callbacks.onPinnedShortcutSelected = { template ->
+            if (actionHandler.insertPinnedShortcut(template)) {
+                panelView?.showLettersPanel()
+            }
+            refreshBars()
+        }
+        syncPinnedTemplates()
         syncFormatApp()
     }
 
     /** Facebook/Zalo/Messenger drop spans: the format tab dims span actions there. */
     private fun syncFormatApp() {
         panelView?.editPlainTextApp = editorRuntime.packageName in PlainTextPackages
+        syncPinnedTemplates()
+    }
+
+    private fun syncPinnedTemplates() {
+        panelView?.pinnedShortcutTemplates = actionHandler.pinnedShortcutTemplates
     }
 
     /** Edit-panel operations on the real input field; never in password/keypad fields. */

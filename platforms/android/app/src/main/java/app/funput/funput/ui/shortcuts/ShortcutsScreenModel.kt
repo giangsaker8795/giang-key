@@ -42,7 +42,7 @@ internal class ShortcutsScreenModel(
                     SettingsSearchMatcher.normalize("${entry.trigger} ${entry.expansion}"),
                 )
             }
-            return if (library.sortAlphabetically) {
+            val ordered = if (library.sortAlphabetically) {
                 found.sortedWith(
                     compareBy<TextShortcut> { SettingsSearchMatcher.normalize(it.trigger) }
                         .thenBy { it.trigger }
@@ -51,6 +51,8 @@ internal class ShortcutsScreenModel(
             } else {
                 found
             }
+            // Pinned quick templates always lead, in their saved order.
+            ordered.sortedByDescending { it.pinned }
         }
 
     fun reload() {
@@ -74,6 +76,7 @@ internal class ShortcutsScreenModel(
     fun caseVariant(entry: TextShortcut) = library.caseVariant(entry)
     fun duplicateDraft(entry: TextShortcut) = library.duplicateDraft(entry)
     fun contains(entry: TextShortcut) = library.entries.any { it.id == entry.id }
+    fun canPin(entry: TextShortcut) = library.canPin(entry)
 
     fun save(entry: TextShortcut, saved: () -> Unit) {
         if (!canWrite || !entry.canSave) return

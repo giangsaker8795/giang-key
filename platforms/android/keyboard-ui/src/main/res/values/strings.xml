@@ -58,6 +58,9 @@
     <string name="edit_close">Đóng chỉnh sửa văn bản</string>
     <string name="edit_tab_edit">Chỉnh sửa</string>
     <string name="edit_tab_format">Định dạng</string>
+    <string name="edit_tab_templates">Mẫu nhanh</string>
+    <string name="edit_templates_empty">Chưa ghim mẫu nào. Vào Thiết lập → Gõ tắt, bật Ghim mẫu nhanh cho tối đa 8 mẫu.</string>
+    <string name="edit_templates_hint">Chạm mẫu để chèn ngay. Mẫu nhiều dòng và {con-tro} dùng được.</string>
     <string name="edit_return_abc">Về bàn phím chữ</string>
     <string name="format_bold">In đậm</string>
     <string name="format_italic">In nghiêng</string>

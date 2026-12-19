@@ -4,6 +4,8 @@ import android.view.inputmethod.InputConnection
 import app.funput.funput.ime.editing.composition.CommittedSelectionTracker
 import app.funput.funput.ime.editing.keyevent.KeyEventBufferWriter
 import app.funput.funput.ime.editing.keyevent.KeyEventSinkCaret
+import app.funput.funput.ime.shortcuts.ShortcutTextCommitter
+import app.funput.funput.shortcuts.model.ExpandedShortcutText
 
 /**
  * Applies the engine buffer without exposing host-specific behavior to the engine session.
@@ -40,14 +42,24 @@ internal class CompositionDocumentEditor(
         previous: String,
         replacement: String?,
         boundary: String,
+        cursorOffset: Int? = null,
     ): Boolean = if (mode.usesComposingSpans) {
-        if (replacement != null) connection.commitText(replacement, CursorAfterText)
+        if (replacement != null) {
+            ShortcutTextCommitter.commit(
+                connection,
+                ExpandedShortcutText(replacement, cursorOffset),
+            )
+        }
         else {
             connection.finishComposingText()
             connection.commitText(boundary, CursorAfterText)
         }
     } else if (replacement != null) {
-        replaceBeforeCursor(connection, mode, previous, replacement)
+        val replaced = replaceBeforeCursor(connection, mode, previous, replacement)
+        if (replaced && cursorOffset != null && !mode.writesKeyEvents) {
+            moveCaretLeft(connection, replacement.length - cursorOffset.coerceIn(0, replacement.length))
+        }
+        replaced
     } else {
         replaceBeforeCursor(connection, mode, "", boundary)
     }
@@ -107,6 +119,13 @@ internal class CompositionDocumentEditor(
 
     /** A new input session begins; carets remembered from the last one mean nothing now. */
     fun startInput() = sinkCaret.forget()
+
+    private fun moveCaretLeft(connection: InputConnection, count: Int) {
+        repeat(count.coerceAtLeast(0)) {
+            connection.sendKeyEvent(android.view.KeyEvent(0, 0, android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_DPAD_LEFT, 0))
+            connection.sendKeyEvent(android.view.KeyEvent(0, 0, android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_DPAD_LEFT, 0))
+        }
+    }
 
     private fun replaceBeforeCursor(
         connection: InputConnection,

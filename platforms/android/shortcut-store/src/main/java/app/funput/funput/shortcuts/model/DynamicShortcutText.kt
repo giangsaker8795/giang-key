@@ -13,10 +13,16 @@ import java.time.temporal.TemporalAdjusters
  * {tuan} the ISO week number, {buoi} sáng/chiều/tối, {chao} Chào buổi…,
  * {dautuan} Monday's date, {cuoituan} Sunday's date, and {homqua}/{qua} and
  * {ngaymai}/{mai} shift the date by one day.
+ * {con-tro} marks where the caret lands after expansion; only the first marker counts.
  * {{ngay}} stays literal. An all-uppercase placeholder uppercases its value,
  * so the smart-case VN expansion keeps shouting. Unknown names stay as typed.
  */
+data class ExpandedShortcutText(val text: String, val cursorOffset: Int? = null)
+
 object DynamicShortcutText {
+    const val CursorMarker = "{con-tro}"
+
+    private const val LiteralCursorSentinel = "\uE000con-tro\uE001"
     private val placeholder = Regex("""\{\{([^{}]+)\}\}|\{([^{}]+)\}""")
     private val dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy")
     private val dayMonthFormat = DateTimeFormatter.ofPattern("dd/MM")
@@ -25,15 +31,39 @@ object DynamicShortcutText {
     fun hasPlaceholder(text: String): Boolean =
         placeholder.findAll(text).any { it.groupValues[2].isNotEmpty() && value(it.groupValues[2], null) != null }
 
-    fun expand(text: String, now: LocalDateTime = LocalDateTime.now()): String {
-        if (!text.contains('{')) return text
-        return placeholder.replace(text) { match ->
+    fun expand(text: String, now: LocalDateTime = LocalDateTime.now()): String =
+        expandWithCursor(text, now).text
+
+    fun expandWithCursor(
+        text: String,
+        now: LocalDateTime = LocalDateTime.now(),
+    ): ExpandedShortcutText {
+        if (!text.contains('{')) return ExpandedShortcutText(text)
+        var cursorOffset: Int? = null
+        val expanded = placeholder.replace(text) { match ->
             val literal = match.groupValues[1]
-            if (literal.isNotEmpty()) return@replace "{$literal}"
+            if (literal.isNotEmpty()) {
+                return@replace if (literal.equals("con-tro", ignoreCase = true)) {
+                    LiteralCursorSentinel
+                } else {
+                    "{$literal}"
+                }
+            }
             val name = match.groupValues[2].trim()
+            if (name.equals("con-tro", ignoreCase = true)) return@replace CursorMarker
             val value = value(name, now) ?: return@replace match.value
             if (name == name.uppercase() && name != name.lowercase()) value.uppercase() else value
         }
+        val marker = expanded.indexOf(CursorMarker)
+        if (marker < 0) {
+            return ExpandedShortcutText(expanded.replace(LiteralCursorSentinel, CursorMarker))
+        }
+        cursorOffset = marker
+        return ExpandedShortcutText(
+            expanded.replace(CursorMarker, "")
+                .replace(LiteralCursorSentinel, CursorMarker),
+            cursorOffset,
+        )
     }
 
     private fun value(name: String, now: LocalDateTime?): String? {

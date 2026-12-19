@@ -25,12 +25,13 @@ internal class SpacebarContentRenderer(private val metrics: RenderMetrics) {
         language: KeyboardLanguage,
         customLabel: String? = null,
         logo: SpacebarLogo = SpacebarLogo.Default,
+        customLogoText: String = "",
     ) {
         val centerX = key.bounds.centerX
         val centerY = key.bounds.centerY
         // A panel-search label replaces the logo outright and drops the chevrons with it:
         // there is no language swipe to advertise while searching a panel.
-        val label = customLabel ?: logo.labelFor(language)
+        val label = customLabel ?: logo.labelFor(language, customLogoText)
         if (label != null) {
             val isMark = customLabel == null && logo == SpacebarLogo.G
             labelPaint.color = if (isMark) theme.accentColor else theme.secondaryLabelColor

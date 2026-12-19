@@ -62,6 +62,7 @@ class KeyboardSurfaceView @JvmOverloads constructor(
         get() = render.voiceWave
         set(value) { render.voiceWave = value; geometry.voiceEngaged = value.engaged }
     var spacebarLogo: SpacebarLogo by render::spacebarLogo
+    var spacebarCustomText: String by render::spacebarCustomText
     var placementKeyVisible: Boolean by geometry::placementKeyVisible
     var toolbarArrangement by geometry::arrangement
     var showsNumberRow: Boolean by layoutState::showsNumberRow

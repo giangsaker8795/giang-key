@@ -7,6 +7,7 @@ data class TextShortcut(
     val id: UUID = UUID.randomUUID(),
     val trigger: String = "",
     val expansion: String = "",
+    val pinned: Boolean = false,
 ) {
     /** Stored-data validity: an older file stays readable even if a trigger cannot fire. */
     val isValid: Boolean

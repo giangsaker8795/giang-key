@@ -70,6 +70,14 @@ internal class KeyboardSurfaceRenderController(
             invalidate()
         }
 
+    var spacebarCustomText: String
+        get() = renderer.spacebarCustomText
+        set(value) {
+            if (value == renderer.spacebarCustomText) return
+            renderer.spacebarCustomText = value
+            invalidate()
+        }
+
     /** The user's "Xem trước phím"; the next press draws with it, so nothing needs redrawing now. */
     var keyPreviewsEnabled = true
 

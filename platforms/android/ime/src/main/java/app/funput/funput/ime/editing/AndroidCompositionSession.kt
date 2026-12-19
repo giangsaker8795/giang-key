@@ -86,15 +86,18 @@ internal class AndroidCompositionSession(
         codePoint: Int,
     ): Boolean {
         val previous = composingText
-        val replacement = corrections.atBoundary(previous, engine.processBoundary(codePoint), text)
-            ?.let(DynamicShortcutText::expand)
+        val expanded = corrections.atBoundary(previous, engine.processBoundary(codePoint), text)
+            ?.let(DynamicShortcutText::expandWithCursor)
+        val replacement = expanded?.text
         // Only a space leaves the words either side of it adjacent; the tracker
         // has no other way to know which boundary this was.
         val token = replacement?.removeSuffix(text)?.ifEmpty { null } ?: previous.ifEmpty { null }
         completed = token?.let { it to (codePoint == ' '.code) }
         previousWord.committed(previous, replacement ?: previous + text)
         composingText = ""
-        return documentEditor.commitBoundary(connection, renderMode, previous, replacement, text)
+        return documentEditor.commitBoundary(
+            connection, renderMode, previous, replacement, text, expanded?.cursorOffset,
+        )
     }
 
     private fun updateComposing(

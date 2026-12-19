@@ -57,6 +57,10 @@ internal fun AppearanceRoute(
             onSpacebarLogoSelected = { logo ->
                 scope.launch { settings.spacebarLogoStore.setLogo(logo) }
             },
+            spacebarCustomText = settings.spacebarCustomText,
+            onSpacebarCustomTextChanged = { text ->
+                scope.launch { settings.spacebarLogoStore.setCustomText(text) }
+            },
         ),
         tabBar = tabBar,
     )

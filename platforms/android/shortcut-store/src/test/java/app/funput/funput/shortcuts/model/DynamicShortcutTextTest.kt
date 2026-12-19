@@ -2,6 +2,7 @@ package app.funput.funput.shortcuts.model
 
 import java.time.LocalDateTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -113,5 +114,18 @@ class DynamicShortcutTextTest {
         assertFalse(DynamicShortcutText.hasPlaceholder("{{ngay}}"))
         assertFalse(DynamicShortcutText.hasPlaceholder("{ten}"))
         assertFalse(DynamicShortcutText.hasPlaceholder("việt nam"))
+    }
+
+    @Test fun `cursor marker positions caret in multiline template`() {
+        val expanded = DynamicShortcutText.expandWithCursor(
+            "Chào {con-tro}\nGiảng {ngay}",
+            friday,
+        )
+        assertEquals("Chào \nGiảng 18/12/2026", expanded.text)
+        assertEquals(5, expanded.cursorOffset)
+        assertEquals("{con-tro}", DynamicShortcutText.expand("{{con-tro}}", friday))
+        val repeated = DynamicShortcutText.expandWithCursor("a{con-tro}b{con-tro}c", friday)
+        assertEquals("abc", repeated.text)
+        assertEquals(1, repeated.cursorOffset)
     }
 }

@@ -53,6 +53,8 @@ internal class ImeSettingsController(
         private set
     var spacebarLogo = SpacebarLogoSettings.DefaultLogo
         private set
+    var spacebarCustomText = SpacebarLogoSettings.DefaultCustomText
+        private set
     var toolbarArrangement = ToolbarArrangement.Default
         private set
     var smartGesturesEnabled = SmartGestureSettings.DefaultEnabled
@@ -90,7 +92,10 @@ internal class ImeSettingsController(
         KeyboardThemeSettings(context).selection.collectIn(scope, ::applyThemeSelection)
         KeyboardFeedbackSettings(context).preferences.collectIn(scope, ::applyFeedback)
         NumberRowSettings(context).showsNumberRow.collectIn(scope, ::applyShowsNumberRow)
-        SpacebarLogoSettings(context).logo.collectIn(scope, ::applySpacebarLogo)
+        SpacebarLogoSettings(context).also { settings ->
+            settings.logo.collectIn(scope, ::applySpacebarLogo)
+            settings.customText.collectIn(scope, ::applySpacebarCustomText)
+        }
         ToolbarLayoutSettings(context).preferences.collectIn(scope) { prefs ->
             val next = prefs.toArrangement()
             if (next != toolbarArrangement) { toolbarArrangement = next; onViewSettingsChanged() }
@@ -159,6 +164,11 @@ internal class ImeSettingsController(
     private fun applySpacebarLogo(value: SpacebarLogo) {
         if (value == spacebarLogo) return
         spacebarLogo = value; onViewSettingsChanged()
+    }
+
+    private fun applySpacebarCustomText(value: String) {
+        if (value == spacebarCustomText) return
+        spacebarCustomText = value; onViewSettingsChanged()
     }
 
     private fun applySmartGestures(value: Boolean) {

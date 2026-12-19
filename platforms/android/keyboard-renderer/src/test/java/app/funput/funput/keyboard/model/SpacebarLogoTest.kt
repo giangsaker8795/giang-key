@@ -31,9 +31,28 @@ class SpacebarLogoTest {
     }
 
     @Test
-    fun choicesAreExactlyTheFourOfferedInSettings() {
+    fun customTextIsTrimmedToOneShortLine() {
         assertEquals(
-            listOf(SpacebarLogo.G, SpacebarLogo.GIANG_KEY, SpacebarLogo.LANGUAGE, SpacebarLogo.BLANK),
+            "Giang Pro VN",
+            SpacebarLogo.CUSTOM.labelFor(KeyboardLanguage.VIETNAMESE, "  Giang\nPro   VN  "),
+        )
+        assertNull(SpacebarLogo.CUSTOM.labelFor(KeyboardLanguage.VIETNAMESE, "   "))
+        assertEquals(
+            "123456789012345678901234",
+            SpacebarLogo.sanitizeCustomText("1234567890123456789012345"),
+        )
+    }
+
+    @Test
+    fun choicesAreExactlyTheFiveOfferedInSettings() {
+        assertEquals(
+            listOf(
+                SpacebarLogo.G,
+                SpacebarLogo.GIANG_KEY,
+                SpacebarLogo.LANGUAGE,
+                SpacebarLogo.BLANK,
+                SpacebarLogo.CUSTOM,
+            ),
             SpacebarLogo.entries,
         )
     }

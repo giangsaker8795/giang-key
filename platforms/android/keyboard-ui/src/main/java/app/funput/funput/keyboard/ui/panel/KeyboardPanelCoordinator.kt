@@ -9,6 +9,7 @@ import app.funput.funput.keyboard.ui.KeyboardPanel
 import app.funput.funput.keyboard.ui.KeyboardPanelController
 import app.funput.funput.keyboard.ui.clipboard.ClipboardPanelView
 import app.funput.funput.keyboard.ui.edit.EditPanelView
+import app.funput.funput.keyboard.ui.edit.PinnedShortcutTemplate
 import app.funput.funput.theme.KeyboardTheme
 
 /** Owns panel presentation while the public keyboard view remains the host API. */
@@ -38,6 +39,11 @@ internal class KeyboardPanelCoordinator(
         set(value) {
             field = value
             editPanel?.plainTextApp = value
+        }
+    var pinnedTemplates: List<PinnedShortcutTemplate> = emptyList()
+        set(value) {
+            field = value.take(8)
+            editPanel?.pinnedTemplates = field
         }
     val loadedEmojiPanel: EmojiPanelView? get() = emojiPanel
     val loadedClipboardPanel: ClipboardPanelView? get() = clipboardPanel
@@ -96,6 +102,7 @@ internal class KeyboardPanelCoordinator(
             attachPanel(it)
         }
         panel.plainTextApp = editPlainTextApp
+        panel.pinnedTemplates = pinnedTemplates
         hideEmojiPanel()
         hideClipboardPanel()
         val speechClosed = hideSpeechPanel()

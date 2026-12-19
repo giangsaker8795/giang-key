@@ -11,6 +11,9 @@ import app.funput.funput.ime.shortcuts.ImeShortcutCoordinator
 import app.funput.funput.ime.shortcuts.ImeShortcutSession
 import app.funput.funput.keyboard.model.KeyAction
 import app.funput.funput.keyboard.model.KeyboardLanguage
+import app.funput.funput.ime.shortcuts.ShortcutTextCommitter
+import app.funput.funput.keyboard.ui.edit.PinnedShortcutTemplate
+import app.funput.funput.shortcuts.model.DynamicShortcutText
 import app.funput.funput.shortcuts.model.ShortcutLibrary
 
 /** Routes semantic keyboard actions through composition or direct editor commands. */
@@ -418,10 +421,39 @@ internal class ImeKeyActionHandler(
     }
     fun beginShortcutActivation() = shortcutCoordinator.beginActivation()
 
+    private var shortcutLibrary = ShortcutLibrary(isEnabled = false)
+    var onShortcutsReceived: (() -> Unit)? = null
+
+    val pinnedShortcutTemplates: List<PinnedShortcutTemplate>
+        get() = if (!mode.shortcutsAllowed || !shortcutLibrary.isEnabled) {
+            emptyList()
+        } else {
+            shortcutLibrary.pinnedEntries.map {
+                PinnedShortcutTemplate(it.trigger, it.expansion)
+            }
+        }
+
     fun receiveShortcuts(library: ShortcutLibrary) {
+        shortcutLibrary = library
         val snapshot = if (mode.shortcutsAllowed) library else ShortcutLibrary(isEnabled = false)
         shortcutCoordinator.receive(snapshot)
         composition.setEnabled(usesVietnameseComposition)
+        onShortcutsReceived?.invoke()
+    }
+
+    /** Inserts a pinned quick template; refused where shortcuts are refused. */
+    fun insertPinnedShortcut(template: PinnedShortcutTemplate): Boolean {
+        if (!mode.shortcutsAllowed || !shortcutLibrary.isEnabled) return false
+        if (shortcutLibrary.pinnedEntries.none {
+                it.trigger == template.trigger && it.expansion == template.expansion
+            }
+        ) return false
+        finish()
+        val current = connection() ?: return false
+        return ShortcutTextCommitter.commit(
+            current,
+            DynamicShortcutText.expandWithCursor(template.expansion),
+        )
     }
 
     /** Mirrors `onUpdateSelection`: the composing bounds are -1 when the editor has no region. */

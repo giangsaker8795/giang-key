@@ -48,6 +48,7 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
 
     /** The spacebar centre logo picked in Settings; read on every frame, never cached in a layout. */
     var spacebarLogo: SpacebarLogo = SpacebarLogo.Default
+    var spacebarCustomText: String = ""
 
     // Reused for every faded layer instead of allocating a RectF per key per frame.
     private val fadedBounds = RectF()
@@ -124,7 +125,7 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
         val clipboardOfferActive = clipboardHint != null
         fun drawKey(key: ResolvedKey) = keyRenderer.draw(
             canvas, key, theme, pressedKeys.isPressed(key.spec.id), shiftState, language,
-            enterAction, clipboardOfferActive, spacebarLogo,
+            enterAction, clipboardOfferActive, spacebarLogo, spacebarCustomText,
         )
         // Toolbar icons the wave pushes away fade and slide right as it leaves the mic;
         // the microphone itself stays put — the wave is part of its own toolbar row.

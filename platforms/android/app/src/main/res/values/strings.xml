@@ -263,6 +263,9 @@
     <string name="appearance_spacebar_logo_giang_key">Giang Key</string>
     <string name="appearance_spacebar_logo_language">Tiếng Việt</string>
     <string name="appearance_spacebar_logo_blank">Trống</string>
+    <string name="appearance_spacebar_logo_custom">Tự nhập</string>
+    <string name="appearance_spacebar_logo_custom_label">Chữ trên phím cách (tối đa 24 ký tự)</string>
+    <string name="appearance_spacebar_logo_custom_placeholder">Ví dụ: Giang.Pro.VN</string>
     <string name="nav_news">Tin tức</string>
     <string name="nav_me">Tôi</string>
     <string name="about_version">Phiên bản %1$s</string>
@@ -296,7 +299,7 @@
     <string name="shortcuts_add">Thêm gõ tắt</string>
     <string name="shortcuts_enabled">Bật gõ tắt</string>
     <string name="shortcuts_enabled_summary">Gõ chữ tắt rồi dấu cách hoặc dấu câu để thay bằng nội dung đầy đủ.</string>
-    <string name="shortcuts_dynamic_hint">Chèn ngày giờ tự động trong nội dung: {ngay} {ngaythang} {gio} {gio12} {buoi} {chao} {ngaygio} {thu} {thang} {nam} {tuan} {dautuan} {cuoituan} {homqua} {qua} {ngaymai} {mai}. Gõ {{ngay}} để giữ nguyên chữ.</string>
+    <string name="shortcuts_dynamic_hint">Chèn ngày giờ tự động trong nội dung: {ngay} {ngaythang} {gio} {gio12} {buoi} {chao} {ngaygio} {thu} {thang} {nam} {tuan} {dautuan} {cuoituan} {homqua} {qua} {ngaymai} {mai}. Đặt {con-tro} để con trỏ đứng đúng chỗ sau khi bung. Gõ {{ngay}} để giữ nguyên chữ.</string>
     <string name="shortcuts_reopen_hint">Thay đổi có hiệu lực khi mở lại bàn phím Giang Key.</string>
     <string name="shortcuts_search">Tìm chữ tắt hoặc nội dung</string>
     <string name="shortcuts_clear_search">Xoá tìm kiếm</string>
@@ -339,6 +342,10 @@
     <string name="shortcuts_sort_alphabetically">Sắp xếp từ A đến Z</string>
     <string name="shortcuts_sort_alphabetically_summary">Xếp danh sách theo chữ tắt thay vì thứ tự đã thêm.</string>
     <string name="shortcuts_duplicate_entry">Nhân bản gõ tắt</string>
+    <string name="shortcuts_pinned">Ghim mẫu nhanh</string>
+    <string name="shortcuts_pinned_summary">Tối đa 8 mẫu. Mẫu ghim nằm đầu danh sách và trong tab Mẫu nhanh của Chỉnh sửa văn bản, chạm là chèn.</string>
+    <string name="shortcuts_pinned_full">Đã ghim đủ 8 mẫu. Bỏ ghim 1 mẫu khác trước.</string>
+    <string name="shortcuts_pinned_badge">📌 %1$s</string>
     <string name="shortcuts_preview">Xem trước: %1$s → %2$s</string>
     <string name="shortcuts_case_variant">Đã có “%1$s” chỉ khác hoa/thường. Cả 2 vẫn dùng được, mỗi chữ tắt khớp đúng cách gõ của nó.</string>
     <string name="shortcuts_invalid_summary">Chữ tắt này không bao giờ mở rộng, hãy sửa lại. Nội dung: %1$s</string>

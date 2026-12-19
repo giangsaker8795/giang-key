@@ -47,6 +47,7 @@ internal class FunputPanelFactory(
         hapticsEnabled = haptics()
         soundsEnabled = sounds()
         onAction = callbacks::dispatchEditAction
+        onPinnedTemplate = callbacks::dispatchPinnedShortcut
         onReturn = showLetters
     }
 }

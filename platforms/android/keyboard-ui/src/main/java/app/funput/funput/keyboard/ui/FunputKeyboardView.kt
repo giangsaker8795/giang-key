@@ -18,6 +18,7 @@ import app.funput.funput.keyboard.placement.KeyboardPlacementPreferences
 import app.funput.funput.keyboard.suggestion.SuggestionChip
 import app.funput.funput.keyboard.ui.clipboard.KeyboardClipboardEntry
 import app.funput.funput.keyboard.ui.host.KeyboardHostMeasure
+import app.funput.funput.keyboard.ui.edit.PinnedShortcutTemplate
 import app.funput.funput.keyboard.ui.host.bindKeyboardToolbar
 import app.funput.funput.keyboard.ui.localtext.LocalTextFields
 import app.funput.funput.keyboard.ui.panel.FunputPanelFactory
@@ -64,6 +65,7 @@ class FunputKeyboardView @JvmOverloads constructor(
     )
     val activePanel: KeyboardPanel get() = panelCoordinator.activePanel
     var editPlainTextApp: Boolean by panelCoordinator::editPlainTextApp
+    var pinnedShortcutTemplates: List<PinnedShortcutTemplate> by panelCoordinator::pinnedTemplates
     var shiftState: ShiftState by keyboardSurface::shiftState
     var inputMethod: KeyboardInputMethod by keyboardSurface::inputMethod
     var editorMode: KeyboardEditorMode get() = keyboardSurface.editorMode
@@ -81,6 +83,7 @@ class FunputKeyboardView @JvmOverloads constructor(
     var toolbarArrangement by keyboardSurface::toolbarArrangement
     var showsNumberRow: Boolean by keyboardSurface::showsNumberRow
     var spacebarLogo: SpacebarLogo by keyboardSurface::spacebarLogo
+    var spacebarCustomText: String by keyboardSurface::spacebarCustomText
     var suggestionBarEnabled: Boolean
         get() = keyboardSurface.suggestionBarEnabled
         set(value) {

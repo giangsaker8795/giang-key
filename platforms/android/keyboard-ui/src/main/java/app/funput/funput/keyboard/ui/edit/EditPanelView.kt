@@ -58,6 +58,8 @@ import app.funput.funput.theme.KeyboardTheme
  */
 internal class EditPanelView(context: Context) : KeyboardPanelComposeView(context) {
     var onAction: (KeyboardEditAction) -> Unit = {}
+    var onPinnedTemplate: (PinnedShortcutTemplate) -> Unit = {}
+    var pinnedTemplates by mutableStateOf<List<PinnedShortcutTemplate>>(emptyList())
     var onReturn: () -> Unit = {}
     var hapticsEnabled: Boolean
         get() = isHapticFeedbackEnabled
@@ -127,8 +129,15 @@ internal class EditPanelView(context: Context) : KeyboardPanelComposeView(contex
                     stringResource(R.string.edit_tab_format), Modifier.weight(1f),
                     active = tab == 1, toggle = true,
                 ) { feedback(); tab = 1 }
+                Key(
+                    colors, stringResource(R.string.edit_tab_templates),
+                    stringResource(R.string.edit_tab_templates), Modifier.weight(1f),
+                    active = tab == 2, toggle = true,
+                ) { feedback(); tab = 2 }
             }
-            if (tab == 1) {
+            if (tab == 2) {
+                TemplatesContent(colors, Modifier.fillMaxWidth().weight(1f))
+            } else if (tab == 1) {
                 FormatContent(colors, Modifier.fillMaxWidth().weight(1f))
             } else Row(
                 Modifier.fillMaxWidth().weight(1f),
@@ -210,6 +219,41 @@ internal class EditPanelView(context: Context) : KeyboardPanelComposeView(contex
                         }
                     }
                 }
+            }
+        }
+    }
+
+    /** Pinned quick templates: tap to insert, max 8 from Settings → Gõ tắt. */
+    @Composable
+    private fun TemplatesContent(colors: KeyboardPanelPalette, modifier: Modifier) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (pinnedTemplates.isEmpty()) {
+                BasicText(
+                    stringResource(R.string.edit_templates_empty),
+                    style = TextStyle(Color(colors.readable(colors.secondaryLabel)), 13.sp),
+                )
+            } else {
+                pinnedTemplates.take(8).chunked(2).forEach { rowTemplates ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        rowTemplates.forEach { template ->
+                            Key(
+                                colors,
+                                "📌 " + template.trigger,
+                                template.expansion.replace('\n', ' '),
+                                Modifier.weight(1f),
+                            ) {
+                                feedback()
+                                onPinnedTemplate(template)
+                            }
+                        }
+                        if (rowTemplates.size == 1) Box(Modifier.weight(1f)) {}
+                    }
+                }
+                BasicText(
+                    stringResource(R.string.edit_templates_hint),
+                    style = TextStyle(Color(colors.readable(colors.secondaryLabel)), 11.5.sp),
+                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }

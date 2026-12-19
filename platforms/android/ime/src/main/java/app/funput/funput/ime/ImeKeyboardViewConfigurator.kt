@@ -41,6 +41,7 @@ internal fun FunputKeyboardView.applyImeState(
         toolbarArrangement = settings.toolbarArrangement,
     )
     spacebarLogo = settings.spacebarLogo
+    spacebarCustomText = settings.spacebarCustomText
 }
 
 internal fun FunputKeyboardView.configureForEditor(

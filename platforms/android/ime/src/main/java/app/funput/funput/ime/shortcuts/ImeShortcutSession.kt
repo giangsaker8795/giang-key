@@ -5,6 +5,7 @@ import app.funput.funput.ime.editing.composition.CompositionBoundary
 import app.funput.funput.ime.editing.composition.singleCodePointOrNull
 import app.funput.funput.ime.nativebridge.VietnameseEngine
 import app.funput.funput.shortcuts.model.DynamicShortcutText
+import app.funput.funput.shortcuts.model.ExpandedShortcutText
 import app.funput.funput.shortcuts.model.ShortcutLibrary
 
 /** Owns the shortcut snapshot installed in one active input session. */
@@ -38,7 +39,7 @@ internal class ImeShortcutSession(private val engine: VietnameseEngine) {
             return connection.commitText(text, CursorAfterText).let { false }
         }
         val previous = directWord
-        val replacement = engine.processBoundary(codePoint)?.let(DynamicShortcutText::expand)
+        val replacement = engine.processBoundary(codePoint)?.let(DynamicShortcutText::expandWithCursor)
         directWord = ""
         val expanded = replacement != null && replaceSafely(connection, previous, replacement)
         if (!expanded) {
@@ -75,7 +76,7 @@ internal class ImeShortcutSession(private val engine: VietnameseEngine) {
     private fun replaceSafely(
         connection: InputConnection,
         previous: String,
-        replacement: String,
+        replacement: ExpandedShortcutText,
     ): Boolean {
         if (previous.isEmpty() || !connection.getSelectedText(0).isNullOrEmpty()) return false
         val context = connection.getTextBeforeCursor(previous.length, 0)?.toString() ?: return false
@@ -83,7 +84,7 @@ internal class ImeShortcutSession(private val engine: VietnameseEngine) {
         connection.beginBatchEdit()
         return try {
             if (!connection.deleteSurroundingText(previous.length, 0)) return false
-            if (connection.commitText(replacement, CursorAfterText)) return true
+            if (ShortcutTextCommitter.commit(connection, replacement)) return true
             connection.commitText(previous, CursorAfterText)
             false
         } finally {
