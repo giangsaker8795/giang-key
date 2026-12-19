@@ -53,10 +53,10 @@ class ClipboardAndFeedbackTest {
             }
         }
 
-        compose.onNodeWithText("CLIPBOARD").assertExists()
+        compose.onNodeWithText("BỘ NHỚ TẠM").assertExists()
         compose.onNodeWithText("1 ngày").assertExists()
         compose.onNodeWithText("Lưu mọi nội dung sao chép").performClick()
-        compose.onNodeWithText("Lưu lịch sử bảng nhớ tạm").performClick()
+        compose.onNodeWithText("Lưu lịch sử bộ nhớ tạm").performClick()
         compose.onNodeWithText("Tự xoá sau").performClick()
 
         assertTrue(capture)
@@ -81,7 +81,7 @@ class ClipboardAndFeedbackTest {
             }
         }
 
-        compose.onNodeWithText("Lưu lịch sử bảng nhớ tạm").assertIsDisplayed()
+        compose.onNodeWithText("Lưu lịch sử bộ nhớ tạm").assertIsDisplayed()
         compose.onNodeWithText("1 tuần").assertIsDisplayed()
     }
 

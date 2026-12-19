@@ -63,7 +63,7 @@ class DataSectionTest {
     fun `confirming the clipboard clear dispatches once`() {
         show()
 
-        compose.onNodeWithText("Lịch sử bảng nhớ tạm").performClick()
+        compose.onNodeWithText("Lịch sử bộ nhớ tạm").performClick()
         compose.onNodeWithText("Xoá tất cả").performClick()
 
         assertEquals(1, clears)

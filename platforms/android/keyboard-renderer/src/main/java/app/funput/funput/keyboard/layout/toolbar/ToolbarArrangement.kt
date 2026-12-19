@@ -24,11 +24,11 @@ data class ToolbarArrangement(
             } else if (slot == ToolbarSlot.EDIT) {
                 // Restored edit key sits beside clipboard/emoji on whichever side
                 // they live, never outside the outermost key.
-                val leadAt = nextLeading.indexOfFirst { it == ToolbarSlot.CLIPBOARD || it == ToolbarSlot.EMOJI }
+                val leadAt = nextLeading.indexOfLast { it == ToolbarSlot.CLIPBOARD || it == ToolbarSlot.EMOJI }
                 val trailAt = nextTrailing.indexOfFirst { it == ToolbarSlot.CLIPBOARD || it == ToolbarSlot.EMOJI }
                 when {
                     trailAt >= 0 -> nextTrailing.add(trailAt, slot)
-                    leadAt >= 0 -> nextLeading.add(leadAt, slot)
+                    leadAt >= 0 -> nextLeading.add(leadAt + 1, slot)
                     else -> nextTrailing += slot
                 }
             } else {

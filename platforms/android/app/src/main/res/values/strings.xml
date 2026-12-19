@@ -232,12 +232,12 @@
     <string name="settings_data_export_summary">Cài đặt, gõ tắt, giao diện và âm phím thành 1 file để giữ hoặc chuyển máy.</string>
     <string name="settings_data_import_title">Nhập cấu hình</string>
     <string name="settings_data_import_summary">Khôi phục từ file đã xuất, không cần sao lưu Google.</string>
-    <string name="settings_data_backup_footer">File xuất không chứa lịch sử bảng nhớ tạm và từ đã học; 2 phần đó luôn ở lại máy này.</string>
+    <string name="settings_data_backup_footer">File xuất không chứa lịch sử bộ nhớ tạm và từ đã học; 2 phần đó luôn ở lại máy này.</string>
     <string name="settings_data_export_done_title">Đã xuất cấu hình</string>
     <string name="settings_data_export_done_body">Đã ghi %1$d mục vào file. Giữ file này ở nơi an toàn để khôi phục khi đổi máy.</string>
     <string name="settings_data_export_failed_title">Xuất cấu hình không thành</string>
     <string name="settings_data_import_confirm_title">Nhập cấu hình này?</string>
-    <string name="settings_data_import_confirm_body">File xuất lúc %1$s từ Giang Key %2$s. Cài đặt, gõ tắt, giao diện và âm phím hiện tại sẽ bị thay bằng nội dung trong file. Lịch sử bảng nhớ tạm và từ đã học không bị đụng tới.</string>
+    <string name="settings_data_import_confirm_body">File xuất lúc %1$s từ Giang Key %2$s. Cài đặt, gõ tắt, giao diện và âm phím hiện tại sẽ bị thay bằng nội dung trong file. Lịch sử bộ nhớ tạm và từ đã học không bị đụng tới.</string>
     <string name="settings_data_import_confirm">Nhập và thay thế</string>
     <string name="settings_data_import_done_title">Đã nhập cấu hình</string>
     <string name="settings_data_import_done_body">Đã khôi phục %1$d mục. Khởi động lại Giang Key để áp dụng đầy đủ.</string>

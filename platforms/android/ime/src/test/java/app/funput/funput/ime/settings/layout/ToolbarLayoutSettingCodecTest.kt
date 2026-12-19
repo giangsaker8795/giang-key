@@ -9,7 +9,7 @@ class ToolbarLayoutSettingCodecTest {
     fun `round trip preserves ordered sides`() {
         val prefs = ToolbarLayoutPreferences(
             leading = listOf(ToolbarSlot.EMOJI, ToolbarSlot.MICROPHONE),
-            trailing = listOf(ToolbarSlot.PLACEMENT, ToolbarSlot.CLIPBOARD),
+            trailing = listOf(ToolbarSlot.PLACEMENT, ToolbarSlot.EDIT, ToolbarSlot.CLIPBOARD),
         )
         val decoded = ToolbarLayoutSettingCodec.decode(
             ToolbarLayoutSettingCodec.encode(prefs.leading),

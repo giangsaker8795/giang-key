@@ -52,7 +52,11 @@ class ImeClipboardHistoryControllerTest {
         assertFalse(fixture.controller.state.value.available)
         prefs.value = ClipboardPreferences.Default.copy(enabled = false)
         fixture.controller.start(KeyboardEditorMode.TEXT)
-        assertFalse(fixture.controller.state.value.available)
+        // Icon stays on the toolbar while off (Giang, 2026-12-19): available for
+        // the explanation panel, but disabled and exposing no history entries.
+        assertTrue(fixture.controller.state.value.available)
+        assertFalse(fixture.controller.state.value.enabled)
+        assertTrue(fixture.controller.state.value.entries.isEmpty())
         fixture.close()
     }
 
