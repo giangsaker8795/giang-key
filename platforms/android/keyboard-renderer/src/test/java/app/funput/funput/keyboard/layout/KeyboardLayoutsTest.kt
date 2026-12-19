@@ -83,7 +83,7 @@ class KeyboardLayoutsTest {
             val space = actionKeys.first { key -> key.id == "space" }
 
             assertTrue(actionKeys.none { key -> key.role == KeyRole.EMOJI })
-            assertEquals(KeySwipeAction.TOGGLE_LANGUAGE, space.horizontalSwipeAction)
+            assertEquals(null, space.horizontalSwipeAction) // swipe moves caret; language on comma hold
             assertEquals("Tiếng Việt", space.label)
             assertEquals(5.8f, space.widthWeight)
         }

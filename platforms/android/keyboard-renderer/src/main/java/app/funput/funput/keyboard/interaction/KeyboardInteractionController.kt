@@ -48,6 +48,7 @@ internal class KeyboardInteractionController(
         actionDispatcher, { cancel(); onPointersCancelled() },
         { utilities.dispatch(KeyboardUtilityAction.PLACEMENT) },
         { utilities.dispatch(KeyboardUtilityAction.SETTINGS) },
+        { setLanguage(language.toggled()); actionDispatcher.toggleLanguage(language) },
     )
     private val backspaceRepeat = BackspaceRepeatController(
         schedule = schedule, cancel = cancel,

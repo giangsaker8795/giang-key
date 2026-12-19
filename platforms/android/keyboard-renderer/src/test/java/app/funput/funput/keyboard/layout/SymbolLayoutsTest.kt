@@ -78,7 +78,7 @@ class SymbolLayoutsTest {
         assertEquals(KeyRole.EMOJI, bar.emojiKey.role)
         assertFalse(bar.suggestionsEnabled)
         val space = layout.rows.last().keys.first { it.role == KeyRole.SPACE }
-        assertEquals(KeySwipeAction.TOGGLE_LANGUAGE, space.horizontalSwipeAction)
+        assertEquals(null, space.horizontalSwipeAction) // swipe moves caret; language on comma hold
     }
 
     @Test

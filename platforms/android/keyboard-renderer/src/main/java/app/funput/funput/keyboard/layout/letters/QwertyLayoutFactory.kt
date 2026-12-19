@@ -3,7 +3,6 @@ package app.funput.funput.keyboard.layout.letters
 import app.funput.funput.keyboard.KeyboardFeatures
 import app.funput.funput.keyboard.model.KeyRole
 import app.funput.funput.keyboard.model.KeySpec
-import app.funput.funput.keyboard.model.KeySwipeAction
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.model.KeyboardLayout
 import app.funput.funput.keyboard.model.KeyboardRow
@@ -40,8 +39,7 @@ internal fun standardSpaceKey(widthWeight: Float = 5.8f) = KeySpec(
     label = "Tiếng Việt",
     role = KeyRole.SPACE,
     widthWeight = widthWeight,
-    accessibilityLabel = "Dấu cách. Vuốt để đổi Tiếng Việt và Tiếng Anh",
-    horizontalSwipeAction = KeySwipeAction.TOGGLE_LANGUAGE,
+    accessibilityLabel = "Dấu cách. Vuốt để di chuyển con trỏ",
 )
 
 internal fun asciiSpaceKey(widthWeight: Float) = KeySpec(

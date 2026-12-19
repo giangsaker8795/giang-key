@@ -50,6 +50,8 @@ internal fun PanelHeader(
     title: String,
     subtitle: String,
     icon: @Composable (Color) -> Unit,
+    onIconClick: (() -> Unit)? = null,
+    iconDescription: String? = null,
     trailing: @Composable () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -57,7 +59,19 @@ internal fun PanelHeader(
         Box(
             Modifier.size(36.dp)
                 .background(Color(palette.accent).copy(alpha = 0.16f), shape)
-                .border(1.dp, Color(palette.accent).copy(alpha = 0.45f), shape),
+                .border(1.dp, Color(palette.accent).copy(alpha = 0.45f), shape)
+                .then(
+                    if (onIconClick != null) {
+                        Modifier
+                            .semantics {
+                                contentDescription = iconDescription ?: ""
+                                role = Role.Button
+                            }
+                            .clickable(onClick = onIconClick)
+                    } else {
+                        Modifier
+                    },
+                ),
             contentAlignment = Alignment.Center,
         ) { icon(Color(palette.readable(palette.accent, 3.0))) }
         Column(Modifier.padding(start = 10.dp).weight(1f)) {

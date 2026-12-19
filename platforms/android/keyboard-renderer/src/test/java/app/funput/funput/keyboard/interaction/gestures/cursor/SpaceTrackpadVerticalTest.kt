@@ -4,7 +4,6 @@ import app.funput.funput.keyboard.interaction.gestures.GestureControllerSubject
 import app.funput.funput.keyboard.model.KeyAction
 import app.funput.funput.keyboard.model.KeyRole
 import app.funput.funput.keyboard.model.KeySpec
-import app.funput.funput.keyboard.model.KeySwipeAction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -19,7 +18,6 @@ class SpaceTrackpadVerticalTest {
         id = "space",
         label = "Tiếng Việt",
         role = KeyRole.SPACE,
-        horizontalSwipeAction = KeySwipeAction.TOGGLE_LANGUAGE,
     )
 
     @Test
@@ -61,16 +59,13 @@ class SpaceTrackpadVerticalTest {
     }
 
     @Test
-    fun aQuickUpwardFlickIsNotATrackpadDrag() {
+    fun aQuickUpwardSwipeMovesTheCaretWithoutHolding() {
         val subject = GestureControllerSubject()
         subject.begin(space)
         subject.move(space, 120f, GestureControllerSubject.RestY - 3 * LineStep)
 
-        // Wandering before the hold fires cancels it outright. That is what keeps a flick from
-        // becoming a caret pan a moment later, and it is why there is no timer left to fire.
-        assertFalse(subject.scheduler.hasPending(after = HoldMillis))
-        subject.move(space, 120f, GestureControllerSubject.RestY - 4 * LineStep)
-        assertFalse(subject.actions.any { it is KeyAction.MoveCursor })
+        // Giang 2026-12-19: direct spacebar swipe pans the caret, no hold first.
+        assertTrue(subject.actions.any { it is KeyAction.MoveCursor })
     }
 
     private companion object {

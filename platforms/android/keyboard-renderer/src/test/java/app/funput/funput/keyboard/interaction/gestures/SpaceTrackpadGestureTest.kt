@@ -4,7 +4,6 @@ import app.funput.funput.keyboard.KeyboardHapticType
 import app.funput.funput.keyboard.model.KeyAction
 import app.funput.funput.keyboard.model.KeyRole
 import app.funput.funput.keyboard.model.KeySpec
-import app.funput.funput.keyboard.model.KeySwipeAction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -15,18 +14,18 @@ class SpaceTrackpadGestureTest {
         id = "space",
         label = "Tiếng Việt",
         role = KeyRole.SPACE,
-        horizontalSwipeAction = KeySwipeAction.TOGGLE_LANGUAGE,
     )
 
     @Test
-    fun aQuickSwipeStillTogglesTheLanguage() {
+    fun aQuickSwipeMovesTheCaretWithoutHolding() {
         val subject = subject()
         subject.begin(space)
         subject.move(space, 180f)
         subject.release(space, 180f)
 
-        assertTrue(subject.actions.any { it is KeyAction.ToggleLanguage })
-        assertFalse(subject.actions.any { it is KeyAction.MoveCursor })
+        assertTrue(subject.actions.any { it is KeyAction.MoveCursor })
+        assertFalse(subject.actions.any { it is KeyAction.ToggleLanguage })
+        assertFalse(subject.actions.any { it == KeyAction.Space })
     }
 
     @Test
@@ -53,14 +52,14 @@ class SpaceTrackpadGestureTest {
     }
 
     @Test
-    fun withSmartGesturesOffTheSpacebarSwipesAsBefore() {
+    fun withSmartGesturesOffASpaceSwipeDoesNotMoveTheCaret() {
         val subject = subject()
         subject.controller.areSmartGesturesEnabled = false
         subject.begin(space)
         subject.move(space, 145f)
         subject.release(space, 145f)
 
-        assertTrue(subject.actions.any { it is KeyAction.ToggleLanguage })
+        assertFalse(subject.actions.any { it is KeyAction.ToggleLanguage })
         assertFalse(subject.actions.any { it is KeyAction.MoveCursor })
     }
 

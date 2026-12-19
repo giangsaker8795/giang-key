@@ -60,4 +60,23 @@
     <string name="edit_subtitle">Di chuyển · chọn · sao chép</string>
     <string name="edit_hint">Bật Chọn rồi dùng mũi tên</string>
     <string name="edit_close">Đóng chỉnh sửa văn bản</string>
+    <string name="edit_tab_edit">Chỉnh sửa</string>
+    <string name="edit_tab_format">Định dạng</string>
+    <string name="edit_return_abc">Về bàn phím chữ</string>
+    <string name="format_bold">In đậm</string>
+    <string name="format_italic">In nghiêng</string>
+    <string name="format_underline">Gạch chân</string>
+    <string name="format_strikethrough">Gạch ngang</string>
+    <string name="format_size_up">Tăng cỡ chữ</string>
+    <string name="format_size_down">Giảm cỡ chữ</string>
+    <string name="format_clear">Xoá định dạng</string>
+    <string name="format_align_left">Căn trái</string>
+    <string name="format_align_center">Căn giữa</string>
+    <string name="format_align_right">Căn phải</string>
+    <string name="format_bullet">Danh sách</string>
+    <string name="format_quote">Trích dẫn</string>
+    <string name="format_uppercase">Viết HOA</string>
+    <string name="format_color">Màu chữ</string>
+    <string name="format_plain_app">App này không nhận định dạng, chỉ dùng Danh sách, Trích dẫn, HOA</string>
+    <string name="format_hint">Chọn chữ trước, rồi chạm định dạng</string>
 </resources>

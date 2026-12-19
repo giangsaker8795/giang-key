@@ -32,6 +32,13 @@ internal class KeyboardPanelCoordinator(
     private var editPanel: EditPanelView? = null
 
     val activePanel: KeyboardPanel get() = state.activePanel
+
+    /** Plain-text target app (Facebook/Zalo/...): format tab dims span actions. */
+    var editPlainTextApp: Boolean = false
+        set(value) {
+            field = value
+            editPanel?.plainTextApp = value
+        }
     val loadedEmojiPanel: EmojiPanelView? get() = emojiPanel
     val loadedClipboardPanel: ClipboardPanelView? get() = clipboardPanel
 
@@ -88,6 +95,7 @@ internal class KeyboardPanelCoordinator(
             editPanel = it
             attachPanel(it)
         }
+        panel.plainTextApp = editPlainTextApp
         hideEmojiPanel()
         hideClipboardPanel()
         val speechClosed = hideSpeechPanel()

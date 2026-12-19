@@ -8,7 +8,6 @@ import app.funput.funput.keyboard.layout.rows.TopNumberRowMode
 import app.funput.funput.keyboard.layout.rows.topNumberRow
 import app.funput.funput.keyboard.model.KeyRole
 import app.funput.funput.keyboard.model.KeySpec
-import app.funput.funput.keyboard.model.KeySwipeAction
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.model.KeyboardLayout
 import app.funput.funput.keyboard.model.KeyboardRow
@@ -107,8 +106,7 @@ internal object SymbolLayouts {
         label = if (secure) "Tiếng Anh" else "Tiếng Việt",
         role = KeyRole.SPACE,
         widthWeight = 5.8f,
-        accessibilityLabel = if (secure) "Dấu cách" else "Dấu cách. Vuốt để đổi ngôn ngữ",
-        horizontalSwipeAction = KeySwipeAction.TOGGLE_LANGUAGE.takeUnless { secure },
+        accessibilityLabel = if (secure) "Dấu cách" else "Dấu cách. Vuốt để di chuyển con trỏ",
     )
 
     private fun symbolKey(page: String, row: Int, index: Int, label: String) = KeySpec(

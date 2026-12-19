@@ -41,13 +41,15 @@ internal class SmartGestureSession(
      * Distance is measured in any direction, not just sideways: an upward drag is how the caret
      * reaches the line above, and it has no other meaning on the spacebar.
      */
+    // Giang 2026-12-19: a direct spacebar swipe moves the caret, no hold first.
+    // Language switching moved to the comma long-press palette.
     fun trackpadReady(): Boolean =
-        smartGestures && holdArmed && trackpad == null &&
+        smartGestures && trackpad == null &&
             hypot(translationX, translationY) >= trackpadActivationPx
 
     companion object {
         const val TapSlopDp = 16f
-        const val TrackpadActivationDp = 10f
+        const val TrackpadActivationDp = 18f
         const val CaretStepDp = 10f
         const val CaretLineStepDp = 24f
         const val WordActivationDp = 16f

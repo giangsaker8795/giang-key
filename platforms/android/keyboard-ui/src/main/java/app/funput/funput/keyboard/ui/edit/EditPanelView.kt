@@ -30,7 +30,10 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,7 +45,6 @@ import app.funput.funput.keyboard.ui.panel.EditCursorGlyph
 import app.funput.funput.keyboard.ui.panel.KeyboardPanelComposeView
 import app.funput.funput.keyboard.ui.panel.KeyboardPanelPalette
 import app.funput.funput.keyboard.ui.panel.LineEdgeGlyph
-import app.funput.funput.keyboard.ui.panel.PanelBottomBar
 import app.funput.funput.keyboard.ui.panel.PanelCloseButton
 import app.funput.funput.keyboard.ui.panel.PanelHeader
 import app.funput.funput.theme.KeyboardTheme
@@ -65,6 +67,10 @@ internal class EditPanelView(context: Context) : KeyboardPanelComposeView(contex
         set(value) { isSoundEffectsEnabled = value }
     private var palette by mutableStateOf<KeyboardPanelPalette?>(null)
     private var selecting by mutableStateOf(false)
+    private var tab by mutableStateOf(0)
+
+    /** True in Facebook/Zalo/Messenger-like apps that drop text spans. */
+    var plainTextApp by mutableStateOf(false)
 
     init { setContent { Content() } }
 
@@ -76,7 +82,7 @@ internal class EditPanelView(context: Context) : KeyboardPanelComposeView(contex
         )
     }
 
-    fun reset() { selecting = false }
+    fun reset() { selecting = false; tab = 0 }
 
     private fun act(action: KeyboardEditAction) {
         feedback()
@@ -100,12 +106,31 @@ internal class EditPanelView(context: Context) : KeyboardPanelComposeView(contex
                 stringResource(R.string.edit_title),
                 stringResource(R.string.edit_subtitle),
                 icon = { color -> EditCursorGlyph(color) },
+                onIconClick = { feedback(); onReturn() },
+                iconDescription = stringResource(R.string.edit_return_abc),
             ) {
                 PanelCloseButton(colors, stringResource(R.string.edit_close)) {
                     feedback(); onReturn()
                 }
             }
             Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Key(
+                    colors, stringResource(R.string.edit_tab_edit),
+                    stringResource(R.string.edit_tab_edit), Modifier.weight(1f),
+                    active = tab == 0, toggle = true,
+                ) { feedback(); tab = 0 }
+                Key(
+                    colors, stringResource(R.string.edit_tab_format),
+                    stringResource(R.string.edit_tab_format), Modifier.weight(1f),
+                    active = tab == 1, toggle = true,
+                ) { feedback(); tab = 1 }
+            }
+            if (tab == 1) {
+                FormatContent(colors, Modifier.fillMaxWidth().weight(1f))
+            } else Row(
                 Modifier.fillMaxWidth().weight(1f),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -186,11 +211,93 @@ internal class EditPanelView(context: Context) : KeyboardPanelComposeView(contex
                     }
                 }
             }
-            PanelBottomBar(
-                colors,
-                stringResource(R.string.clipboard_return),
-                stringResource(R.string.edit_hint),
-                { feedback(); onReturn() },
+        }
+    }
+
+    /** Format tab: span formatting for rich-text apps, plain-text tools everywhere. */
+    @Composable
+    private fun FormatContent(colors: KeyboardPanelPalette, modifier: Modifier) {
+        val rich = !plainTextApp
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Key(colors, "B", stringResource(R.string.format_bold), Modifier.weight(1f),
+                    enabled = rich) { act(KeyboardEditAction.BOLD) }
+                Key(colors, "I", stringResource(R.string.format_italic), Modifier.weight(1f),
+                    enabled = rich, fontStyle = FontStyle.Italic) { act(KeyboardEditAction.ITALIC) }
+                Key(colors, "U", stringResource(R.string.format_underline), Modifier.weight(1f),
+                    enabled = rich, textDecoration = TextDecoration.Underline) {
+                    act(KeyboardEditAction.UNDERLINE)
+                }
+                Key(colors, "S", stringResource(R.string.format_strikethrough), Modifier.weight(1f),
+                    enabled = rich, textDecoration = TextDecoration.LineThrough) {
+                    act(KeyboardEditAction.STRIKETHROUGH)
+                }
+                Key(colors, "A-", stringResource(R.string.format_size_down), Modifier.weight(1f),
+                    enabled = rich) { act(KeyboardEditAction.SIZE_DOWN) }
+                Key(colors, "A+", stringResource(R.string.format_size_up), Modifier.weight(1f),
+                    enabled = rich) { act(KeyboardEditAction.SIZE_UP) }
+                Key(colors, "Tx", stringResource(R.string.format_clear), Modifier.weight(1f),
+                    enabled = rich) { act(KeyboardEditAction.CLEAR_FORMAT) }
+            }
+            Row(
+                Modifier.fillMaxWidth().height(42.dp)
+                    .background(
+                        Color(colors.solidSurface(colors.searchSurface)),
+                        RoundedCornerShape(colors.cornerRadiusDp.dp),
+                    )
+                    .border(
+                        1.dp, Color(colors.accent).copy(alpha = 0.22f),
+                        RoundedCornerShape(colors.cornerRadiusDp.dp),
+                    )
+                    .alpha(if (rich) 1f else 0.35f)
+                    .padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val swatches = listOf(
+                    0xFFE53935 to KeyboardEditAction.COLOR_RED,
+                    0xFFFB8C00 to KeyboardEditAction.COLOR_ORANGE,
+                    0xFF43A047 to KeyboardEditAction.COLOR_GREEN,
+                    0xFF1E88E5 to KeyboardEditAction.COLOR_BLUE,
+                    0xFF8E24AA to KeyboardEditAction.COLOR_PURPLE,
+                    0xFFD81B60 to KeyboardEditAction.COLOR_PINK,
+                    0xFF212121 to KeyboardEditAction.COLOR_BLACK,
+                )
+                swatches.forEach { (argb, action) ->
+                    Box(
+                        Modifier.width(30.dp).height(30.dp)
+                            .background(Color(argb), RoundedCornerShape(15.dp))
+                            .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(15.dp))
+                            .semantics {
+                                contentDescription = "Màu chữ"
+                                role = Role.Button
+                            }
+                            .clickable(enabled = rich) { act(action) },
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Key(colors, "≡←", stringResource(R.string.format_align_left), Modifier.weight(1f),
+                    enabled = rich) { act(KeyboardEditAction.ALIGN_LEFT) }
+                Key(colors, "≡", stringResource(R.string.format_align_center), Modifier.weight(1f),
+                    enabled = rich) { act(KeyboardEditAction.ALIGN_CENTER) }
+                Key(colors, "→≡", stringResource(R.string.format_align_right), Modifier.weight(1f),
+                    enabled = rich) { act(KeyboardEditAction.ALIGN_RIGHT) }
+                Key(colors, "• Danh sách", stringResource(R.string.format_bullet),
+                    Modifier.weight(1.6f)) { act(KeyboardEditAction.BULLET_LIST) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Key(colors, "> Trích dẫn", stringResource(R.string.format_quote),
+                    Modifier.weight(1f)) { act(KeyboardEditAction.QUOTE) }
+                Key(colors, "HOA", stringResource(R.string.format_uppercase),
+                    Modifier.weight(1f)) { act(KeyboardEditAction.UPPERCASE) }
+            }
+            BasicText(
+                stringResource(
+                    if (rich) R.string.format_hint else R.string.format_plain_app,
+                ),
+                style = TextStyle(Color(colors.readable(colors.secondaryLabel)), 11.5.sp),
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -220,9 +327,12 @@ internal class EditPanelView(context: Context) : KeyboardPanelComposeView(contex
         active: Boolean = false,
         accentText: Boolean = false,
         toggle: Boolean = false,
+        enabled: Boolean = true,
+        fontStyle: FontStyle = FontStyle.Normal,
+        textDecoration: TextDecoration? = null,
         onClick: () -> Unit,
     ) {
-        KeyBox(colors, description, modifier, active, toggle, onClick) {
+        KeyBox(colors, description, modifier, active, toggle, enabled, onClick) {
             val color = when {
                 active -> colors.readableOn(colors.accent, colors.accentLabel)
                 accentText -> colors.readable(colors.accent, 3.0)
@@ -233,6 +343,8 @@ internal class EditPanelView(context: Context) : KeyboardPanelComposeView(contex
                 style = TextStyle(
                     Color(color), 14.sp,
                     fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
+                    fontStyle = fontStyle,
+                    textDecoration = textDecoration,
                 ),
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
@@ -248,7 +360,7 @@ internal class EditPanelView(context: Context) : KeyboardPanelComposeView(contex
         modifier: Modifier = Modifier,
         glyph: @Composable (Color) -> Unit,
     ) {
-        KeyBox(colors, description, modifier, active = false, toggle = false, onClick = { act(action) }) {
+        KeyBox(colors, description, modifier, active = false, toggle = false, enabled = true, onClick = { act(action) }) {
             glyph(Color(colors.readableOn(colors.searchSurface, colors.label)))
         }
     }
@@ -260,12 +372,13 @@ internal class EditPanelView(context: Context) : KeyboardPanelComposeView(contex
         modifier: Modifier,
         active: Boolean,
         toggle: Boolean,
+        enabled: Boolean,
         onClick: () -> Unit,
         content: @Composable () -> Unit,
     ) {
         val shape = RoundedCornerShape(colors.cornerRadiusDp.dp)
         Box(
-            modifier.height(42.dp)
+            modifier.height(42.dp).alpha(if (enabled) 1f else 0.35f)
                 .background(
                     if (active) Color(colors.accent)
                     else Color(colors.solidSurface(colors.searchSurface)),
@@ -281,7 +394,7 @@ internal class EditPanelView(context: Context) : KeyboardPanelComposeView(contex
                     role = Role.Button
                     if (toggle) stateDescription = if (active) "Bật" else "Tắt"
                 }
-                .clickable(onClick = onClick)
+                .clickable(enabled = enabled, onClick = onClick)
                 .padding(horizontal = 6.dp),
             contentAlignment = Alignment.Center,
         ) { content() }

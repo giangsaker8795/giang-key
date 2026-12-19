@@ -9,7 +9,11 @@ internal fun commaKey(id: String) = KeySpec(
     id = id,
     label = ",",
     role = KeyRole.PUNCTUATION,
-    accessibilityLabel = "Dấu phẩy",
-    alternates = listOf(KeyAlternate.Action.PLACEMENT, KeyAlternate.Action.SETTINGS),
-    alternatePaletteColumns = 2,
+    accessibilityLabel = "Dấu phẩy. Nhấn giữ để chuyển ngôn ngữ",
+    alternates = listOf(
+        KeyAlternate.Action.LANGUAGE,
+        KeyAlternate.Action.PLACEMENT,
+        KeyAlternate.Action.SETTINGS,
+    ),
+    alternatePaletteColumns = 3,
 )

@@ -34,7 +34,8 @@ internal class ImeEditorRuntime(
 
     /** The field's own policy and app, kept so the Enter key can follow a later change of the list. */
     private var declared: EditorInfoPolicy = EditorInfoPolicy.Default
-    private var packageName: String? = null
+    var packageName: String? = null
+        private set
 
     fun configure(info: EditorInfo) {
         declared = EditorInfoPolicyResolver.resolve(info)

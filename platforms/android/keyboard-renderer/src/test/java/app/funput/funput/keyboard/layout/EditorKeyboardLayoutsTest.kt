@@ -32,7 +32,7 @@ class EditorKeyboardLayoutsTest {
         assertEquals(5, layout.rows.size)
         assertEquals("1234567890", layout.rows.first().keys.joinToString("") { it.label })
         assertEquals(listOf("/", "."), actionLabels(layout).filter { it in UrlLabels })
-        assertEquals(KeySwipeAction.TOGGLE_LANGUAGE, space.horizontalSwipeAction)
+        assertEquals(null, space.horizontalSwipeAction) // swipe moves caret; language on comma hold
     }
 
     @Test

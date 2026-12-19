@@ -96,6 +96,7 @@ internal class SmartGestureCoordinator(
     private fun claimTrackpad(pointerId: Int, session: SmartGestureSession): Boolean {
         if (session.initialKey.role != KeyRole.SPACE || !session.trackpadReady()) return false
         if (hasRepeated()) return false
+        hold.cancel(pointerId)
         detach(pointerId)
         session.trackpad = SpaceCursorPanTracker(session.stepWidthPx, session.stepHeightPx)
         onHaptic(KeyboardHapticType.CONTROL)

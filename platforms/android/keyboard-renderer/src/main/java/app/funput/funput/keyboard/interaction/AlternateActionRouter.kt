@@ -9,6 +9,7 @@ internal class AlternateActionRouter(
     private val cancelInteraction: () -> Unit,
     private val openPlacement: () -> Unit,
     private val openSettings: () -> Unit,
+    private val toggleLanguage: () -> Unit = {},
 ) {
     fun dispatch(key: KeySpec, alternate: KeyAlternate) {
         when (alternate) {
@@ -16,6 +17,7 @@ internal class AlternateActionRouter(
             is KeyAlternate.Action -> {
                 cancelInteraction()
                 when (alternate) {
+                    KeyAlternate.Action.LANGUAGE -> toggleLanguage()
                     KeyAlternate.Action.PLACEMENT -> openPlacement()
                     KeyAlternate.Action.SETTINGS -> openSettings()
                 }

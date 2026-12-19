@@ -21,9 +21,26 @@ internal class AlternateActionIconRenderer(private val metrics: RenderMetrics) {
 
     fun draw(canvas: Canvas, bounds: KeyBounds, action: KeyAlternate.Action, color: Int) {
         when (action) {
+            KeyAlternate.Action.LANGUAGE -> drawGlobe(canvas, bounds, color)
             KeyAlternate.Action.PLACEMENT -> placement.draw(canvas, bounds, color)
             KeyAlternate.Action.SETTINGS -> drawGear(canvas, bounds, color)
         }
+    }
+
+    /** Globe: circle with meridian and equator, reads as language at palette size. */
+    private fun drawGlobe(canvas: Canvas, bounds: KeyBounds, color: Int) {
+        paint.color = color
+        paint.strokeWidth = metrics.dp(1.7f)
+        val radius = min(bounds.width, bounds.height) * 0.30f
+        canvas.drawCircle(bounds.centerX, bounds.centerY, radius, paint)
+        canvas.drawOval(
+            bounds.centerX - radius * 0.45f, bounds.centerY - radius,
+            bounds.centerX + radius * 0.45f, bounds.centerY + radius, paint,
+        )
+        canvas.drawLine(
+            bounds.centerX - radius, bounds.centerY,
+            bounds.centerX + radius, bounds.centerY, paint,
+        )
     }
 
     private fun drawGear(canvas: Canvas, bounds: KeyBounds, color: Int) {

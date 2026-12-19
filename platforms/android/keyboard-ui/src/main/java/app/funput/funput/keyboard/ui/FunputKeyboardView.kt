@@ -63,6 +63,7 @@ class FunputKeyboardView @JvmOverloads constructor(
         keyboardSurface, { panelCoordinator.loadedEmojiPanel }, { panelCoordinator.loadedClipboardPanel },
     )
     val activePanel: KeyboardPanel get() = panelCoordinator.activePanel
+    var editPlainTextApp: Boolean by panelCoordinator::editPlainTextApp
     var shiftState: ShiftState by keyboardSurface::shiftState
     var inputMethod: KeyboardInputMethod by keyboardSurface::inputMethod
     var editorMode: KeyboardEditorMode get() = keyboardSurface.editorMode

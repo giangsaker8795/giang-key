@@ -21,6 +21,7 @@ sealed interface KeyAlternate {
     }
 
     enum class Action(override val accessibilityLabel: String) : KeyAlternate {
+        LANGUAGE("Chuyển ngôn ngữ Tiếng Việt và Tiếng Anh"),
         PLACEMENT("Tùy chỉnh vị trí bàn phím"),
         SETTINGS("Cài đặt, mở ứng dụng Funput"),
     }
