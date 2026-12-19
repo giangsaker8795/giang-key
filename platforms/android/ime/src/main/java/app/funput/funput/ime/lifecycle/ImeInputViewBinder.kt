@@ -6,6 +6,7 @@ import app.funput.funput.ime.ImeKeyboardCallbackBinder
 import app.funput.funput.ime.ImePlacementBinder
 import app.funput.funput.ime.ImeSettingsController
 import app.funput.funput.ime.SystemInputMethodSwitcher
+import app.funput.funput.ime.applyImeNavigationBarColor
 import app.funput.funput.ime.applyImeState
 import app.funput.funput.ime.installedImeThemeRepository
 import app.funput.funput.ime.isDarkAppearance
@@ -40,7 +41,14 @@ internal class ImeInputViewBinder(
         val editing = session()
         keyboard.applyImeState(settings(), editing.editorRuntime.policy,
             editing.actionHandler.language, themeRepository, service.isDarkAppearance())
+        applyNavigationBar()
         editing.actionHandler.smartGesturesEnabled = keyboard.areSmartGesturesEnabled
+    }
+
+    /** Re-apply once the IME window exists/shows; theme colour may predate it. */
+    fun applyNavigationBar() {
+        val keyboard = view ?: return
+        service.applyImeNavigationBarColor(keyboard.keyboardTheme.backgroundEndColor)
     }
 
     fun detach() {

@@ -6,15 +6,15 @@ package app.funput.funput.theme
  * only; rows, weights and touch targets are unchanged.
  */
 internal val GraphiteAiKeyboardTheme = KeyboardTheme(
-    backgroundStartColor = 0xFF232B33.toInt(),
-    backgroundEndColor = 0xFF141A20.toInt(),
-    keyColor = 0x2EFFFFFF,
-    specialKeyColor = 0x4038BDF8,
-    keyBorderColor = 0x5938BDF8,
+    backgroundStartColor = 0xFF1E262E.toInt(),
+    backgroundEndColor = 0xFF11181F.toInt(),
+    keyColor = 0x24FFFFFF,
+    specialKeyColor = 0x2E38BDF8,
+    keyBorderColor = 0x4038BDF8,
     keyShadowColor = 0x66000000,
-    pressedKeyColor = 0x6638BDF8,
+    pressedKeyColor = 0x4D38BDF8,
     pressedKeyBorderColor = 0xCC7DD3FC.toInt(),
-    activatedKeyColor = 0x4D38BDF8,
+    activatedKeyColor = 0x3838BDF8,
     activatedKeyBorderColor = 0x997DD3FC.toInt(),
     labelColor = 0xFFF2F7FA.toInt(),
     secondaryLabelColor = 0xFF9FB3C0.toInt(),

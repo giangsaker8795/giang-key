@@ -88,9 +88,9 @@ internal class LiquidGlassBackdropPainter {
         const val AlphaShift = 24
         const val MaxAlpha = 255
         const val RgbMask = 0x00FFFFFF
-        const val AccentBlend = 0.45f
-        const val NearAlpha = 0.58f
-        const val FarAlpha = 0.2f
+        const val AccentBlend = 0.30f
+        const val NearAlpha = 0.46f
+        const val FarAlpha = 0.16f
         val Falloff = floatArrayOf(0f, 0.36f, 0.68f, 1f)
 
         /**

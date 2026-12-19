@@ -92,6 +92,7 @@ class FunputInputMethodService : InputMethodService() {
 
     override fun onWindowShown() {
         super.onWindowShown()
+        views.applyNavigationBar()
         speech.show()
     }
 

@@ -59,6 +59,6 @@ internal class ClipboardKeyIconRenderer(private val metrics: RenderMetrics) {
         const val StackOffsetRatio = 0.28f
         const val CornerRadiusDp = 2f
         const val BadgeRadiusDp = 2.25f
-        const val BadgeInsetDp = 5f
+        const val BadgeInsetDp = 6.5f
     }
 }

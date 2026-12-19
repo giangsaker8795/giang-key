@@ -43,9 +43,15 @@ internal class KeySurfacePainter(private val metrics: RenderMetrics) {
         val hasBorder = theme.keyBorderWidthDp > 0f && borderColor.isVisible
         if (!fillColor.isVisible && !hasBorder) return
 
-        val radius = metrics.dp(theme.keyCornerRadiusDp)
         setDrawingRect(key, theme, if (isPressed) theme.pressedKeyScale else 1f)
-        drawShadow(canvas, theme, radius, isPressed)
+        val radius = if (key.spec.role.isToolbar) {
+            drawingRect.height() / 2f
+        } else {
+            metrics.dp(theme.keyCornerRadiusDp)
+        }
+        // Toolbar plates sit inside the glass pill; a drop shadow would spill
+        // past the pill edge and make the icons look larger than their bar.
+        if (!key.spec.role.isToolbar) drawShadow(canvas, theme, radius, isPressed)
         if (theme.keySurfaceStyle != KeyboardKeySurfaceStyle.FLAT && isPressed) {
             glassPainter.drawPressedHalo(canvas, drawingRect, radius, theme)
         }
@@ -82,6 +88,16 @@ internal class KeySurfacePainter(private val metrics: RenderMetrics) {
     private fun setDrawingRect(key: ResolvedKey, theme: KeyboardTheme, scale: Float) {
         val bounds = key.bounds
         drawingRect.set(bounds.left, bounds.top, bounds.right, bounds.bottom)
+        if (key.spec.role.isToolbar) {
+            // Touch bounds stay the full toolbar cell, but the painted glass
+            // disc is inset on every side so every icon sits neatly inside
+            // the toolbar pill at any keyboard height scale.
+            val inset = minOf(
+                metrics.dp(ToolbarPlateInsetDp),
+                minOf(drawingRect.width(), drawingRect.height()) * ToolbarPlateInsetRatio,
+            )
+            drawingRect.inset(inset, inset)
+        }
         val inset = metrics.dp(theme.keycapInsetDp)
         if (inset > 0f) {
             // Never inset so far that the key vanishes, however the theme was authored.
@@ -121,7 +137,6 @@ internal class KeySurfacePainter(private val metrics: RenderMetrics) {
         isPressed -> theme.pressedKeyColor
         isActivated -> theme.activatedKeyColor
         key.spec.role == KeyRole.ENTER -> theme.accentKeyColor
-        key.spec.role == KeyRole.TOOLBAR_MENU && !isActivated -> theme.accentKeyColor
         key.spec.role.isSpecial -> theme.specialKeyColor
         else -> theme.keyColor
     }
@@ -141,7 +156,21 @@ internal class KeySurfacePainter(private val metrics: RenderMetrics) {
         return (this and RgbMask) or (alpha shl 24)
     }
 
+    private val KeyRole.isToolbar: Boolean
+        get() = this in ToolbarRoles
+
     private companion object {
+        val ToolbarRoles = setOf(
+            KeyRole.MICROPHONE,
+            KeyRole.PLACEMENT,
+            KeyRole.EDIT,
+            KeyRole.CLIPBOARD,
+            KeyRole.EMOJI,
+            KeyRole.TOOLBAR_MENU,
+            KeyRole.SYSTEM_INPUT_METHOD,
+        )
+        const val ToolbarPlateInsetDp = 4f
+        const val ToolbarPlateInsetRatio = 0.14f
         const val MaxAlpha = 255
         const val RgbMask = 0x00FFFFFF
         const val MaxInsetDivisor = 4f

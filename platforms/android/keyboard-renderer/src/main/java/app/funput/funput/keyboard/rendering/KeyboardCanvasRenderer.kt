@@ -193,13 +193,15 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
      */
     private fun drawToolbarPill(canvas: Canvas, bounds: app.funput.funput.keyboard.layout.KeyBounds) {
         if (theme.keySurfaceStyle == KeyboardKeySurfaceStyle.FLAT) return
-        val inset = metrics.dp(1f)
-        toolbarPillRect.set(bounds.left - inset, bounds.top - inset, bounds.right + inset, bounds.bottom + inset)
-        val radius = toolbarPillRect.height() / 2f
-        toolbarPillFill.color = (theme.accentColor and 0x00FFFFFF) or (0x14 shl 24)
-        canvas.drawRoundRect(toolbarPillRect, radius, radius, toolbarPillFill)
-        toolbarPillBorder.color = (theme.accentColor and 0x00FFFFFF) or (0x59 shl 24)
+        // Keep the whole pill, border included, inside the toolbar bounds:
+        // expanding it made the bar look taller than the icons it carries.
         toolbarPillBorder.strokeWidth = metrics.dp(1f)
+        val inset = toolbarPillBorder.strokeWidth / 2f
+        toolbarPillRect.set(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset)
+        val radius = toolbarPillRect.height() / 2f
+        toolbarPillFill.color = (theme.accentColor and 0x00FFFFFF) or (0x0F shl 24)
+        canvas.drawRoundRect(toolbarPillRect, radius, radius, toolbarPillFill)
+        toolbarPillBorder.color = (theme.accentColor and 0x00FFFFFF) or (0x42 shl 24)
         canvas.drawRoundRect(toolbarPillRect, radius, radius, toolbarPillBorder)
     }
 

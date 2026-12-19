@@ -18,38 +18,35 @@ internal class UtilityKeyIconRenderer(private val metrics: RenderMetrics) {
     private val drawingRect = RectF()
     private val placement = PlacementKeyIconRenderer(metrics)
 
-    private var accentLabelColor: Int = 0
-
     fun updateTheme(theme: KeyboardTheme) {
         paint.color = theme.specialLabelColor
-        accentLabelColor = theme.accentLabelColor
-        paint.strokeWidth = metrics.dp(1.7f)
+        paint.strokeWidth = metrics.dp(1.6f)
     }
 
-    /** Closed: 4-dot grid on the accent plate. Open: ✕ collapse on the glass plate. */
+    /** Closed: two sliders in the glass disc. Open: ✕ collapse in the same disc. */
     fun drawToolbarMenu(canvas: Canvas, key: ResolvedKey) {
         val centerX = key.bounds.centerX
         val centerY = key.bounds.centerY
+        val cell = min(key.bounds.width, key.bounds.height)
         if (key.active) {
-            val radius = min(key.bounds.width, key.bounds.height) * 0.17f
+            val radius = cell * 0.15f
             canvas.drawLine(centerX - radius, centerY - radius, centerX + radius, centerY + radius, paint)
             canvas.drawLine(centerX + radius, centerY - radius, centerX - radius, centerY + radius, paint)
             return
         }
-        val savedColor = paint.color
+        val halfWidth = cell * 0.23f
+        val rowOffset = cell * 0.11f
+        val knobRadius = cell * 0.055f
         val savedStyle = paint.style
-        paint.color = accentLabelColor
-        paint.style = Paint.Style.FILL
-        val offset = min(key.bounds.width, key.bounds.height) * 0.16f
-        val dot = min(key.bounds.width, key.bounds.height) * 0.085f
-        for (dx in floatArrayOf(-offset, offset)) {
-            for (dy in floatArrayOf(-offset, offset)) {
-                drawingRect.set(centerX + dx - dot, centerY + dy - dot, centerX + dx + dot, centerY + dy + dot)
-                val corner = dot * 0.55f
-                canvas.drawRoundRect(drawingRect, corner, corner, paint)
-            }
+        for ((rowY, knobX) in listOf(
+            centerY - rowOffset to centerX + cell * 0.08f,
+            centerY + rowOffset to centerX - cell * 0.10f,
+        )) {
+            paint.style = Paint.Style.STROKE
+            canvas.drawLine(centerX - halfWidth, rowY, centerX + halfWidth, rowY, paint)
+            paint.style = Paint.Style.FILL
+            canvas.drawCircle(knobX, rowY, knobRadius, paint)
         }
-        paint.color = savedColor
         paint.style = savedStyle
     }
 

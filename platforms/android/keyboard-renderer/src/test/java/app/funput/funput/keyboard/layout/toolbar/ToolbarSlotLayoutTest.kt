@@ -29,6 +29,24 @@ class ToolbarSlotLayoutTest {
     }
 
     @Test
+    fun `toolbar is icon sized and every slot stays inside its pill bounds`() {
+        val bar = resolve(ToolbarArrangement.Default, menuReveal = 1f)
+        assertEquals(ToolbarMetrics.SuggestionBarHeightDp, bar.bounds.height, 0.01f)
+        assertEquals(31f, bar.bounds.height, 0.01f)
+        listOf(
+            bar.microphoneKey, bar.placementKey, bar.editKey,
+            bar.clipboardKey, bar.emojiKey, bar.menuKey,
+        ).forEach { key ->
+            val bounds = requireNotNull(key).bounds
+            assertTrue(bounds.left >= bar.bounds.left)
+            assertTrue(bounds.right <= bar.bounds.right)
+            assertEquals(bar.bounds.top, bounds.top, 0.01f)
+            assertEquals(bar.bounds.bottom, bounds.bottom, 0.01f)
+            assertEquals(bar.bounds.height, bounds.width, 0.01f)
+        }
+    }
+
+    @Test
     fun `open menu slides edit clipboard emoji out left of the collapse key`() {
         val bar = resolve(ToolbarArrangement.Default, menuReveal = 1f)
         val edit = requireNotNull(bar.editKey).bounds
