@@ -36,10 +36,11 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platforms;android-37.2" "build-tools;37.0.0" "platform-tools" "ndk;29.0.14206865"
-          rustup target add aarch64-linux-android
-          if [ "${{ inputs.build_x86_64 }}" = "true" ]; then
-            rustup target add x86_64-linux-android
-          fi
+          # ime module always compiles Rust JNI for BOTH arm64 and x86_64
+          # (abiFilters only filters APK packaging), so both std targets are
+          # required even for the arm64-only phone APK. GitLab masked this
+          # via its cached .rustup; a clean runner fails without x86_64.
+          rustup target add aarch64-linux-android x86_64-linux-android
           java -version; rustc --version
       - name: Build APK arm64 + kiem tra
         working-directory: platforms/android

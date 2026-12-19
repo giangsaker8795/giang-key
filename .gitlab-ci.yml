@@ -60,10 +60,9 @@ build-debug:
         curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
       fi
       export PATH="$CARGO_HOME/bin:$PATH"
-      rustup target add aarch64-linux-android
-      if [ "${GIANG_BUILD_X86_64:-0}" = "1" ]; then
-        rustup target add x86_64-linux-android
-      fi
+      # ime always compiles Rust JNI for arm64 + x86_64; both targets required
+      # even for arm64-only APK (found 2026-12-19 on clean GitHub runner).
+      rustup target add aarch64-linux-android x86_64-linux-android
       java -version
       rustc --version
   script:
