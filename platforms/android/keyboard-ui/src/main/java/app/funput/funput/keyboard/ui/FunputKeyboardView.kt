@@ -53,6 +53,7 @@ class FunputKeyboardView @JvmOverloads constructor(
         clearSpeech = speech::clear,
         createEmojiPanel = panelFactory::createEmoji,
         createClipboardPanel = panelFactory::createClipboard,
+        createEditPanel = panelFactory::createEdit,
         attachPanel = { contentHost.addView(it, matchParentLayoutParams()) },
         onPanelChanging = callbacks::dispatchPanelChanging,
         onPanelChanged = callbacks::dispatchPanelChanged,
@@ -65,7 +66,13 @@ class FunputKeyboardView @JvmOverloads constructor(
     var shiftState: ShiftState by keyboardSurface::shiftState
     var inputMethod: KeyboardInputMethod by keyboardSurface::inputMethod
     var editorMode: KeyboardEditorMode get() = keyboardSurface.editorMode
-        set(value) { keyboardSurface.editorMode = value; clipboardState.editorModeChanged() }
+        set(value) {
+            keyboardSurface.editorMode = value
+            clipboardState.editorModeChanged()
+            // Edit key hidden in password/keypad fields, like clipboard.
+            keyboardSurface.editKeyVisible = !value.isPassword && !value.usesKeypad
+            if ((value.isPassword || value.usesKeypad) && activePanel == KeyboardPanel.EDIT) showLettersPanel()
+        }
     var systemInputMethodSwitcherVisible: Boolean by keyboardSurface::systemInputMethodSwitcherVisible
     var microphone by keyboardSurface::microphone
     var speechPanelState by speech::state
@@ -124,6 +131,8 @@ class FunputKeyboardView @JvmOverloads constructor(
                 else openEmojiFromKeyboard() },
             openClipboard = { if (activePanel == KeyboardPanel.SPEECH) speech.cancel()
                 else showClipboardPanel() },
+            openEdit = { if (activePanel == KeyboardPanel.SPEECH) speech.cancel()
+                else showEditPanel() },
             openPlacement = { if (activePanel != KeyboardPanel.SPEECH) placement.showPicker() },
             speechEngaged = { activePanel == KeyboardPanel.SPEECH },
             onSpeechMicToggle = speech::micToggle)
@@ -137,6 +146,10 @@ class FunputKeyboardView @JvmOverloads constructor(
     fun showClipboardPanel() {
         if (!clipboardState.available() || activePanel == KeyboardPanel.CLIPBOARD) return
         panelCoordinator.showClipboard(); callbacks.dispatchClipboardPanelOpened()
+    }
+    fun showEditPanel() {
+        if (editorMode.isPassword || editorMode.usesKeypad || activePanel == KeyboardPanel.EDIT) return
+        panelCoordinator.showEdit()
     }
     fun showSymbolsPanel(mode: KeyboardLayoutMode = KeyboardLayoutMode.SYMBOLS_PRIMARY) =
         panelCoordinator.showSymbols(mode)

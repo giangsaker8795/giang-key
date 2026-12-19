@@ -104,7 +104,8 @@ private fun characterKey(
 }
 
 internal fun keyboardToolbarSpec() = SuggestionBarSpec(
-    clipboardKey = specialKey("clipboard", "", KeyRole.CLIPBOARD, accessibilityLabel = "Dán"),
+    clipboardKey = specialKey("clipboard", "", KeyRole.CLIPBOARD, accessibilityLabel = "Bộ nhớ tạm"),
+    editKey = specialKey("edit", "", KeyRole.EDIT, accessibilityLabel = "Chỉnh sửa văn bản"),
     placementKey = specialKey("placement", "", KeyRole.PLACEMENT, accessibilityLabel = "Chế độ bàn phím"),
     microphoneKey = specialKey("microphone", "", KeyRole.MICROPHONE, accessibilityLabel = "Nhập bằng giọng nói"),
     emojiKey = specialKey("emoji", "", KeyRole.EMOJI, accessibilityLabel = "Biểu tượng cảm xúc"),

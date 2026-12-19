@@ -167,7 +167,7 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
 
     private companion object {
         val DisplacedToolbarRoles = setOf(
-            KeyRole.PLACEMENT, KeyRole.CLIPBOARD, KeyRole.EMOJI, KeyRole.SYSTEM_INPUT_METHOD,
+            KeyRole.PLACEMENT, KeyRole.CLIPBOARD, KeyRole.EDIT, KeyRole.EMOJI, KeyRole.SYSTEM_INPUT_METHOD,
         )
     }
 }

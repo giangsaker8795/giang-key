@@ -56,6 +56,7 @@ class KeyboardSurfaceView @JvmOverloads constructor(
     var suggestionBarEnabled: Boolean by layoutState::suggestionsEnabled
     var systemInputMethodSwitcherVisible: Boolean by layoutState::systemInputMethodSwitcherVisible
     var clipboardKeyVisible: Boolean by geometry::clipboardKeyVisible
+    var editKeyVisible: Boolean by geometry::editKeyVisible
     var microphone by geometry::microphone
     var voiceWave: app.funput.funput.keyboard.utility.KeyboardVoiceWaveState
         get() = render.voiceWave

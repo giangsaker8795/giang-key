@@ -13,6 +13,7 @@ enum class KeyRole {
     SYSTEM_INPUT_METHOD,
     PLACEMENT,
     CLIPBOARD,
+    EDIT,
     EMOJI,
     MICROPHONE,
     SPACE,

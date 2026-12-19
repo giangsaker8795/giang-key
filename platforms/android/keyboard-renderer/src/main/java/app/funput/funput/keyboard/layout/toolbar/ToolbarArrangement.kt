@@ -28,7 +28,7 @@ data class ToolbarArrangement(
         /** Matches today's fixed toolbar: mic and placement on the left, emoji outermost right. */
         val Default = ToolbarArrangement(
             leading = listOf(ToolbarSlot.MICROPHONE, ToolbarSlot.PLACEMENT),
-            trailing = listOf(ToolbarSlot.CLIPBOARD, ToolbarSlot.EMOJI),
+            trailing = listOf(ToolbarSlot.EDIT, ToolbarSlot.CLIPBOARD, ToolbarSlot.EMOJI),
         )
     }
 }

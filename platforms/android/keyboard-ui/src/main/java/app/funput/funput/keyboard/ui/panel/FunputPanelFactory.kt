@@ -5,6 +5,7 @@ import app.funput.funput.keyboard.model.KeyAction
 import app.funput.funput.keyboard.ui.EmojiPanelView
 import app.funput.funput.keyboard.ui.FunputKeyboardCallbacks
 import app.funput.funput.keyboard.ui.clipboard.ClipboardPanelView
+import app.funput.funput.keyboard.ui.edit.EditPanelView
 import app.funput.funput.keyboard.ui.localtext.LocalTextFields
 import app.funput.funput.theme.KeyboardTheme
 
@@ -39,6 +40,14 @@ internal class FunputPanelFactory(
         onClearAll = callbacks::dispatchClipboardClear
         onEnable = callbacks::dispatchClipboardEnable
         onDelete = { callbacks.dispatch(KeyAction.Backspace) }
+        onReturn = showLetters
+    }
+
+    fun createEdit() = EditPanelView(context).apply {
+        updateTheme(theme())
+        hapticsEnabled = haptics()
+        soundsEnabled = sounds()
+        onAction = callbacks::dispatchEditAction
         onReturn = showLetters
     }
 }

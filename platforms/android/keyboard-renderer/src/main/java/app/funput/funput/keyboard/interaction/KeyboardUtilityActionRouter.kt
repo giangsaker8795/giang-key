@@ -25,6 +25,7 @@ internal class KeyboardUtilityActionRouter(
                 if (hasPasteOffer()) KeyboardUtilityAction.CLIPBOARD_PASTE
                 else KeyboardUtilityAction.CLIPBOARD_PANEL,
             )
+            key?.role == KeyRole.EDIT -> utilities.dispatch(KeyboardUtilityAction.EDIT_PANEL)
             key?.role == KeyRole.MICROPHONE -> utilities.dispatch(KeyboardUtilityAction.MICROPHONE)
             key?.role == KeyRole.EMOJI -> utilities.dispatch(KeyboardUtilityAction.EMOJI)
             keyId != null -> onKeyboardKey(keyId)

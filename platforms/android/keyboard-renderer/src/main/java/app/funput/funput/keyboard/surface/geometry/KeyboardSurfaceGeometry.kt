@@ -32,6 +32,13 @@ internal class KeyboardSurfaceGeometry(
             field = value
             resolve()
         }
+    /** Edit key always on the toolbar; hidden only for password/keypad fields. */
+    var editKeyVisible = true
+        set(value) {
+            if (field == value) return
+            field = value
+            resolve()
+        }
     /** Voice engaged: the clipboard slot becomes the wave's ✕, so geometry must place it
      *  even when clipboard history is off, otherwise ✕ is drawn with no touch target. */
     var voiceEngaged = false
@@ -63,6 +70,7 @@ internal class KeyboardSurfaceGeometry(
             density = host.resources.displayMetrics.density,
             profile = profile(),
             showClipboard = clipboardKeyVisible && utilitiesVisible(),
+            showEdit = editKeyVisible && utilitiesVisible(),
             showPlacement = placementKeyVisible && utilitiesVisible(),
             microphone = microphone.copy(visible = microphone.visible && microphoneAllowed()),
             arrangement = arrangement,

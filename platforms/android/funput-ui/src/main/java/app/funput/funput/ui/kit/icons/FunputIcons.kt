@@ -86,6 +86,9 @@ object FunputIcons {
     /** Clipboard history. */
     @DrawableRes val Clipboard: Int = R.drawable.ph_clipboard_text
 
+    /** Text editing panel. */
+    @DrawableRes val Edit: Int = R.drawable.ph_pencil_simple
+
     /** How long clipboard items are kept. */
     @DrawableRes val ClipboardExpiry: Int = R.drawable.ph_clock_countdown
 

@@ -52,6 +52,7 @@ data class SuggestionBarSpec(
     val emojiKey: KeySpec,
     val placementKey: KeySpec,
     val clipboardKey: KeySpec? = null,
+    val editKey: KeySpec? = null,
     val systemInputMethodKey: KeySpec? = null,
     val suggestionsEnabled: Boolean = true,
     val microphoneKey: KeySpec? = null,
@@ -64,6 +65,9 @@ data class SuggestionBarSpec(
         require(placementKey.role == KeyRole.PLACEMENT) { "Toolbar placement action has the wrong role" }
         require(clipboardKey == null || clipboardKey.role == KeyRole.CLIPBOARD) {
             "Toolbar clipboard action must be a clipboard key"
+        }
+        require(editKey == null || editKey.role == KeyRole.EDIT) {
+            "Toolbar edit action must be an edit key"
         }
         require(systemInputMethodKey == null || systemInputMethodKey.role == KeyRole.SYSTEM_INPUT_METHOD) {
             "Toolbar input-method action must be a system input-method key"
@@ -83,6 +87,7 @@ data class KeyboardLayout(
 
         val keyIds = buildList {
             suggestionBar?.clipboardKey?.let { add(it.id) }
+            suggestionBar?.editKey?.let { add(it.id) }
             suggestionBar?.microphoneKey?.let { add(it.id) }
             suggestionBar?.emojiKey?.let { add(it.id) }
             suggestionBar?.placementKey?.let { add(it.id) }

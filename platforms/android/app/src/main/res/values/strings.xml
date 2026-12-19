@@ -28,6 +28,7 @@
     <string name="settings_toolbar_slot_microphone">Micro</string>
     <string name="settings_toolbar_slot_clipboard">Bộ nhớ tạm</string>
     <string name="settings_toolbar_slot_emoji">Biểu tượng cảm xúc</string>
+    <string name="settings_toolbar_slot_edit">Chỉnh sửa văn bản</string>
     <string name="settings_key_size_title">Kích thước phím</string>
     <string name="settings_keyboard_mode_title">Chế độ bàn phím</string>
     <string name="keyboard_mode_standard">Thường</string>

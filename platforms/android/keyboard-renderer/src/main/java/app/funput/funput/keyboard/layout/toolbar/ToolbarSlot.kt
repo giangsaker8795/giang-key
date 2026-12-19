@@ -5,6 +5,7 @@ enum class ToolbarSlot {
     MICROPHONE,
     PLACEMENT,
     CLIPBOARD,
+    EDIT,
     EMOJI,
     ;
 

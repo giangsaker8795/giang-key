@@ -12,6 +12,7 @@ internal object ToolbarSlotLabels {
         ToolbarSlot.MICROPHONE -> R.string.settings_toolbar_slot_microphone
         ToolbarSlot.PLACEMENT -> R.string.settings_keyboard_mode_title
         ToolbarSlot.CLIPBOARD -> R.string.settings_toolbar_slot_clipboard
+        ToolbarSlot.EDIT -> R.string.settings_toolbar_slot_edit
         ToolbarSlot.EMOJI -> R.string.settings_toolbar_slot_emoji
     }
 
@@ -19,6 +20,7 @@ internal object ToolbarSlotLabels {
         ToolbarSlot.MICROPHONE -> FunputIcons.Microphone
         ToolbarSlot.PLACEMENT -> FunputIcons.Placement
         ToolbarSlot.CLIPBOARD -> FunputIcons.Clipboard
+        ToolbarSlot.EDIT -> FunputIcons.Edit
         ToolbarSlot.EMOJI -> FunputIcons.Suggestions
     }
 }

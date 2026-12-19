@@ -9,6 +9,7 @@ internal fun bindKeyboardToolbar(
     callbacks: FunputKeyboardCallbacks,
     openEmoji: () -> Unit,
     openClipboard: () -> Unit,
+    openEdit: () -> Unit = {},
     openPlacement: () -> Unit,
     speechEngaged: () -> Boolean = { false },
     onSpeechMicToggle: () -> Unit = {},
@@ -16,6 +17,7 @@ internal fun bindKeyboardToolbar(
     surface.callbacks.onEmojiRequested = openEmoji
     surface.callbacks.onClipboardPasteRequested = callbacks::dispatchClipboardPasteRequest
     surface.callbacks.onClipboardPanelRequested = openClipboard
+    surface.callbacks.onEditPanelRequested = openEdit
     surface.callbacks.onPlacementEditorRequested = {
         callbacks.onPlacementEditorRequested?.invoke()
         openPlacement()

@@ -17,6 +17,7 @@ internal object ToolbarGeometry {
         width: Float,
         spec: KeyboardGeometrySpec,
         showClipboard: Boolean = false,
+        showEdit: Boolean = true,
         showPlacement: Boolean = true,
         microphone: KeyboardMicrophoneState = KeyboardMicrophoneState(),
         arrangement: ToolbarArrangement = ToolbarArrangement.Default,
@@ -54,7 +55,7 @@ internal object ToolbarGeometry {
         }
         // While voice is engaged the clipboard slot is the wave's ✕ cancel control, so it
         // must exist as a touch target even when clipboard history is disabled (the default).
-        val ordered = arrangement.normalize(availableSlots(bar, showClipboard || voiceEngaged, showPlacement, microphone.visible))
+        val ordered = arrangement.normalize(availableSlots(bar, showClipboard || voiceEngaged, showPlacement, microphone.visible, showEdit && !voiceEngaged))
         val pending = (ordered.leading + ordered.trailing).toMutableList()
         val placed = linkedMapOf<ToolbarSlot, KeyBounds>()
         var left = spec.horizontalPadding
@@ -84,6 +85,7 @@ internal object ToolbarGeometry {
                 val spec = requireNotNull(bar.clipboardKey)
                 ResolvedKey(if (voiceEngaged) spec.copy(accessibilityLabel = "Huỷ nhập giọng nói") else spec, it)
             },
+            editKey = placed[ToolbarSlot.EDIT]?.let { ResolvedKey(requireNotNull(bar.editKey), it) },
             placementKey = placed[ToolbarSlot.PLACEMENT]?.let { ResolvedKey(bar.placementKey, it) },
             emojiKey = ResolvedKey(
                 if (voiceEngaged) bar.emojiKey.copy(accessibilityLabel = "Dừng nhập giọng nói") else bar.emojiKey,
@@ -108,8 +110,10 @@ internal object ToolbarGeometry {
 
     private fun availableSlots(
         bar: SuggestionBarSpec, showClipboard: Boolean, showPlacement: Boolean, microphoneVisible: Boolean,
+        showEdit: Boolean = true,
     ) = buildSet {
         add(ToolbarSlot.EMOJI)
+        if (showEdit && bar.editKey != null) add(ToolbarSlot.EDIT)
         if (microphoneVisible && bar.microphoneKey != null) add(ToolbarSlot.MICROPHONE)
         if (showPlacement) add(ToolbarSlot.PLACEMENT)
         if (showClipboard && bar.clipboardKey != null) add(ToolbarSlot.CLIPBOARD)

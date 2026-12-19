@@ -8,6 +8,7 @@ import app.funput.funput.keyboard.ui.EmojiPanelView
 import app.funput.funput.keyboard.ui.KeyboardPanel
 import app.funput.funput.keyboard.ui.KeyboardPanelController
 import app.funput.funput.keyboard.ui.clipboard.ClipboardPanelView
+import app.funput.funput.keyboard.ui.edit.EditPanelView
 import app.funput.funput.theme.KeyboardTheme
 
 /** Owns panel presentation while the public keyboard view remains the host API. */
@@ -18,6 +19,7 @@ internal class KeyboardPanelCoordinator(
     private val onSpeechEngaged: (Boolean) -> Unit,
     private val clearSpeech: () -> Unit,
     private val createClipboardPanel: () -> ClipboardPanelView,
+    private val createEditPanel: () -> EditPanelView,
     private val attachPanel: (View) -> Unit,
     private val onPanelChanging: (KeyboardPanel) -> Unit = {},
     private val onPanelChanged: (KeyboardPanel) -> Unit,
@@ -27,6 +29,7 @@ internal class KeyboardPanelCoordinator(
     private var speechEngaged = false
     private var emojiPanel: EmojiPanelView? = null
     private var clipboardPanel: ClipboardPanelView? = null
+    private var editPanel: EditPanelView? = null
 
     val activePanel: KeyboardPanel get() = state.activePanel
     val loadedEmojiPanel: EmojiPanelView? get() = emojiPanel
@@ -37,6 +40,7 @@ internal class KeyboardPanelCoordinator(
         if (!state.show(KeyboardPanel.SPEECH)) return
         hideEmojiPanel()
         hideClipboardPanel()
+        hideEditPanel()
         // No overlay: the wave slides out of the microphone inside the toolbar row
         // of the keyboard surface itself; the keyboard stays visible below it.
         keyboardSurface.visibility = View.VISIBLE
@@ -54,6 +58,7 @@ internal class KeyboardPanelCoordinator(
             attachPanel(it)
         }
         hideClipboardPanel()
+        hideEditPanel()
         val speechClosed = hideSpeechPanel()
         keyboardSurface.visibility = View.GONE
         panel.visibility = View.VISIBLE
@@ -68,6 +73,7 @@ internal class KeyboardPanelCoordinator(
             attachPanel(it)
         }
         hideEmojiPanel()
+        hideEditPanel()
         val speechClosed = hideSpeechPanel()
         keyboardSurface.visibility = View.GONE
         panel.visibility = View.VISIBLE
@@ -75,11 +81,28 @@ internal class KeyboardPanelCoordinator(
         notifyChanged(KeyboardPanel.CLIPBOARD, speechClosed)
     }
 
+    fun showEdit() {
+        if (activePanel != KeyboardPanel.EDIT) onPanelChanging(KeyboardPanel.EDIT)
+        if (!state.show(KeyboardPanel.EDIT)) return
+        val panel = editPanel ?: createEditPanel().also {
+            editPanel = it
+            attachPanel(it)
+        }
+        hideEmojiPanel()
+        hideClipboardPanel()
+        val speechClosed = hideSpeechPanel()
+        keyboardSurface.visibility = View.GONE
+        panel.visibility = View.VISIBLE
+        syncSuggestions()
+        notifyChanged(KeyboardPanel.EDIT, speechClosed)
+    }
+
     fun showSymbols(mode: KeyboardLayoutMode) {
         onPanelChanging(KeyboardPanel.SYMBOLS)
         state.showSymbols(mode)
         hideEmojiPanel()
         hideClipboardPanel()
+        hideEditPanel()
         val speechClosed = hideSpeechPanel()
         keyboardSurface.layoutMode = mode
         keyboardSurface.visibility = View.VISIBLE
@@ -92,6 +115,7 @@ internal class KeyboardPanelCoordinator(
         if (!state.show(KeyboardPanel.LETTERS)) return
         hideEmojiPanel()
         hideClipboardPanel()
+        hideEditPanel()
         val speechClosed = hideSpeechPanel()
         keyboardSurface.layoutMode = KeyboardLayoutMode.LETTERS
         keyboardSurface.visibility = View.VISIBLE
@@ -102,6 +126,7 @@ internal class KeyboardPanelCoordinator(
     fun updateTheme(theme: KeyboardTheme) {
         emojiPanel?.updateTheme(theme)
         clipboardPanel?.updateTheme(theme)
+        editPanel?.updateTheme(theme)
     }
 
     private fun hideSpeechPanel(): Boolean {
@@ -124,5 +149,9 @@ internal class KeyboardPanelCoordinator(
 
     private fun hideClipboardPanel() {
         clipboardPanel?.let { it.visibility = View.GONE; it.reset() }
+    }
+
+    private fun hideEditPanel() {
+        editPanel?.let { it.visibility = View.GONE; it.reset() }
     }
 }

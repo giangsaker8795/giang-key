@@ -6,5 +6,6 @@ enum class KeyboardPanel {
     SYMBOLS,
     EMOJI,
     CLIPBOARD,
+    EDIT,
     SPEECH,
 }

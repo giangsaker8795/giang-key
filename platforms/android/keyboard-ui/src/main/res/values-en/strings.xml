@@ -16,4 +16,18 @@
     <string name="clipboard_disabled_title">Clipboard history is off</string>
     <string name="clipboard_disabled_detail">Turn it on to keep copy history on this device only, auto-deleted after 24 hours. While off, Giang Key records nothing you copy.</string>
     <string name="clipboard_enable">Turn on clipboard history</string>
+    <string name="edit_title">Edit text</string>
+    <string name="edit_up">Up</string>
+    <string name="edit_down">Down</string>
+    <string name="edit_left">Left</string>
+    <string name="edit_right">Right</string>
+    <string name="edit_select">Select</string>
+    <string name="edit_select_all">All</string>
+    <string name="edit_copy">Copy</string>
+    <string name="edit_cut">Cut</string>
+    <string name="edit_paste">Paste</string>
+    <string name="edit_delete">Delete</string>
+    <string name="edit_enter">Enter</string>
+    <string name="edit_home">Home</string>
+    <string name="edit_end">End</string>
 </resources>

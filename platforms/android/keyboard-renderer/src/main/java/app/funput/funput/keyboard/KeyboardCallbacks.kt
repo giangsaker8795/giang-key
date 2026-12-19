@@ -15,6 +15,7 @@ class KeyboardCallbacks : KeyboardUtilityDispatcher {
     var onSettingsRequested: (() -> Unit)? = null
     var onClipboardPanelRequested: (() -> Unit)? = null
     var onClipboardPasteRequested: (() -> Unit)? = null
+    var onEditPanelRequested: (() -> Unit)? = null
     var onSuggestionSelected: ((SuggestionSelection) -> Unit)? = null
 
     /** Whether a long press on the suggestion may offer [SuggestionAction]s; none when unset. */
@@ -33,6 +34,7 @@ class KeyboardCallbacks : KeyboardUtilityDispatcher {
             KeyboardUtilityAction.SETTINGS -> onSettingsRequested?.invoke()
             KeyboardUtilityAction.CLIPBOARD_PANEL -> onClipboardPanelRequested?.invoke()
             KeyboardUtilityAction.CLIPBOARD_PASTE -> onClipboardPasteRequested?.invoke()
+            KeyboardUtilityAction.EDIT_PANEL -> onEditPanelRequested?.invoke()
         }
     }
 

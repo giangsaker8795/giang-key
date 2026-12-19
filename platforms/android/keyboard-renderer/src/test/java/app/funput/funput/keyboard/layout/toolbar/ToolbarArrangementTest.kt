@@ -11,7 +11,7 @@ class ToolbarArrangementTest {
             ToolbarArrangement.Default.leading,
         )
         assertEquals(
-            listOf(ToolbarSlot.CLIPBOARD, ToolbarSlot.EMOJI),
+            listOf(ToolbarSlot.EDIT, ToolbarSlot.CLIPBOARD, ToolbarSlot.EMOJI),
             ToolbarArrangement.Default.trailing,
         )
     }

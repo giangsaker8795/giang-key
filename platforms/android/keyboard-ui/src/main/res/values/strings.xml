@@ -37,4 +37,18 @@
     <string name="clipboard_disabled_title">Bộ nhớ tạm đang tắt</string>
     <string name="clipboard_disabled_detail">Bật để lưu lịch sử sao chép ngay trên máy này, tự xoá sau 24 giờ. Khi đang tắt, Giang Key không ghi lại nội dung sao chép nào.</string>
     <string name="clipboard_enable">Bật Bộ nhớ tạm</string>
+    <string name="edit_title">Chỉnh sửa văn bản</string>
+    <string name="edit_up">Lên</string>
+    <string name="edit_down">Xuống</string>
+    <string name="edit_left">Trái</string>
+    <string name="edit_right">Phải</string>
+    <string name="edit_select">Chọn</string>
+    <string name="edit_select_all">Tất cả</string>
+    <string name="edit_copy">Sao chép</string>
+    <string name="edit_cut">Cắt</string>
+    <string name="edit_paste">Dán</string>
+    <string name="edit_delete">Xoá</string>
+    <string name="edit_enter">Enter</string>
+    <string name="edit_home">Đầu</string>
+    <string name="edit_end">Cuối</string>
 </resources>

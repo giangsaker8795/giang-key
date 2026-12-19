@@ -12,6 +12,7 @@ internal class KeyIconRenderer(metrics: RenderMetrics) {
     private val navigationIcons = NavigationKeyIconRenderer(metrics)
     private val utilityIcons = UtilityKeyIconRenderer(metrics)
     private val clipboardIcon = ClipboardKeyIconRenderer(metrics)
+    private val editIcon = EditKeyIconRenderer(metrics)
     private val microphoneIcon = MicrophoneKeyIconRenderer(metrics)
     private val enterContent = EnterKeyContentRenderer(metrics)
 
@@ -19,6 +20,7 @@ internal class KeyIconRenderer(metrics: RenderMetrics) {
         navigationIcons.updateTheme(theme)
         utilityIcons.updateTheme(theme)
         clipboardIcon.updateTheme(theme)
+        editIcon.updateTheme(theme)
         microphoneIcon.updateTheme(theme)
         enterContent.updateTheme(theme)
     }
@@ -38,6 +40,7 @@ internal class KeyIconRenderer(metrics: RenderMetrics) {
             KeyRole.SYSTEM_INPUT_METHOD -> utilityIcons.drawSystemInputMethod(canvas, key)
             KeyRole.PLACEMENT -> utilityIcons.drawPlacement(canvas, key)
             KeyRole.CLIPBOARD -> clipboardIcon.draw(canvas, key, clipboardOfferActive)
+            KeyRole.EDIT -> editIcon.draw(canvas, key)
             KeyRole.MICROPHONE -> microphoneIcon.draw(canvas, key)
             KeyRole.EMOJI -> utilityIcons.drawEmoji(canvas, key)
             else -> return false

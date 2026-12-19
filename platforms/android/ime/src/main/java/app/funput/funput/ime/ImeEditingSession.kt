@@ -1,6 +1,7 @@
 package app.funput.funput.ime
 
 import android.util.Log
+import android.view.KeyEvent
 import android.view.inputmethod.InputConnection
 import app.funput.funput.ime.clipboard.session.ImeClipboardSession
 import app.funput.funput.ime.editing.AndroidCompositionSession
@@ -25,6 +26,7 @@ import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.model.SuggestionSelection
 import app.funput.funput.keyboard.suggestion.SuggestionChipKind
 import app.funput.funput.keyboard.ui.FunputKeyboardView
+import app.funput.funput.keyboard.ui.edit.KeyboardEditAction
 
 /**
  * Wires input collaborators together, leaving lifecycle and framework callbacks to the service.
@@ -35,7 +37,7 @@ internal class ImeEditingSession(
     val typo: TypoCorrectionParts,
     private val composition: AndroidCompositionSession,
     private val bar: SuggestionBarState,
-    connection: () -> InputConnection?,
+    private val connection: () -> InputConnection?,
     val editorRuntime: ImeEditorRuntime,
     val actionHandler: ImeKeyActionHandler,
     val suggestionService: PersonalSuggestionService,
@@ -124,6 +126,38 @@ internal class ImeEditingSession(
     fun bindPanels(view: FunputKeyboardView) {
         clipboard.attach(view)
         localText.attach(view)
+        view.callbacks.onEditActionRequested = ::performEditAction
+    }
+
+    /** Edit-panel operations on the real input field; never in password/keypad fields. */
+    fun performEditAction(action: KeyboardEditAction) {
+        val mode = editorRuntime.policy.editorMode
+        if (mode.isPassword || mode.usesKeypad) return
+        actionHandler.finish()
+        val ic = connection() ?: return
+        fun key(code: Int, shift: Boolean = false) {
+            val meta = if (shift) KeyEvent.META_SHIFT_ON else 0
+            ic.sendKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, code, 0, meta))
+            ic.sendKeyEvent(KeyEvent(0, 0, KeyEvent.ACTION_UP, code, 0, meta))
+        }
+        when (action) {
+            KeyboardEditAction.LEFT -> key(KeyEvent.KEYCODE_DPAD_LEFT)
+            KeyboardEditAction.RIGHT -> key(KeyEvent.KEYCODE_DPAD_RIGHT)
+            KeyboardEditAction.UP -> key(KeyEvent.KEYCODE_DPAD_UP)
+            KeyboardEditAction.DOWN -> key(KeyEvent.KEYCODE_DPAD_DOWN)
+            KeyboardEditAction.EXTEND_LEFT -> key(KeyEvent.KEYCODE_DPAD_LEFT, shift = true)
+            KeyboardEditAction.EXTEND_RIGHT -> key(KeyEvent.KEYCODE_DPAD_RIGHT, shift = true)
+            KeyboardEditAction.EXTEND_UP -> key(KeyEvent.KEYCODE_DPAD_UP, shift = true)
+            KeyboardEditAction.EXTEND_DOWN -> key(KeyEvent.KEYCODE_DPAD_DOWN, shift = true)
+            KeyboardEditAction.SELECT_ALL -> ic.performContextMenuAction(android.R.id.selectAll)
+            KeyboardEditAction.COPY -> ic.performContextMenuAction(android.R.id.copy)
+            KeyboardEditAction.CUT -> ic.performContextMenuAction(android.R.id.cut)
+            KeyboardEditAction.PASTE -> ic.performContextMenuAction(android.R.id.paste)
+            KeyboardEditAction.DELETE -> key(KeyEvent.KEYCODE_DEL)
+            KeyboardEditAction.ENTER -> key(KeyEvent.KEYCODE_ENTER)
+            KeyboardEditAction.HOME -> key(KeyEvent.KEYCODE_MOVE_HOME)
+            KeyboardEditAction.END -> key(KeyEvent.KEYCODE_MOVE_END)
+        }
     }
 
     fun restartComposition(method: KeyboardInputMethod, view: FunputKeyboardView?) {

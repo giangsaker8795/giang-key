@@ -37,6 +37,7 @@ data class ResolvedSuggestionBar(
     val suggestionsHitBounds: KeyBounds = suggestionsBounds,
     val systemInputMethodKey: ResolvedKey?,
     val clipboardKey: ResolvedKey? = null,
+    val editKey: ResolvedKey? = null,
     val placementKey: ResolvedKey?,
     val emojiKey: ResolvedKey,
     val suggestionsEnabled: Boolean,
@@ -57,6 +58,7 @@ data class ResolvedKeyboard(
         suggestionBar?.microphoneKey?.let(::add)
         suggestionBar?.placementKey?.let(::add)
         suggestionBar?.systemInputMethodKey?.let(::add)
+        suggestionBar?.editKey?.let(::add)
         suggestionBar?.clipboardKey?.let(::add)
         suggestionBar?.emojiKey?.let(::add)
         rows.forEach(::addAll)
