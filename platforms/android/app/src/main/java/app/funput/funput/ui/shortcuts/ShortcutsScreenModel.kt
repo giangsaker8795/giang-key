@@ -52,7 +52,7 @@ internal class ShortcutsScreenModel(
                 found
             }
             // Pinned quick templates always lead, in their saved order.
-            ordered.sortedByDescending { it.pinned }
+            return ordered.sortedByDescending { it.pinned }
         }
 
     fun reload() {
