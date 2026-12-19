@@ -17,7 +17,6 @@
     <string name="clipboard_pin">Ghim</string>
     <string name="clipboard_unpin">Bỏ ghim</string>
     <string name="clipboard_delete">Xoá</string>
-    <string name="clipboard_clear_all">Xoá tất cả</string>
     <string name="clipboard_return">Trở về bàn phím Giang Key</string>
     <string name="clipboard_preview">Xem nội dung bộ nhớ tạm</string>
     <string name="placement_standard">Thường</string>
@@ -54,13 +53,11 @@
     <string name="smile_subtitle">Emoji · biểu cảm</string>
     <string name="smile_return">Trở về bàn phím chữ</string>
     <string name="smile_delete">Xoá</string>
-    <string name="smile_clear_recents">Xoá hết emoji gần đây</string>
     <string name="smile_search">Tìm kiếm biểu tượng</string>
     <string name="smile_kaomoji">Biểu tượng kaomoji</string>
     <string name="kaomoji_title">Kaomoji</string>
     <string name="kaomoji_subtitle">Biểu tượng chữ</string>
     <string name="kaomoji_return">Trở về bàn phím chữ</string>
     <string name="kaomoji_delete">Xoá</string>
-    <string name="kaomoji_clear_recents">Xoá hết kaomoji gần đây</string>
     <string name="kaomoji_smile">Biểu tượng cảm xúc</string>
 </resources>

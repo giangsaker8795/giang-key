@@ -8,10 +8,6 @@ internal class EmojiRecentsStore(context: Context) {
 
     fun glyphs(): List<String> = decode(preferences.getString(Key, null))
 
-    fun clear() {
-        preferences.edit { remove(Key) }
-    }
-
     fun record(glyph: String) {
         val updated = (listOf(glyph) + glyphs()).distinct().take(Limit)
         preferences.edit { putString(Key, updated.joinToString(",")) }

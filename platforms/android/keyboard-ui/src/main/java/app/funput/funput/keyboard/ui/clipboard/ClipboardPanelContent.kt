@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -35,13 +34,12 @@ import app.funput.funput.keyboard.ui.panel.ClipboardGlyph
 import app.funput.funput.keyboard.ui.panel.KeyboardPanelPalette
 import app.funput.funput.keyboard.ui.panel.PanelHeader
 import app.funput.funput.keyboard.ui.panel.PanelIconButton
-import app.funput.funput.keyboard.ui.panel.TrashGlyph
 import java.time.Instant
 
 /**
  * Clipboard panel, Giang demo duyệt 2026-12-19: no on/off switch and no bottom
- * ABC bar. The top-left icon returns to letters; Xoá/Xoá hết live in the top
- * toolbar. Entries are glass cards, pinned cards accent-edged with a GHIM badge.
+ * ABC bar. The top-left icon returns to letters; Xoá lives in the top toolbar.
+ * Entries are glass cards, pinned cards accent-edged with a GHIM badge.
  * All colours/radius come from the theme palette (A/B/C stay in sync).
  */
 @Composable
@@ -49,7 +47,7 @@ internal fun ClipboardPanelContent(
     entries: List<KeyboardClipboardEntry>, loading: Boolean, historyEnabled: Boolean, now: Instant,
     palette: KeyboardPanelPalette, reset: Int,
     onSelect: (KeyboardClipboardEntry) -> Unit, onPin: (KeyboardClipboardEntry) -> Unit,
-    onRemove: (KeyboardClipboardEntry) -> Unit, onClear: () -> Unit,
+    onRemove: (KeyboardClipboardEntry) -> Unit,
     onEnabledChange: (Boolean) -> Unit,
     onDelete: () -> Unit, onReturn: () -> Unit,
 ) {
@@ -70,19 +68,11 @@ internal fun ClipboardPanelContent(
             icon = { color -> ClipboardGlyph(color) },
             onIconClick = onReturn,
             iconDescription = stringResource(R.string.clipboard_return),
-            showReturnBadge = true,
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PanelIconButton(
-                    palette, stringResource(R.string.clipboard_delete),
-                    onClick = onDelete,
-                ) { color -> BackspaceGlyph(color) }
-                PanelIconButton(
-                    palette, stringResource(R.string.clipboard_clear_all),
-                    enabled = entries.isNotEmpty() && historyEnabled,
-                    danger = true, onClick = onClear,
-                ) { color -> TrashGlyph(color, clearAll = true) }
-            }
+            PanelIconButton(
+                palette, stringResource(R.string.clipboard_delete),
+                onClick = onDelete,
+            ) { color -> BackspaceGlyph(color) }
         }
         Box(Modifier.weight(1f)) {
             when {

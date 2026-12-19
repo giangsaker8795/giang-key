@@ -51,7 +51,6 @@ internal class EmojiBrowserPanelView(context: Context) : LinearLayout(context) {
         context.getString(R.string.smile_subtitle),
         context.getString(R.string.smile_return),
         context.getString(R.string.smile_delete),
-        context.getString(R.string.smile_clear_recents),
         PanelToolbarIcon.SMILE,
     )
     private val searchHeader = EmojiSearchHeaderView(context)
@@ -77,7 +76,6 @@ internal class EmojiBrowserPanelView(context: Context) : LinearLayout(context) {
         addView(categories, LayoutParams(LayoutParams.MATCH_PARENT, dp(38)))
         addView(content, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         wireActions()
-        updateClearEnabled()
         EmojiCatalogLoader.load(context) { loaded ->
             catalog = loaded.catalog
             index = loaded.searchIndex
@@ -106,7 +104,6 @@ internal class EmojiBrowserPanelView(context: Context) : LinearLayout(context) {
     fun reset() {
         controller.reset()
         browser.reset()
-        updateClearEnabled()
     }
 
     private fun wireActions() {
@@ -114,14 +111,6 @@ internal class EmojiBrowserPanelView(context: Context) : LinearLayout(context) {
         toolbar.onDelete = {
             feedback(KeyboardHapticType.DELETE)
             onBackspaceRequested(KeyAction.Backspace)
-        }
-        toolbar.onClearAll = {
-            feedback(KeyboardHapticType.CONTROL)
-            recents.clear()
-            updateClearEnabled()
-            refreshBrowser()
-            browser.scrollTo(EmojiCategory.SMILEYS_PEOPLE)
-            categories.setSelected(EmojiCategory.SMILEYS_PEOPLE)
         }
         categories.onSearchRequested = {
             feedback(KeyboardHapticType.CONTROL)
@@ -149,15 +138,12 @@ internal class EmojiBrowserPanelView(context: Context) : LinearLayout(context) {
         feedback(KeyboardHapticType.KEY_PRESS)
         if (EmojiRecentsStore.shouldRecord(sourceCategory)) {
             recents.record(item.glyph)
-            updateClearEnabled()
             refreshBrowser()
         }
         onEmojiSelected(item.glyph)
     }
 
     private fun refreshBrowser() = browser.submit(catalog, recents.glyphs())
-
-    private fun updateClearEnabled() = toolbar.updateClearEnabled(recents.glyphs().isNotEmpty())
 
     private fun renderSearch(state: EmojiSearchState) {
         if (!::palette.isInitialized) return

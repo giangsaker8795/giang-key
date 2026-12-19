@@ -18,7 +18,6 @@ internal class ClipboardPanelView(context: Context) : KeyboardPanelComposeView(c
     var onSelect: (KeyboardClipboardEntry) -> Unit = {}
     var onTogglePin: (KeyboardClipboardEntry) -> Unit = {}
     var onRemove: (KeyboardClipboardEntry) -> Unit = {}
-    var onClearAll: () -> Unit = {}
     var onEnabledChange: (Boolean) -> Unit = {}
     var onDelete: () -> Unit = {}
     var onReturn: () -> Unit = {}
@@ -62,7 +61,6 @@ internal class ClipboardPanelView(context: Context) : KeyboardPanelComposeView(c
             { feedback(KeyboardHapticType.KEY_PRESS); onSelect(it) },
             { feedback(KeyboardHapticType.CONTROL); onTogglePin(it) },
             { feedback(KeyboardHapticType.CONTROL); onRemove(it) },
-            { feedback(KeyboardHapticType.CONTROL); onClearAll() },
             { feedback(KeyboardHapticType.CONTROL); onEnabledChange(it) },
             { feedback(KeyboardHapticType.DELETE); onDelete() },
             { feedback(KeyboardHapticType.CONTROL); onReturn() },

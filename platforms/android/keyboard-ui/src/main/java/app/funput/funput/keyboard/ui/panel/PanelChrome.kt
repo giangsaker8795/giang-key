@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -50,14 +49,13 @@ internal fun PanelHeader(
     icon: @Composable (Color) -> Unit,
     onIconClick: (() -> Unit)? = null,
     iconDescription: String? = null,
-    showReturnBadge: Boolean = false,
     trailing: @Composable () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         val shape = RoundedCornerShape(palette.cornerRadiusDp.dp)
-        Box(Modifier.size(if (showReturnBadge) 42.dp else 36.dp)) {
+        Box(Modifier.size(36.dp)) {
             Box(
-                Modifier.size(36.dp).align(Alignment.BottomStart)
+                Modifier.size(36.dp)
                     .background(Color(palette.accent).copy(alpha = 0.16f), shape)
                     .border(1.dp, Color(palette.accent).copy(alpha = 0.45f), shape)
                     .then(
@@ -74,22 +72,6 @@ internal fun PanelHeader(
                     ),
                 contentAlignment = Alignment.Center,
             ) { icon(Color(palette.readable(palette.accent, 3.0))) }
-            if (showReturnBadge) {
-                Box(
-                    Modifier.size(16.dp).align(Alignment.TopEnd)
-                        .background(Color(palette.accent), CircleShape)
-                        .border(1.dp, Color(palette.backgroundStart), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    BasicText(
-                        "↩",
-                        style = TextStyle(
-                            Color(palette.readableOn(palette.accent, palette.accentLabel)),
-                            9.sp, fontWeight = FontWeight.Bold,
-                        ),
-                    )
-                }
-            }
         }
         Column(Modifier.padding(start = 10.dp).weight(1f)) {
             BasicText(
@@ -247,11 +229,10 @@ internal fun BackspaceGlyph(color: Color, modifier: Modifier = Modifier.size(20.
     }
 }
 
-/** Trash glyph; [clearAll] adds the small × badge from the approved demo. */
+/** Trash glyph for deleting one clipboard entry. */
 @Composable
 internal fun TrashGlyph(
     color: Color,
-    clearAll: Boolean = false,
     modifier: Modifier = Modifier.size(19.dp),
 ) {
     Canvas(modifier) {
@@ -278,15 +259,6 @@ internal fun TrashGlyph(
             Offset(size.width * 0.45f, size.height * 0.78f), strokeWidth, StrokeCap.Round)
         drawLine(color, Offset(size.width * 0.57f, size.height * 0.42f),
             Offset(size.width * 0.55f, size.height * 0.78f), strokeWidth, StrokeCap.Round)
-        if (clearAll) {
-            drawCircle(color, radius = size.minDimension * 0.16f,
-                center = Offset(size.width * 0.84f, size.height * 0.14f))
-            val badgeStroke = 1.2.dp.toPx()
-            drawLine(Color.White, Offset(size.width * 0.78f, size.height * 0.08f),
-                Offset(size.width * 0.90f, size.height * 0.20f), badgeStroke, StrokeCap.Round)
-            drawLine(Color.White, Offset(size.width * 0.90f, size.height * 0.08f),
-                Offset(size.width * 0.78f, size.height * 0.20f), badgeStroke, StrokeCap.Round)
-        }
     }
 }
 

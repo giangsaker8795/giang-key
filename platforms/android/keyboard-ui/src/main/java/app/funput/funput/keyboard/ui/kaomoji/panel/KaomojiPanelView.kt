@@ -12,7 +12,6 @@ import app.funput.funput.keyboard.ui.R
 import app.funput.funput.keyboard.ui.kaomoji.browser.KaomojiBrowserView
 import app.funput.funput.keyboard.ui.kaomoji.catalog.KaomojiCatalog
 import app.funput.funput.keyboard.ui.kaomoji.catalog.KaomojiCatalogLoader
-import app.funput.funput.keyboard.ui.kaomoji.catalog.KaomojiCategory
 import app.funput.funput.keyboard.ui.kaomoji.catalog.KaomojiItem
 import app.funput.funput.keyboard.ui.kaomoji.persistence.KaomojiRecentsStore
 import app.funput.funput.keyboard.ui.panel.KeyboardPanelPalette
@@ -40,7 +39,6 @@ internal class KaomojiPanelView @JvmOverloads constructor(
         context.getString(R.string.kaomoji_subtitle),
         context.getString(R.string.kaomoji_return),
         context.getString(R.string.kaomoji_delete),
-        context.getString(R.string.kaomoji_clear_recents),
         PanelToolbarIcon.KAOMOJI,
     )
     private val categories = KaomojiCategoryBarView(context)
@@ -54,7 +52,6 @@ internal class KaomojiPanelView @JvmOverloads constructor(
         addView(categories, LayoutParams(LayoutParams.MATCH_PARENT, dp(38)))
         addView(browser, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         wireActions()
-        updateClearEnabled()
         KaomojiCatalogLoader.load(context) {
             catalog = it
             refreshBrowser()
@@ -74,7 +71,6 @@ internal class KaomojiPanelView @JvmOverloads constructor(
 
     fun reset() {
         browser.reset()
-        updateClearEnabled()
     }
 
     private fun wireActions() {
@@ -82,14 +78,6 @@ internal class KaomojiPanelView @JvmOverloads constructor(
         toolbar.onDelete = {
             feedback(KeyboardHapticType.DELETE)
             onBackspaceRequested(KeyAction.Backspace)
-        }
-        toolbar.onClearAll = {
-            feedback(KeyboardHapticType.CONTROL)
-            recents.clear()
-            updateClearEnabled()
-            refreshBrowser()
-            browser.scrollTo(KaomojiCategory.HAPPY)
-            categories.setSelected(KaomojiCategory.HAPPY)
         }
         browser.onKaomojiSelected = ::select
         browser.onCategoryChanged = categories::setSelected
@@ -103,14 +91,11 @@ internal class KaomojiPanelView @JvmOverloads constructor(
     private fun select(item: KaomojiItem) {
         feedback(KeyboardHapticType.KEY_PRESS)
         recents.record(item.text)
-        updateClearEnabled()
         onKaomojiSelected(item.text)
         refreshBrowser()
     }
 
     private fun refreshBrowser() = browser.submit(catalog, recents.texts())
-
-    private fun updateClearEnabled() = toolbar.updateClearEnabled(recents.texts().isNotEmpty())
 
     private fun feedback(type: KeyboardHapticType) {
         KeyboardHaptics.perform(this, type)
