@@ -61,7 +61,7 @@ class MeScreenTest {
                     "https://github.com/Funput/Funput",
                     "https://github.com/Funput/Funput/issues",
                     "mailto:hello@funput.app",
-                    "https://funput.app/privacy",
+                    "https://github.com/giangsaker8795/giang-key/blob/giang-key/PRIVACY.md",
                 ),
                 opened,
             )
