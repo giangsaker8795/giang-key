@@ -4,21 +4,19 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -29,9 +27,9 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,28 +50,47 @@ internal fun PanelHeader(
     icon: @Composable (Color) -> Unit,
     onIconClick: (() -> Unit)? = null,
     iconDescription: String? = null,
+    showReturnBadge: Boolean = false,
     trailing: @Composable () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         val shape = RoundedCornerShape(palette.cornerRadiusDp.dp)
-        Box(
-            Modifier.size(36.dp)
-                .background(Color(palette.accent).copy(alpha = 0.16f), shape)
-                .border(1.dp, Color(palette.accent).copy(alpha = 0.45f), shape)
-                .then(
-                    if (onIconClick != null) {
-                        Modifier
-                            .semantics {
-                                contentDescription = iconDescription ?: ""
-                                role = Role.Button
-                            }
-                            .clickable(onClick = onIconClick)
-                    } else {
-                        Modifier
-                    },
-                ),
-            contentAlignment = Alignment.Center,
-        ) { icon(Color(palette.readable(palette.accent, 3.0))) }
+        Box(Modifier.size(if (showReturnBadge) 42.dp else 36.dp)) {
+            Box(
+                Modifier.size(36.dp).align(Alignment.BottomStart)
+                    .background(Color(palette.accent).copy(alpha = 0.16f), shape)
+                    .border(1.dp, Color(palette.accent).copy(alpha = 0.45f), shape)
+                    .then(
+                        if (onIconClick != null) {
+                            Modifier
+                                .semantics {
+                                    contentDescription = iconDescription ?: ""
+                                    role = Role.Button
+                                }
+                                .clickable(onClick = onIconClick)
+                        } else {
+                            Modifier
+                        },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) { icon(Color(palette.readable(palette.accent, 3.0))) }
+            if (showReturnBadge) {
+                Box(
+                    Modifier.size(16.dp).align(Alignment.TopEnd)
+                        .background(Color(palette.accent), CircleShape)
+                        .border(1.dp, Color(palette.backgroundStart), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText(
+                        "↩",
+                        style = TextStyle(
+                            Color(palette.readableOn(palette.accent, palette.accentLabel)),
+                            9.sp, fontWeight = FontWeight.Bold,
+                        ),
+                    )
+                }
+            }
+        }
         Column(Modifier.padding(start = 10.dp).weight(1f)) {
             BasicText(
                 title,
@@ -171,36 +188,126 @@ internal fun LineEdgeGlyph(color: Color, toStart: Boolean, modifier: Modifier = 
     }
 }
 
-/** Accent switch used by the clipboard header; state is announced to accessibility. */
+/** Icon-only toolbar action used at the top of Clipboard and Smile panels. */
 @Composable
-internal fun PanelSwitch(
+internal fun PanelIconButton(
     palette: KeyboardPanelPalette,
-    checked: Boolean,
     description: String,
-    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+    danger: Boolean = false,
+    onClick: () -> Unit,
+    glyph: @Composable (Color) -> Unit,
 ) {
+    val shape = RoundedCornerShape(palette.cornerRadiusDp.dp)
+    val dangerColor = Color(0xFFFF6B6B)
     Box(
-        Modifier.width(46.dp).height(26.dp)
-            .background(
-                if (checked) Color(palette.accent) else Color(palette.solidSurface(palette.searchSurface)),
-                CircleShape,
+        Modifier.size(36.dp).alpha(if (enabled) 1f else 0.35f)
+            .background(Color(palette.solidSurface(palette.searchSurface)), shape)
+            .border(
+                1.dp,
+                if (danger) dangerColor.copy(alpha = 0.45f)
+                else Color(palette.accent).copy(alpha = 0.25f),
+                shape,
             )
-            .border(1.dp, Color(palette.accent).copy(alpha = if (checked) 0.9f else 0.35f), CircleShape)
             .semantics {
                 contentDescription = description
-                role = Role.Switch
-                stateDescription = if (checked) "Bật" else "Tắt"
+                role = Role.Button
+                if (!enabled) disabled()
             }
-            .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 3.dp),
-        contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(
-            Modifier.size(20.dp).background(
-                if (checked) Color.White else Color(palette.readable(palette.secondaryLabel)),
-                CircleShape,
-            ),
+        glyph(
+            if (danger) dangerColor
+            else Color(palette.readableOn(palette.searchSurface, palette.label)),
         )
+    }
+}
+
+/** Backspace-key glyph: delete one character before the caret. */
+@Composable
+internal fun BackspaceGlyph(color: Color, modifier: Modifier = Modifier.size(20.dp)) {
+    Canvas(modifier) {
+        val stroke = Stroke(1.7.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val outline = Path().apply {
+            moveTo(size.width * 0.34f, size.height * 0.18f)
+            lineTo(size.width * 0.88f, size.height * 0.18f)
+            quadraticTo(size.width * 0.96f, size.height * 0.18f, size.width * 0.96f, size.height * 0.30f)
+            lineTo(size.width * 0.96f, size.height * 0.70f)
+            quadraticTo(size.width * 0.96f, size.height * 0.82f, size.width * 0.88f, size.height * 0.82f)
+            lineTo(size.width * 0.34f, size.height * 0.82f)
+            lineTo(size.width * 0.08f, size.height * 0.50f)
+            close()
+        }
+        drawPath(outline, color, style = stroke)
+        drawLine(color, Offset(size.width * 0.48f, size.height * 0.36f),
+            Offset(size.width * 0.72f, size.height * 0.64f), 1.7.dp.toPx(), StrokeCap.Round)
+        drawLine(color, Offset(size.width * 0.72f, size.height * 0.36f),
+            Offset(size.width * 0.48f, size.height * 0.64f), 1.7.dp.toPx(), StrokeCap.Round)
+    }
+}
+
+/** Trash glyph; [clearAll] adds the small × badge from the approved demo. */
+@Composable
+internal fun TrashGlyph(
+    color: Color,
+    clearAll: Boolean = false,
+    modifier: Modifier = Modifier.size(19.dp),
+) {
+    Canvas(modifier) {
+        val strokeWidth = 1.6.dp.toPx()
+        val stroke = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawLine(color, Offset(size.width * 0.18f, size.height * 0.24f),
+            Offset(size.width * 0.82f, size.height * 0.24f), strokeWidth, StrokeCap.Round)
+        drawLine(color, Offset(size.width * 0.38f, size.height * 0.24f),
+            Offset(size.width * 0.42f, size.height * 0.10f), strokeWidth, StrokeCap.Round)
+        drawLine(color, Offset(size.width * 0.62f, size.height * 0.24f),
+            Offset(size.width * 0.58f, size.height * 0.10f), strokeWidth, StrokeCap.Round)
+        drawLine(color, Offset(size.width * 0.42f, size.height * 0.10f),
+            Offset(size.width * 0.58f, size.height * 0.10f), strokeWidth, StrokeCap.Round)
+        val bin = Path().apply {
+            moveTo(size.width * 0.26f, size.height * 0.30f)
+            lineTo(size.width * 0.32f, size.height * 0.86f)
+            quadraticTo(size.width * 0.33f, size.height * 0.92f, size.width * 0.40f, size.height * 0.92f)
+            lineTo(size.width * 0.60f, size.height * 0.92f)
+            quadraticTo(size.width * 0.67f, size.height * 0.92f, size.width * 0.68f, size.height * 0.86f)
+            lineTo(size.width * 0.74f, size.height * 0.30f)
+        }
+        drawPath(bin, color, style = stroke)
+        drawLine(color, Offset(size.width * 0.43f, size.height * 0.42f),
+            Offset(size.width * 0.45f, size.height * 0.78f), strokeWidth, StrokeCap.Round)
+        drawLine(color, Offset(size.width * 0.57f, size.height * 0.42f),
+            Offset(size.width * 0.55f, size.height * 0.78f), strokeWidth, StrokeCap.Round)
+        if (clearAll) {
+            drawCircle(color, radius = size.minDimension * 0.16f,
+                center = Offset(size.width * 0.84f, size.height * 0.14f))
+            val badgeStroke = 1.2.dp.toPx()
+            drawLine(Color.White, Offset(size.width * 0.78f, size.height * 0.08f),
+                Offset(size.width * 0.90f, size.height * 0.20f), badgeStroke, StrokeCap.Round)
+            drawLine(Color.White, Offset(size.width * 0.90f, size.height * 0.08f),
+                Offset(size.width * 0.78f, size.height * 0.20f), badgeStroke, StrokeCap.Round)
+        }
+    }
+}
+
+/** Smile glyph for the emoji panel header. */
+@Composable
+internal fun SmileGlyph(color: Color, modifier: Modifier = Modifier.size(20.dp)) {
+    Canvas(modifier) {
+        val strokeWidth = 1.7.dp.toPx()
+        val stroke = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawCircle(color, radius = size.minDimension * 0.40f, center = center, style = stroke)
+        drawCircle(color, radius = 1.4.dp.toPx(),
+            center = Offset(size.width * 0.36f, size.height * 0.40f))
+        drawCircle(color, radius = 1.4.dp.toPx(),
+            center = Offset(size.width * 0.64f, size.height * 0.40f))
+        val mouth = Path().apply {
+            moveTo(size.width * 0.32f, size.height * 0.60f)
+            cubicTo(size.width * 0.40f, size.height * 0.76f,
+                size.width * 0.60f, size.height * 0.76f,
+                size.width * 0.68f, size.height * 0.60f)
+        }
+        drawPath(mouth, color, style = stroke)
     }
 }
 
@@ -224,47 +331,5 @@ internal fun PanelCloseButton(
             "✕",
             style = TextStyle(Color(palette.readable(palette.secondaryLabel)), 13.sp),
         )
-    }
-}
-
-/** Bottom bar shared by both panels: ABC pill, hint text, optional trailing action. */
-@Composable
-internal fun PanelBottomBar(
-    palette: KeyboardPanelPalette,
-    returnDescription: String,
-    hint: String,
-    onReturn: () -> Unit,
-    trailing: @Composable () -> Unit = {},
-) {
-    Row(
-        Modifier.fillMaxWidth().height(40.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        val shape = RoundedCornerShape(palette.cornerRadiusDp.dp)
-        Box(
-            Modifier.height(36.dp)
-                .background(Color(palette.solidSurface(palette.buttonSurface)), shape)
-                .border(1.dp, Color(palette.accent).copy(alpha = 0.35f), shape)
-                .semantics { contentDescription = returnDescription; role = Role.Button }
-                .clickable(onClick = onReturn)
-                .padding(horizontal = 14.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            BasicText(
-                "ABC",
-                style = TextStyle(
-                    Color(palette.readableOn(palette.buttonSurface, palette.label)),
-                    13.sp, fontWeight = FontWeight.SemiBold,
-                ),
-            )
-        }
-        BasicText(
-            hint,
-            Modifier.weight(1f),
-            style = TextStyle(Color(palette.readable(palette.secondaryLabel)), 11.5.sp),
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
-        trailing()
     }
 }

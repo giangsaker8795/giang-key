@@ -53,9 +53,6 @@
     <string name="edit_end">Cuối</string>
     <string name="clipboard_title">Bộ nhớ tạm</string>
     <string name="clipboard_subtitle">Tự xoá sau 24 giờ</string>
-    <string name="clipboard_hint">Chạm để dán · giữ để ghim</string>
-    <string name="clipboard_clear_all_short">Xoá hết</string>
-    <string name="clipboard_switch">Lưu lịch sử bộ nhớ tạm</string>
     <string name="clipboard_pinned_badge">GHIM</string>
     <string name="edit_subtitle">Di chuyển · chọn · sao chép</string>
     <string name="edit_hint">Bật Chọn rồi dùng mũi tên</string>
@@ -79,4 +76,17 @@
     <string name="format_color">Màu chữ</string>
     <string name="format_plain_app">App này không nhận định dạng, chỉ dùng Danh sách, Trích dẫn, HOA</string>
     <string name="format_hint">Chọn chữ trước, rồi chạm định dạng</string>
+    <string name="smile_title">Smile</string>
+    <string name="smile_subtitle">Emoji · biểu cảm</string>
+    <string name="smile_return">Trở về bàn phím chữ</string>
+    <string name="smile_delete">Xoá</string>
+    <string name="smile_clear_recents">Xoá hết emoji gần đây</string>
+    <string name="smile_search">Tìm kiếm biểu tượng</string>
+    <string name="smile_kaomoji">Biểu tượng kaomoji</string>
+    <string name="kaomoji_title">Kaomoji</string>
+    <string name="kaomoji_subtitle">Biểu tượng chữ</string>
+    <string name="kaomoji_return">Trở về bàn phím chữ</string>
+    <string name="kaomoji_delete">Xoá</string>
+    <string name="kaomoji_clear_recents">Xoá hết kaomoji gần đây</string>
+    <string name="kaomoji_smile">Biểu tượng cảm xúc</string>
 </resources>

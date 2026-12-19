@@ -9,6 +9,10 @@ internal class KaomojiRecentsStore(context: Context) {
 
     fun texts(): List<String> = decode(preferences.getString(Key, null))
 
+    fun clear() {
+        preferences.edit { remove(Key) }
+    }
+
     fun record(text: String) {
         val updated = (listOf(text) + texts()).distinct().take(Limit)
         preferences.edit { putString(Key, encode(updated)) }

@@ -1,7 +1,6 @@
 package app.funput.funput.keyboard.ui.clipboard
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -25,11 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.disabled
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,17 +30,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.funput.funput.keyboard.ui.R
 import app.funput.funput.keyboard.ui.clipboard.row.ClipboardSwipeRow
+import app.funput.funput.keyboard.ui.panel.BackspaceGlyph
 import app.funput.funput.keyboard.ui.panel.ClipboardGlyph
 import app.funput.funput.keyboard.ui.panel.KeyboardPanelPalette
-import app.funput.funput.keyboard.ui.panel.PanelBottomBar
 import app.funput.funput.keyboard.ui.panel.PanelHeader
-import app.funput.funput.keyboard.ui.panel.PanelSwitch
+import app.funput.funput.keyboard.ui.panel.PanelIconButton
+import app.funput.funput.keyboard.ui.panel.TrashGlyph
 import java.time.Instant
 
 /**
- * Clipboard panel, Giang demo duyệt 2026-12-19: header with icon chip + switch,
- * entries as glass cards (pinned card accent-edged with a GHIM badge), bottom
- * ABC pill + hint + Xoá hết. All colours/radius come from the theme palette.
+ * Clipboard panel, Giang demo duyệt 2026-12-19: no on/off switch and no bottom
+ * ABC bar. The top-left icon returns to letters; Xoá/Xoá hết live in the top
+ * toolbar. Entries are glass cards, pinned cards accent-edged with a GHIM badge.
+ * All colours/radius come from the theme palette (A/B/C stay in sync).
  */
 @Composable
 internal fun ClipboardPanelContent(
@@ -73,11 +68,21 @@ internal fun ClipboardPanelContent(
             stringResource(R.string.clipboard_title),
             stringResource(R.string.clipboard_subtitle),
             icon = { color -> ClipboardGlyph(color) },
+            onIconClick = onReturn,
+            iconDescription = stringResource(R.string.clipboard_return),
+            showReturnBadge = true,
         ) {
-            PanelSwitch(
-                palette, historyEnabled,
-                stringResource(R.string.clipboard_switch), onEnabledChange,
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PanelIconButton(
+                    palette, stringResource(R.string.clipboard_delete),
+                    onClick = onDelete,
+                ) { color -> BackspaceGlyph(color) }
+                PanelIconButton(
+                    palette, stringResource(R.string.clipboard_clear_all),
+                    enabled = entries.isNotEmpty() && historyEnabled,
+                    danger = true, onClick = onClear,
+                ) { color -> TrashGlyph(color, clearAll = true) }
+            }
         }
         Box(Modifier.weight(1f)) {
             when {
@@ -111,63 +116,6 @@ internal fun ClipboardPanelContent(
                 }
             }
         }
-        PanelBottomBar(
-            palette,
-            stringResource(R.string.clipboard_return),
-            stringResource(R.string.clipboard_hint),
-            onReturn,
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                BottomChip(palette, "⌫", stringResource(R.string.clipboard_delete), true, onDelete)
-                BottomChip(
-                    palette, stringResource(R.string.clipboard_clear_all_short),
-                    stringResource(R.string.clipboard_clear_all),
-                    entries.isNotEmpty() && historyEnabled, onClear, accent = true,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BottomChip(
-    palette: KeyboardPanelPalette,
-    label: String,
-    description: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    accent: Boolean = false,
-) {
-    val shape = RoundedCornerShape(palette.cornerRadiusDp.dp)
-    val color = if (accent) palette.readable(palette.accent, 3.0) else palette.readable(palette.label)
-    Box(
-        Modifier.height(36.dp)
-            .background(
-                Color(palette.solidSurface(palette.searchSurface))
-                    .copy(alpha = if (enabled) 1f else 0.45f),
-                shape,
-            )
-            .border(
-                1.dp,
-                Color(palette.accent).copy(alpha = if (accent && enabled) 0.55f else 0.25f),
-                shape,
-            )
-            .semantics {
-                contentDescription = description
-                role = Role.Button
-                if (!enabled) disabled()
-            }
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        BasicText(
-            label,
-            style = TextStyle(
-                Color(color).copy(alpha = if (enabled) 1f else 0.4f),
-                13.sp, fontWeight = FontWeight.Medium,
-            ),
-        )
     }
 }
 

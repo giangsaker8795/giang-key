@@ -50,4 +50,17 @@
     <string name="edit_enter">Enter</string>
     <string name="edit_home">Đầu</string>
     <string name="edit_end">Cuối</string>
+    <string name="smile_title">Smile</string>
+    <string name="smile_subtitle">Emoji · biểu cảm</string>
+    <string name="smile_return">Trở về bàn phím chữ</string>
+    <string name="smile_delete">Xoá</string>
+    <string name="smile_clear_recents">Xoá hết emoji gần đây</string>
+    <string name="smile_search">Tìm kiếm biểu tượng</string>
+    <string name="smile_kaomoji">Biểu tượng kaomoji</string>
+    <string name="kaomoji_title">Kaomoji</string>
+    <string name="kaomoji_subtitle">Biểu tượng chữ</string>
+    <string name="kaomoji_return">Trở về bàn phím chữ</string>
+    <string name="kaomoji_delete">Xoá</string>
+    <string name="kaomoji_clear_recents">Xoá hết kaomoji gần đây</string>
+    <string name="kaomoji_smile">Biểu tượng cảm xúc</string>
 </resources>

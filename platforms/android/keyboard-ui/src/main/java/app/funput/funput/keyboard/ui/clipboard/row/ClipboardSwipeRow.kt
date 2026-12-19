@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import app.funput.funput.keyboard.ui.R
 import app.funput.funput.keyboard.ui.clipboard.KeyboardClipboardEntry
 import app.funput.funput.keyboard.ui.panel.KeyboardPanelPalette
+import app.funput.funput.keyboard.ui.panel.TrashGlyph
 import java.time.Instant
 import kotlin.math.roundToInt
 
@@ -105,7 +106,7 @@ internal fun ClipboardSwipeRow(
             ClipboardRowTextContent(entry, preview, now, palette, Modifier.weight(1f))
             if (entry.isPinned) {
                 Box(
-                    Modifier.padding(end = 12.dp)
+                    Modifier.padding(end = 8.dp)
                         .background(
                             Color(palette.accent).copy(alpha = 0.16f),
                             RoundedCornerShape(50),
@@ -123,12 +124,17 @@ internal fun ClipboardSwipeRow(
                         ),
                     )
                 }
-            } else {
-                BasicText(
-                    "›",
-                    Modifier.padding(end = 14.dp),
-                    style = TextStyle(Color(palette.readable(palette.secondaryLabel)), 18.sp),
-                )
+            }
+            // Visible per-entry delete icon from the approved demo; swipe-to-delete stays.
+            Box(
+                Modifier.padding(end = 8.dp).size(34.dp)
+                    .background(Color(0xFFFF6B6B).copy(alpha = 0.10f), RoundedCornerShape(9.dp))
+                    .border(1.dp, Color(0xFFFF6B6B).copy(alpha = 0.38f), RoundedCornerShape(9.dp))
+                    .semantics { contentDescription = deleteLabel; role = Role.Button }
+                    .clickable { onReveal(false); onRemove() },
+                contentAlignment = Alignment.Center,
+            ) {
+                TrashGlyph(Color(0xFFFF6B6B), modifier = Modifier.size(17.dp))
             }
         }
     }

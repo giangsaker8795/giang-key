@@ -30,4 +30,17 @@
     <string name="edit_enter">Enter</string>
     <string name="edit_home">Home</string>
     <string name="edit_end">End</string>
+    <string name="smile_title">Smile</string>
+    <string name="smile_subtitle">Emoji</string>
+    <string name="smile_return">Back to letters</string>
+    <string name="smile_delete">Delete</string>
+    <string name="smile_clear_recents">Clear recent emoji</string>
+    <string name="smile_search">Search emoji</string>
+    <string name="smile_kaomoji">Kaomoji</string>
+    <string name="kaomoji_title">Kaomoji</string>
+    <string name="kaomoji_subtitle">Text faces</string>
+    <string name="kaomoji_return">Back to letters</string>
+    <string name="kaomoji_delete">Delete</string>
+    <string name="kaomoji_clear_recents">Clear recent kaomoji</string>
+    <string name="kaomoji_smile">Emoji</string>
 </resources>
