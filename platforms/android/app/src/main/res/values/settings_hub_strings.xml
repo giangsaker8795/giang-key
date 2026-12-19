@@ -6,7 +6,7 @@
     <string name="settings_search_placeholder">Tìm cài đặt</string>
     <string name="settings_search_clear">Xoá tìm kiếm</string>
     <string name="settings_search_empty_title">Không tìm thấy cài đặt</string>
-    <string name="settings_search_empty_hint">Thử từ khác, ví dụ \"telex\", \"rung\" hoặc \"clipboard\".</string>
+    <string name="settings_search_empty_hint">Thử từ khác, ví dụ \"telex\", \"rung\" hoặc \"bộ nhớ tạm\".</string>
 
     <string name="settings_summary_all_off">Đang tắt tất cả</string>
     <string name="settings_summary_all_on">Đang bật tất cả</string>

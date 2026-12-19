@@ -31,6 +31,7 @@ internal class ClipboardPanelView(context: Context) : KeyboardPanelComposeView(c
     var onTogglePin: (KeyboardClipboardEntry) -> Unit = {}
     var onRemove: (KeyboardClipboardEntry) -> Unit = {}
     var onClearAll: () -> Unit = {}
+    var onEnable: () -> Unit = {}
     var onDelete: () -> Unit = {}
     var onReturn: () -> Unit = {}
     var hapticsEnabled: Boolean
@@ -41,15 +42,17 @@ internal class ClipboardPanelView(context: Context) : KeyboardPanelComposeView(c
         set(value) { isSoundEffectsEnabled = value }
     private var entries by mutableStateOf<List<KeyboardClipboardEntry>>(emptyList())
     private var loading by mutableStateOf(false)
+    private var historyEnabled by mutableStateOf(false)
     private var palette by mutableStateOf<KeyboardPanelPalette?>(null)
     private var now by mutableStateOf(Instant.now())
     private var resetGeneration by mutableIntStateOf(0)
 
     init { setContent { Content() } }
 
-    fun submit(value: List<KeyboardClipboardEntry>, isLoading: Boolean) {
+    fun submit(value: List<KeyboardClipboardEntry>, isLoading: Boolean, enabled: Boolean = true) {
         entries = value
         loading = isLoading
+        historyEnabled = enabled
         now = Instant.now()
     }
 
@@ -67,11 +70,12 @@ internal class ClipboardPanelView(context: Context) : KeyboardPanelComposeView(c
     private fun Content() {
         val colors = palette ?: return
         ClipboardPanelContent(
-            entries, loading, now, colors, resetGeneration,
+            entries, loading, historyEnabled, now, colors, resetGeneration,
             { feedback(KeyboardHapticType.KEY_PRESS); onSelect(it) },
             { feedback(KeyboardHapticType.CONTROL); onTogglePin(it) },
             { feedback(KeyboardHapticType.CONTROL); onRemove(it) },
             { feedback(KeyboardHapticType.CONTROL); onClearAll() },
+            { feedback(KeyboardHapticType.CONTROL); onEnable() },
             { feedback(KeyboardHapticType.DELETE); onDelete() },
             { feedback(KeyboardHapticType.CONTROL); onReturn() },
         )

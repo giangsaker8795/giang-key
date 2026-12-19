@@ -33,7 +33,7 @@ private val pickers = listOf(
         "mot tay", "tren cao", "one handed", "che do"),
     entry(R.string.settings_key_size_title, FunputIcons.KeySize, SettingsPage.LAYOUT, "size", "co phim", "height"),
     entry(R.string.settings_clipboard_expiry_title, FunputIcons.ClipboardExpiry, SettingsPage.CLIPBOARD,
-        "het han", "expiry", "clipboard"),
+        "het han", "expiry", "clipboard", "bo nho tam", "bang nho tam", "lich su sao chep"),
 )
 
 /** Switches and actions listed by hand, with the words people use for them. */
@@ -54,9 +54,9 @@ private val rows = listOf(
     entry(R.string.settings_key_previews_title, FunputIcons.KeyPreview, SettingsPage.FEEDBACK,
         "preview", "phong to", "popup"),
     entry(R.string.settings_clipboard_enabled_title, FunputIcons.Clipboard, SettingsPage.CLIPBOARD,
-        "clipboard", "copy", "sao chep", "dan", "paste"),
+        "clipboard", "copy", "sao chep", "dan", "paste", "bo nho tam", "bang nho tam", "lich su sao chep"),
     entry(R.string.settings_clipboard_capture_title, FunputIcons.Clipboard, SettingsPage.CLIPBOARD,
-        "clipboard", "copy", "cut", "he thong", "system", "laban"),
+        "clipboard", "copy", "cut", "he thong", "system", "laban", "bo nho tam", "bang nho tam", "lich su sao chep"),
     entry(R.string.speech_settings_title, FunputIcons.Microphone, SettingsPage.SPEECH,
         "voice", "micro", "speech", "noi", "lenh noi", "dau cau", "xoa cau", "xuong doan", "dictation"),
     entry(R.string.settings_hardware_keyboard_show_title, FunputIcons.HardwareKeyboard, SettingsPage.HARDWARE_KEYBOARD,
@@ -72,7 +72,7 @@ private val rows = listOf(
         "tu dien", "dictionary", "chan tu", "block", "tu da hoc", "learned words", "them tu", "them nhieu tu", "danh sach tu", "add words", "batch"),
     entry(R.string.settings_data_suggestions_title, FunputIcons.Delete, SettingsPage.DATA,
         "xoa", "goi y", "learned", "reset"),
-    entry(R.string.settings_data_clipboard_title, FunputIcons.Clear, SettingsPage.DATA, "xoa", "clipboard", "ghim"),
+    entry(R.string.settings_data_clipboard_title, FunputIcons.Clear, SettingsPage.DATA, "xoa", "clipboard", "ghim", "bo nho tam", "bang nho tam", "lich su sao chep"),
     entry(R.string.settings_data_export_title, FunputIcons.Data, SettingsPage.DATA,
         "export", "backup", "sao luu", "chuyen may", "khoi phuc", "file"),
     entry(R.string.settings_data_import_title, FunputIcons.Restore, SettingsPage.DATA,

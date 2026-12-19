@@ -23,6 +23,7 @@ internal class ImeClipboardUiBinding(
     scope: CoroutineScope,
     private val controller: ImeClipboardController,
     private val historyController: ImeClipboardHistoryController,
+    private val onEnableHistory: () -> Unit = {},
 ) {
     private val appContext = context.applicationContext
     private var view: FunputKeyboardView? = null
@@ -49,6 +50,7 @@ internal class ImeClipboardUiBinding(
         value.callbacks.onClipboardPinToggled = { historyController.togglePin(it.id, !it.isPinned) }
         value.callbacks.onClipboardEntryRemoved = { historyController.remove(it.id) }
         value.callbacks.onClipboardClearRequested = historyController::clear
+        value.callbacks.onClipboardEnableRequested = onEnableHistory
     }
 
     fun close() {
@@ -64,14 +66,17 @@ internal class ImeClipboardUiBinding(
         view?.callbacks?.onClipboardPinToggled = null
         view?.callbacks?.onClipboardEntryRemoved = null
         view?.callbacks?.onClipboardClearRequested = null
+        view?.callbacks?.onClipboardEnableRequested = null
         view?.clipboardHint = null
         view?.clipboardPanelEnabled = false
+        view?.clipboardHistoryEnabled = false
         view?.clipboardEntries = emptyList()
         view = null
     }
 
     private fun showHistory(state: ClipboardHistoryState) {
         view?.clipboardPanelEnabled = state.available
+        view?.clipboardHistoryEnabled = state.enabled
         view?.clipboardHistoryLoading = state.loading
         view?.clipboardEntries = state.entries.map {
             KeyboardClipboardEntry(it.id, it.text, it.capturedAt, it.isPinned)

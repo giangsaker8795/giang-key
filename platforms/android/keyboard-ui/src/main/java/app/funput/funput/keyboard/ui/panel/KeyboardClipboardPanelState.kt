@@ -23,6 +23,9 @@ internal class KeyboardClipboardPanelState(
         set(value) { field = value; syncPanel() }
     var loading: Boolean = false
         set(value) { field = value; syncPanel() }
+    /** False = panel shows the explanation + enable button instead of history. */
+    var historyEnabled: Boolean = false
+        set(value) { field = value; syncPanel() }
 
     fun attach(value: ClipboardPanelView) {
         panel = value
@@ -34,5 +37,5 @@ internal class KeyboardClipboardPanelState(
     fun available(): Boolean = enabled && !editorMode().isPassword && !editorMode().usesKeypad
 
     private fun syncAvailability() { surface.clipboardKeyVisible = available() }
-    private fun syncPanel() { panel?.submit(entries, loading) }
+    private fun syncPanel() { panel?.submit(entries, loading, historyEnabled) }
 }

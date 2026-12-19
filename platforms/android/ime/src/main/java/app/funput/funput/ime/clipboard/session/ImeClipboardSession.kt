@@ -12,6 +12,7 @@ import app.funput.funput.ime.settings.ClipboardSettings
 import app.funput.funput.keyboard.model.KeyboardEditorMode
 import app.funput.funput.keyboard.ui.FunputKeyboardView
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * Clipboard offer, history panel, optional system-copy capture, and keyboard binding.
@@ -24,7 +25,8 @@ internal class ImeClipboardSession(
     afterCommit: () -> Unit,
     preparePanel: () -> Unit,
 ) {
-    private val preferences = ClipboardSettings(context).preferences
+    private val settings = ClipboardSettings(context)
+    private val preferences = settings.preferences
     private val gateway = AndroidClipboardGateway(context)
     private val storeFactory = { expiry: ClipboardExpiry -> ClipboardHistoryStore.from(context, expiry) }
     private val controller = ImeClipboardController(
@@ -51,7 +53,9 @@ internal class ImeClipboardSession(
         storeFactory = storeFactory,
         onRecorded = historyController::entriesChanged,
     )
-    private val uiBinding = ImeClipboardUiBinding(context, scope, controller, historyController)
+    private val uiBinding = ImeClipboardUiBinding(context, scope, controller, historyController) {
+        scope.launch { settings.setEnabled(true) }
+    }
 
     fun start(editorMode: KeyboardEditorMode) {
         controller.start(editorMode)

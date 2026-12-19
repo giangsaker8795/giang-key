@@ -1,5 +1,6 @@
 package app.funput.funput.keyboard.ui.clipboard
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,10 +30,10 @@ import app.funput.funput.keyboard.ui.panel.KeyboardPanelPalette
 import java.time.Instant
 @Composable
 internal fun ClipboardPanelContent(
-    entries: List<KeyboardClipboardEntry>, loading: Boolean, now: Instant,
+    entries: List<KeyboardClipboardEntry>, loading: Boolean, historyEnabled: Boolean, now: Instant,
     palette: KeyboardPanelPalette, reset: Int,
     onSelect: (KeyboardClipboardEntry) -> Unit, onPin: (KeyboardClipboardEntry) -> Unit,
-    onRemove: (KeyboardClipboardEntry) -> Unit, onClear: () -> Unit,
+    onRemove: (KeyboardClipboardEntry) -> Unit, onClear: () -> Unit, onEnable: () -> Unit,
     onDelete: () -> Unit, onReturn: () -> Unit,
 ) {
     var preview by remember { mutableStateOf<KeyboardClipboardEntry?>(null) }
@@ -44,7 +45,8 @@ internal fun ClipboardPanelContent(
     }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
-            when { loading -> Empty(stringResource(R.string.clipboard_loading), null, palette)
+            when { !historyEnabled -> Disabled(palette, onEnable)
+                loading -> Empty(stringResource(R.string.clipboard_loading), null, palette)
                 entries.isEmpty() -> Empty(
                     stringResource(R.string.clipboard_empty_title),
                     stringResource(R.string.clipboard_empty_detail), palette,
@@ -95,5 +97,27 @@ private fun Header(pinned: Boolean, palette: KeyboardPanelPalette) {
             fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center))
         detail?.let { BasicText(it, Modifier.fillMaxWidth().padding(top = 6.dp),
             TextStyle(Color(palette.readable(palette.secondaryLabel)), 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)) }
+    }
+}
+
+@Composable private fun Disabled(palette: KeyboardPanelPalette, onEnable: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+        BasicText(stringResource(R.string.clipboard_disabled_title), Modifier.fillMaxWidth(),
+            TextStyle(Color(palette.readable(palette.label)), 15.sp,
+                fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center))
+        BasicText(stringResource(R.string.clipboard_disabled_detail),
+            Modifier.fillMaxWidth().padding(top = 6.dp),
+            TextStyle(Color(palette.readable(palette.secondaryLabel)), 13.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center))
+        Box(
+            Modifier.padding(top = 16.dp)
+                .background(Color(palette.accent), androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                .then(Modifier).clickable(onClick = onEnable)
+                .padding(horizontal = 22.dp, vertical = 10.dp),
+        ) {
+            BasicText(stringResource(R.string.clipboard_enable),
+                TextStyle(Color.White, 14.sp, fontWeight = FontWeight.Medium))
+        }
     }
 }

@@ -26,7 +26,7 @@
     <string name="settings_toolbar_move_up">Lên</string>
     <string name="settings_toolbar_move_down">Xuống</string>
     <string name="settings_toolbar_slot_microphone">Micro</string>
-    <string name="settings_toolbar_slot_clipboard">Clipboard</string>
+    <string name="settings_toolbar_slot_clipboard">Bộ nhớ tạm</string>
     <string name="settings_toolbar_slot_emoji">Biểu tượng cảm xúc</string>
     <string name="settings_key_size_title">Kích thước phím</string>
     <string name="settings_keyboard_mode_title">Chế độ bàn phím</string>
@@ -177,7 +177,7 @@
     <string name="settings_double_space_period_title">Chạm 2 lần dấu cách thành dấu chấm</string>
     <string name="settings_double_space_period_summary">Ví dụ: gõ xong 1 câu rồi chạm dấu cách 2 lần để thành dấu chấm và khoảng trắng.</string>
     <string name="settings_deleted_text_undo_title">Khôi phục chữ xoá nhầm</string>
-    <string name="settings_deleted_text_undo_summary">Sau khi vuốt xoá từ hoặc xoá vùng bôi đen, chạm chip hoàn tác trong thanh công cụ để lấy lại. Chỉ giữ trong bộ nhớ, không vào clipboard.</string>
+    <string name="settings_deleted_text_undo_summary">Sau khi vuốt xoá từ hoặc xoá vùng bôi đen, chạm chip hoàn tác trong thanh công cụ để lấy lại. Chỉ giữ trong bộ nhớ, không vào bộ nhớ tạm.</string>
     <string name="settings_punctuation_cleanup_title">Dọn dấu câu thông minh</string>
     <string name="settings_punctuation_cleanup_summary">Tự xoá khoảng trắng thừa trước dấu câu, sau ngoặc mở và thêm khoảng trắng sau dấu câu, ngoặc đóng khi gõ chữ tiếp. Ví dụ: xin chào . thành xin chào., chào,bạn thành chào, bạn, ( chào) bạn thành (chào) bạn.</string>
     <string name="settings_smart_quotes_title">Dấu ngoặc cong thông minh</string>
@@ -193,8 +193,8 @@
     <string name="settings_personal_suggestions_reset_title">Xóa các từ đã học?</string>
     <string name="settings_personal_suggestions_reset_body">Giang Key sẽ xóa toàn bộ từ cá nhân đã học trên thiết bị này. Từ điển tiếng Anh đi kèm vẫn được giữ lại.</string>
     <string name="settings_personal_suggestions_reset_confirm">Xóa từ</string>
-    <string name="settings_clipboard_section">Clipboard</string>
-    <string name="settings_clipboard_enabled_title">Lưu lịch sử bảng nhớ tạm</string>
+    <string name="settings_clipboard_section">Bộ nhớ tạm</string>
+    <string name="settings_clipboard_enabled_title">Lưu lịch sử bộ nhớ tạm</string>
     <string name="settings_clipboard_enabled_summary">Lưu lịch sử trên thiết bị. Tắt để dừng mọi ghi nhận mới.</string>
     <string name="settings_clipboard_capture_title">Lưu mọi nội dung sao chép</string>
     <string name="settings_clipboard_capture_summary">Ghi cả copy/cut hệ thống khi Giang Key là bàn phím đang chọn. Có thể gồm mật khẩu hoặc OTP nếu app không đánh dấu nhạy cảm.</string>
@@ -207,7 +207,7 @@
     <string name="settings_clipboard_expiry_day_summary">Giữ qua một ngày làm việc.</string>
     <string name="settings_clipboard_expiry_week_summary">Giữ lâu nhất. Cân nhắc nếu bạn hay sao chép thông tin nhạy cảm.</string>
     <string name="settings_clipboard_clear">Xoá tất cả</string>
-    <string name="settings_clipboard_clear_dialog_title">Xoá toàn bộ lịch sử bảng nhớ tạm?</string>
+    <string name="settings_clipboard_clear_dialog_title">Xoá toàn bộ lịch sử bộ nhớ tạm?</string>
     <string name="settings_clipboard_clear_dialog_body">Xoá ngay lập tức, kể cả những mục đã ghim.</string>
     <string name="settings_clipboard_clear_dialog_cancel">Giữ lại</string>
     <string name="settings_section_hardware_keyboard">Bàn phím rời</string>
@@ -225,7 +225,7 @@
     <string name="settings_section_data">Dữ liệu</string>
     <string name="settings_data_suggestions_title">Từ đã học</string>
     <string name="settings_data_suggestions_summary">Giữ từ điển tiếng Anh đi kèm.</string>
-    <string name="settings_data_clipboard_title">Lịch sử bảng nhớ tạm</string>
+    <string name="settings_data_clipboard_title">Lịch sử bộ nhớ tạm</string>
     <string name="settings_data_clipboard_summary">Kể cả những mục đã ghim.</string>
     <string name="settings_data_export_title">Xuất cấu hình</string>
     <string name="settings_data_export_summary">Cài đặt, gõ tắt, giao diện và âm phím thành 1 file để giữ hoặc chuyển máy.</string>

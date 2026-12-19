@@ -26,6 +26,7 @@ class FunputKeyboardCallbacks {
     var onClipboardPinToggled: ((KeyboardClipboardEntry) -> Unit)? = null
     var onClipboardEntryRemoved: ((KeyboardClipboardEntry) -> Unit)? = null
     var onClipboardClearRequested: (() -> Unit)? = null
+    var onClipboardEnableRequested: (() -> Unit)? = null
     var onSuggestionSelected: ((SuggestionSelection) -> Unit)? = null
 
     /** Whether a long press on the suggestion may offer [SuggestionAction]s; none when unset. */
@@ -69,6 +70,7 @@ class FunputKeyboardCallbacks {
     internal fun dispatchClipboardPin(entry: KeyboardClipboardEntry) { onClipboardPinToggled?.invoke(entry) }
     internal fun dispatchClipboardRemove(entry: KeyboardClipboardEntry) { onClipboardEntryRemoved?.invoke(entry) }
     internal fun dispatchClipboardClear() { onClipboardClearRequested?.invoke() }
+    internal fun dispatchClipboardEnable() { onClipboardEnableRequested?.invoke() }
 
     /** Forwards the keyboard surface's suggestion taps and long-press actions to the host. */
     internal fun bindSuggestions(surface: KeyboardCallbacks) {

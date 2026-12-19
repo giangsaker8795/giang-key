@@ -100,6 +100,7 @@ class FunputKeyboardView @JvmOverloads constructor(
     var clipboardPanelEnabled: Boolean by clipboardState::enabled
     var clipboardEntries: List<KeyboardClipboardEntry> by clipboardState::entries
     var clipboardHistoryLoading: Boolean by clipboardState::loading
+    var clipboardHistoryEnabled: Boolean by clipboardState::historyEnabled
     var language: KeyboardLanguage by keyboardSurface::language
     var areSmartGesturesEnabled by keyboardSurface::areSmartGesturesEnabled
     var hapticsEnabled: Boolean by feedbackController::hapticsEnabled

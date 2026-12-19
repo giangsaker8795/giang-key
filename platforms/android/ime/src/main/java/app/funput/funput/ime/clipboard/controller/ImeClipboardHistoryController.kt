@@ -53,10 +53,11 @@ internal class ImeClipboardHistoryController(
     }
 
     fun open() {
-        if (!allowed()) return
+        if (!visible()) return
         opened = true
         preparePanel()
-        refresh()
+        // Disabled: panel still opens with an explanation + enable button; nothing is recorded.
+        if (allowed()) refresh() else publishAvailability()
     }
 
     fun viewChanged() {
@@ -125,7 +126,7 @@ internal class ImeClipboardHistoryController(
         operation = scope.launch {
             val entries = withContext(ioDispatcher) { currentStore.load() }
             if (valid(currentGeneration, currentStore)) {
-                mutableState.value = ClipboardHistoryState(true, false, entries)
+                mutableState.value = ClipboardHistoryState(available = true, enabled = true, loading = false, entries = entries)
             }
         }
     }
@@ -141,8 +142,19 @@ internal class ImeClipboardHistoryController(
     }
 
     private fun publishAvailability() {
-        mutableState.value = if (allowed()) mutableState.value.copy(available = true) else ClipboardHistoryState()
+        mutableState.value = if (visible()) {
+            mutableState.value.copy(
+                available = true,
+                enabled = prefs.enabled,
+                loading = if (prefs.enabled) mutableState.value.loading else false,
+                entries = if (prefs.enabled) mutableState.value.entries else emptyList(),
+            )
+        } else {
+            ClipboardHistoryState(enabled = prefs.enabled)
+        }
     }
+    /** Icon stays on the toolbar even when history is off; hidden only for password/keypad fields. */
+    private fun visible() = session.allows(true)
     private fun valid(token: Long, expectedStore: ClipboardHistoryStore) =
         session.matches(token) && store === expectedStore && allowed()
     private fun allowed() = session.allows(prefs.enabled)
