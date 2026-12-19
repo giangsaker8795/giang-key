@@ -4,6 +4,10 @@
     <string name="placement_elevated">Elevated</string>
     <string name="placement_one_handed">One-handed</string>
     <string name="placement_choose_mode">Keyboard mode</string>
+    <string name="placement_choose_mode_subtitle">Choose the layout that fits</string>
+    <string name="placement_standard_description">Full keyboard, balanced</string>
+    <string name="placement_elevated_description">Raise the keyboard, easier to see</string>
+    <string name="placement_one_handed_description">Compact, comfortable one-handed typing</string>
     <string name="placement_cancel">Cancel</string>
     <string name="placement_done">Done</string>
     <string name="placement_reset">Reset</string>
