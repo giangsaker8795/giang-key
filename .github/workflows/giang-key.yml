@@ -52,7 +52,7 @@ jobs:
             version_name="${GITHUB_REF_NAME#v}"
             version_code="$(python3 -c '
           import re, sys
-          m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)-debug(\d+)", sys.argv[1])
+          m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)-(?:debug|rc)(\d+)", sys.argv[1])
           print(int(m.group(1))*100000 + int(m.group(2))*1000 + int(m.group(3))*100 + int(m.group(4))) if m else sys.exit(1)
           ' "$version_name")"
             version_args=("-Pfunput.versionName=$version_name" "-Pfunput.versionCode=$version_code")
@@ -140,6 +140,71 @@ jobs:
           PYEOF2
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           echo "OK: toan bo unit test pass, androidTest bien dich duoc"
+      - name: Build release R8 APK+AAB arm64 (ky neu du secret)
+        if: success()
+        working-directory: platforms/android
+        env:
+          GIANG_KEYSTORE_BASE64: ${{ secrets.GIANG_KEYSTORE_BASE64 }}
+          GIANG_KEYSTORE_PASSWORD: ${{ secrets.GIANG_KEYSTORE_PASSWORD }}
+          GIANG_KEY_ALIAS: ${{ secrets.GIANG_KEY_ALIAS }}
+          GIANG_KEY_PASSWORD: ${{ secrets.GIANG_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          version_args=()
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            version_name="${GITHUB_REF_NAME#v}"
+            version_code="$(python3 -c '
+          import re, sys
+          m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)-(?:debug|rc)(\d+)", sys.argv[1])
+          print(int(m.group(1))*100000 + int(m.group(2))*1000 + int(m.group(3))*100 + int(m.group(4))) if m else sys.exit(1)
+          ' "$version_name")"
+            version_args=("-Pfunput.versionName=$version_name" "-Pfunput.versionCode=$version_code")
+          fi
+          signed=0
+          if [ -n "${GIANG_KEYSTORE_BASE64:-}" ] && [ -n "${GIANG_KEYSTORE_PASSWORD:-}" ] \
+             && [ -n "${GIANG_KEY_ALIAS:-}" ] && [ -n "${GIANG_KEY_PASSWORD:-}" ]; then
+            echo "$GIANG_KEYSTORE_BASE64" | base64 -d > upload-keystore.jks
+            cat > keystore.properties <<EOF
+          storeFile=upload-keystore.jks
+          storePassword=$GIANG_KEYSTORE_PASSWORD
+          keyAlias=$GIANG_KEY_ALIAS
+          keyPassword=$GIANG_KEY_PASSWORD
+          EOF
+            signed=1
+            echo "Du 4 secret: release se duoc ky keystore co dinh"
+          else
+            echo "::warning::Thieu secret keystore: release UNSIGNED (chi kiem tra R8, khong cai de/Play duoc). Xem docs/RELEASE-GIANG-KEY.md"
+          fi
+          ./gradlew --no-daemon --console=plain :app:assembleRelease :app:bundleRelease \
+            -Pgiang.abiFilters=arm64-v8a "${version_args[@]}"
+          rm -f keystore.properties upload-keystore.jks
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          if [ "$signed" = "1" ]; then
+            cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/dist/GiangKey-RELEASE.apk"
+            cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/dist/GiangKey-RELEASE.aab"
+            "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$GITHUB_WORKSPACE/dist/GiangKey-RELEASE.apk" | head -3
+          else
+            cp app/build/outputs/apk/release/app-release-unsigned.apk "$GITHUB_WORKSPACE/dist/GiangKey-RC-UNSIGNED.apk"
+            cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/dist/GiangKey-RC-UNSIGNED.aab"
+          fi
+          for f in "$GITHUB_WORKSPACE"/dist/GiangKey-*RELEASE* "$GITHUB_WORKSPACE"/dist/GiangKey-RC-UNSIGNED.*; do
+            [ -f "$f" ] || continue
+            ls -lh "$f"; sha256sum "$f"
+          done
+          apk=$(ls "$GITHUB_WORKSPACE"/dist/GiangKey-RELEASE.apk "$GITHUB_WORKSPACE"/dist/GiangKey-RC-UNSIGNED.apk 2>/dev/null | head -1)
+          python3 - "$apk" <<'PYEOF'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              libs = [n for n in apk.namelist() if n.startswith("lib/")]
+          assert libs and all(n.startswith("lib/arm64-v8a/") for n in libs), libs
+          print("OK: release APK chi co lib/arm64-v8a")
+          PYEOF
+          if "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump permissions "$apk" | grep -q INTERNET; then
+            echo "FAIL: release APK con quyen INTERNET"; exit 1
+          fi
+          echo "OK: release khong quyen INTERNET"
+          echo "=== KICH THUOC (hieu nang goi) ==="
+          du -h "$GITHUB_WORKSPACE"/dist/* | sort -k2
       - name: Publish failure log (temporary diagnostic release)
         if: failure()
         env:
@@ -160,12 +225,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/GiangKey-DEBUG.apk \
+          gh release create "$GITHUB_REF_NAME" dist/* \
             --title "Giang Key $GITHUB_REF_NAME" \
-            --notes "APK debug arm64, du unit test 8 module, khong quyen INTERNET." \
-          || gh release upload "$GITHUB_REF_NAME" dist/GiangKey-DEBUG.apk --clobber
+            --notes "APK debug arm64 de test + APK/AAB release R8 arm64 (UNSIGNED neu chua co secret keystore, xem docs/RELEASE-GIANG-KEY.md). Du unit test 8 module, khong quyen INTERNET." \
+          || gh release upload "$GITHUB_REF_NAME" dist/* --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: GiangKey-DEBUG
-          path: dist/*.apk
+          path: dist/*
           retention-days: 30

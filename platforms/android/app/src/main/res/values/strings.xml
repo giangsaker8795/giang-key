@@ -279,8 +279,8 @@
     <string name="about_contact_url">mailto:hello@funput.app</string>
     <string name="about_section_privacy">Quyền riêng tư</string>
     <string name="about_privacy_title">Chính sách quyền riêng tư</string>
-    <string name="about_privacy_summary">Cách Funput bảo vệ dữ liệu của bạn</string>
-    <string name="about_privacy_url">https://funput.app/privacy</string>
+    <string name="about_privacy_summary">Cách Giang Key bảo vệ dữ liệu của bạn</string>
+    <string name="about_privacy_url">https://github.com/giangsaker8795/giang-key/blob/giang-key/PRIVACY.md</string>
     <string name="about_footer_title">Được xây dựng cho cộng đồng</string>
     <string name="about_footer_body">Funput là dự án mã nguồn mở &amp; miễn phí cho tất cả mọi người.</string>
     <string name="licenses_title">Giấy phép bên thứ ba</string>

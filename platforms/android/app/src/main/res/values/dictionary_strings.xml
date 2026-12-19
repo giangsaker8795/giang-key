@@ -18,7 +18,7 @@
     <string name="dictionary_notice_reset_pending">Các từ đã học sẽ được xoá khi bạn mở bàn phím lần tới. Danh sách từ bị chặn vẫn được giữ.</string>
 
     <string name="dictionary_total_caption">từ trong từ điển</string>
-    <string name="dictionary_privacy">Học từ những gì bạn gõ bằng Funput, chỉ lưu trên máy này.</string>
+    <string name="dictionary_privacy">Học từ những gì bạn gõ bằng Giang Key, chỉ lưu trên máy này.</string>
     <string name="dictionary_filter_learned">Đã học</string>
     <string name="dictionary_filter_added">Tự thêm</string>
     <string name="dictionary_filter_blocked">Đã chặn</string>
