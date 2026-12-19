@@ -223,9 +223,7 @@ jobs:
         run: |
           touch /tmp/gradle-test.log /tmp/gradle-build.log /tmp/gradle-release.log
           zip -qr /tmp/test-results.zip platforms/android/*/build/test-results 2>/dev/null || echo x > /tmp/test-results.zip
-          gh release delete ci-debug-log --yes --cleanup-tag || true
-          sleep 3
-          gh release create ci-debug-log /tmp/gradle-test.log /tmp/gradle-build.log /tmp/gradle-release.log /tmp/test-results.zip \
+          gh release create "ci-debug-${{ github.run_id }}" /tmp/gradle-test.log /tmp/gradle-build.log /tmp/gradle-release.log /tmp/test-results.zip \
             --title "CI debug log (temporary)" \
             --notes "Run ${{ github.run_id }} failed; log for diagnosis. Deleted on next green run."
       - name: Remove diagnostic release
