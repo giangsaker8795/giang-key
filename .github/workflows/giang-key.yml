@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: read
+  contents: write
   checks: write
 jobs:
   build-debug:
@@ -140,6 +140,21 @@ jobs:
           PYEOF2
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           echo "OK: toan bo unit test pass, androidTest bien dich duoc"
+      - name: Publish failure log (temporary diagnostic release)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -qr /tmp/test-results.zip platforms/android/*/build/test-results 2>/dev/null || true
+          gh release delete ci-debug-log --yes --cleanup-tag || true
+          gh release create ci-debug-log /tmp/gradle-test.log /tmp/test-results.zip \
+            --title "CI debug log (temporary)" \
+            --notes "Run ${{ github.run_id }} failed; log for diagnosis. Deleted on next green run."
+      - name: Remove diagnostic release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete ci-debug-log --yes --cleanup-tag || true
       - uses: actions/upload-artifact@v4
         with:
           name: GiangKey-DEBUG
