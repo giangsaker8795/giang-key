@@ -57,7 +57,7 @@ class MicrophoneToolbarTest {
             assertTrue(bar.suggestionsBounds.width >= 0f)
             assertEquals(mic.spec.id, keyboard.interactionTargetAt(mic.bounds.centerX, mic.bounds.centerY, 3))
         }
-        assertNull(resolve(120f, true).suggestionBar?.placementKey)
+        assertNull(resolve(100f, true).suggestionBar?.placementKey)
     }
 
     @Test fun accessibilitySharesHitBoundsLabelAndActiveState() {
