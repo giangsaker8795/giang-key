@@ -157,7 +157,7 @@ internal class EmojiBrowserPanelView(context: Context) : LinearLayout(context) {
 
     private fun refreshBrowser() = browser.submit(catalog, recents.glyphs())
 
-    private fun updateClearEnabled() = toolbar.setClearEnabled(recents.glyphs().isNotEmpty())
+    private fun updateClearEnabled() = toolbar.updateClearEnabled(recents.glyphs().isNotEmpty())
 
     private fun renderSearch(state: EmojiSearchState) {
         if (!::palette.isInitialized) return

@@ -110,7 +110,7 @@ internal class KaomojiPanelView @JvmOverloads constructor(
 
     private fun refreshBrowser() = browser.submit(catalog, recents.texts())
 
-    private fun updateClearEnabled() = toolbar.setClearEnabled(recents.texts().isNotEmpty())
+    private fun updateClearEnabled() = toolbar.updateClearEnabled(recents.texts().isNotEmpty())
 
     private fun feedback(type: KeyboardHapticType) {
         KeyboardHaptics.perform(this, type)

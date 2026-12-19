@@ -39,7 +39,7 @@ internal class PanelToolbarView(
     init { setContent { Content() } }
 
     fun updatePalette(value: KeyboardPanelPalette) { palette = value }
-    fun setClearEnabled(value: Boolean) { clearEnabled = value }
+    fun updateClearEnabled(value: Boolean) { clearEnabled = value }
 
     @Composable
     private fun Content() {
