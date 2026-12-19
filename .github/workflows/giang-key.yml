@@ -61,8 +61,8 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/dist"
           chmod +x gradlew
           ./gradlew --no-daemon :app:assembleDebug --console=plain \
-            -Pgiang.abiFilters=arm64-v8a "${version_args[@]}" 2>&1 | tee /tmp/gradle-build.log
-          if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+            -Pgiang.abiFilters=arm64-v8a "${version_args[@]}" 2>&1 | tee /tmp/gradle-build.log || true
+          if grep -q 'BUILD FAILED' /tmp/gradle-build.log; then
             grep -E '^e: |error:|FAILED|What went wrong' /tmp/gradle-build.log | head -12 | while IFS= read -r line; do echo "::error::BUILD $line"; done
             { echo '## Build log tail'; echo '```'; tail -40 /tmp/gradle-build.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             exit 1
@@ -181,8 +181,8 @@ jobs:
             echo "::warning::Thieu secret keystore: release UNSIGNED (chi kiem tra R8, khong cai de/Play duoc). Xem docs/RELEASE-GIANG-KEY.md"
           fi
           ./gradlew --no-daemon --console=plain :app:assembleRelease :app:bundleRelease \
-            -Pgiang.abiFilters=arm64-v8a "${version_args[@]}" 2>&1 | tee /tmp/gradle-release.log
-          if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+            -Pgiang.abiFilters=arm64-v8a "${version_args[@]}" 2>&1 | tee /tmp/gradle-release.log || true
+          if grep -q 'BUILD FAILED' /tmp/gradle-release.log; then
             grep -E '^e: |error:|FAILED|What went wrong' /tmp/gradle-release.log | head -12 | while IFS= read -r line; do echo "::error::RELEASE $line"; done
             { echo '## Release log tail'; echo '```'; tail -40 /tmp/gradle-release.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             exit 1
