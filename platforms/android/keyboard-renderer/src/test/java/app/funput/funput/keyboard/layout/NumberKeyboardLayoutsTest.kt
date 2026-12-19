@@ -62,7 +62,7 @@ class NumberKeyboardLayoutsTest {
 
         assertNotNull(keyboard.suggestionBar)
         assertEquals(height - spec.verticalPadding, keyboard.rows.last().first().bounds.bottom, 0.5f)
-        assertTrue(keyboard.keys.any { it.spec.id == "emoji" })
+        assertTrue(keyboard.keys.any { it.spec.id == "toolbar-menu" })
     }
 
     @Test

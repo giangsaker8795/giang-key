@@ -36,10 +36,15 @@ class KeyboardAccessibilitySnapshotTest {
 
     @Test
     fun `toolbar and system switcher are exposed as virtual nodes`() {
-        val snapshot = snapshot(systemSwitcherVisible = true)
+        // Closed: the fixed menu key is the node; emoji appears once the menu opens.
+        val closed = snapshot(systemSwitcherVisible = true)
+        assertTrue(closed.nodes.any { it.keyId == "toolbar-menu" })
+        assertFalse(closed.nodes.any { it.keyId == "emoji" })
+        assertTrue(closed.nodes.any { it.keyId == "system-input-method" })
 
-        assertTrue(snapshot.nodes.any { it.keyId == "emoji" })
-        assertTrue(snapshot.nodes.any { it.keyId == "system-input-method" })
+        val open = snapshot(systemSwitcherVisible = true, menuReveal = 1f)
+        assertTrue(open.nodes.any { it.keyId == "emoji" })
+        assertTrue(open.nodes.any { it.keyId == "toolbar-menu" })
     }
 
     @Test
@@ -63,7 +68,7 @@ class KeyboardAccessibilitySnapshotTest {
 
     @Test
     fun `clipboard key exposes paste label and history action`() {
-        val node = snapshot(clipboardKeyLabel = "Dán, Đã sao chép văn bản")
+        val node = snapshot(clipboardKeyLabel = "Dán, Đã sao chép văn bản", menuReveal = 1f)
             .nodes.single { it.keyId == "clipboard" }
         assertEquals("Dán, Đã sao chép văn bản", node.label)
         assertTrue(node.customActions.any { it.actionId == ClipboardAccessibility.OpenHistory })
@@ -117,6 +122,7 @@ class KeyboardAccessibilitySnapshotTest {
         systemSwitcherVisible: Boolean = false,
         suggestions: List<String> = emptyList(),
         clipboardKeyLabel: String? = null,
+        menuReveal: Float = 0f,
     ): KeyboardAccessibilitySnapshot {
         val profile = KeyboardSizingProfile.Normal
         val layout = KeyboardLayoutResolver.resolve(
@@ -131,6 +137,7 @@ class KeyboardAccessibilitySnapshotTest {
             density = 1f,
             profile = profile,
             showClipboard = true,
+            menuReveal = menuReveal,
         ))
         return KeyboardAccessibilitySnapshot(
             keyboard, shiftState, suggestions.asSuggestionChips(), clipboardKeyLabel,
