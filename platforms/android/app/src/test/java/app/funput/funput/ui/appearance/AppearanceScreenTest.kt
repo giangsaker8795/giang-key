@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import app.funput.funput.ime.settings.AppearanceMode
 import app.funput.funput.ime.settings.KeyboardThemeSlot
@@ -105,11 +106,11 @@ class AppearanceScreenTest {
         var creates = 0
         show(testAppearanceState(onCreateTheme = { creates += 1 }))
 
-        compose.onNodeWithTag(CreateThemeTag).performClick()
+        compose.onNodeWithTag(CreateThemeTag).performScrollTo().performClick()
         scrollToTheme(KeyboardThemeId.Dark)
         compose.onNodeWithContentDescription("Tuỳ chọn cho chủ đề Ink").assertDoesNotExist()
         compose.onNodeWithTag(FunputScreenListTag).performScrollToNode(hasText("Chưa có chủ đề nào của bạn"))
-        compose.onNodeWithText("Tạo chủ đề riêng").performClick()
+        compose.onNodeWithText("Tạo chủ đề riêng").performScrollTo().performClick()
         compose.runOnIdle { assertTrue(creates == 2) }
     }
 }
