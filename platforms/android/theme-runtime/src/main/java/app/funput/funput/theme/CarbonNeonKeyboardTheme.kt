@@ -6,8 +6,8 @@ package app.funput.funput.theme
  * accent/label/surface from here, so they stay in sync automatically.
  */
 internal val CarbonNeonKeyboardTheme = KeyboardTheme(
-    backgroundStartColor = 0xFF1A1C20.toInt(),
-    backgroundEndColor = 0xFF0A0A0B.toInt(),
+    backgroundStartColor = 0xFF173B2E.toInt(),
+    backgroundEndColor = 0xFF102E24.toInt(),
     keyColor = 0x20FFFFFF,
     specialKeyColor = 0x2B34F5A5,
     keyBorderColor = 0x3D34F5A5,
@@ -26,7 +26,7 @@ internal val CarbonNeonKeyboardTheme = KeyboardTheme(
     specialLabelColor = 0xFFD1FAE5.toInt(),
     accentKeyColor = 0xFF34F5A5.toInt(),
     accentLabelColor = 0xFF052E1B.toInt(),
-    popupSurfaceColor = 0xFF1C1E22.toInt(),
+    popupSurfaceColor = 0xFF214438.toInt(),
     suggestionHighlightColor = 0xFF7CFFC4.toInt(),
     pressedKeyScale = 1.04f,
     suggestionDividerColor = 0x3334F5A5,

@@ -7,9 +7,9 @@ import org.junit.Test
 class ImeNavigationBarThemeTest {
     @Test
     fun `dark theme backgrounds keep light navigation icons`() {
-        assertFalse(isLightNavigationBarColor(0xFF11181F.toInt()))
-        assertFalse(isLightNavigationBarColor(0xFF070B24.toInt()))
-        assertFalse(isLightNavigationBarColor(0xFF0A0A0B.toInt()))
+        assertFalse(isLightNavigationBarColor(0xFF142E3A.toInt()))
+        assertFalse(isLightNavigationBarColor(0xFF1D1240.toInt()))
+        assertFalse(isLightNavigationBarColor(0xFF102E24.toInt()))
     }
 
     @Test

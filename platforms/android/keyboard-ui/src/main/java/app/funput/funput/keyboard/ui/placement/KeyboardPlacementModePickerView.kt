@@ -23,40 +23,43 @@ import kotlin.math.roundToInt
  * mode with a circular icon, title and description; the selected row carries an
  * accent border and a filled ✓ badge, and Huỷ is its own quiet row underneath.
  * Every colour comes from the panel palette, so Graphite/Aurora/Carbon stay in
- * sync with the keyboard behind it.
+ * sync with the keyboard behind it. Height budget: card padding 18 + handle 12
+ * + title/subtitle about 42 + 3 rows of 54 with 7 gaps (183) + cancel 42
+ * + bottom margin 8 = about 305dp, inside the roughly 324dp keyboard frame,
+ * so no row is clipped or pushed below the frame (Giang screenshot rc69).
  */
 internal class KeyboardPlacementModePickerView(context: Context) : FrameLayout(context) {
     private val density = resources.displayMetrics.density
     private val handle = View(context)
     private val title = TextView(context).apply {
         text = resources.getString(R.string.placement_choose_mode)
-        textSize = 21f
+        textSize = 19f
         typeface = Typeface.DEFAULT_BOLD
     }
     private val subtitle = TextView(context).apply {
         text = resources.getString(R.string.placement_choose_mode_subtitle)
-        textSize = 13f
+        textSize = 12f
     }
     private val choices = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val cancel = Button(context).apply {
         text = resources.getString(R.string.placement_cancel)
         isAllCaps = false
-        textSize = 16f
+        textSize = 15f
         typeface = Typeface.DEFAULT_BOLD
         setOnClickListener { onCancel() }
     }
     private val card = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         elevation = dp(10).toFloat()
-        setPadding(dp(16), dp(10), dp(16), dp(16))
+        setPadding(dp(14), dp(8), dp(14), dp(10))
         addView(handle, LinearLayout.LayoutParams(dp(42), dp(4)).apply {
             gravity = Gravity.CENTER_HORIZONTAL
-            bottomMargin = dp(12)
+            bottomMargin = dp(8)
         })
         addView(title, matchWrap())
-        addView(subtitle, matchWrap().apply { topMargin = dp(2); bottomMargin = dp(14) })
+        addView(subtitle, matchWrap().apply { topMargin = dp(1); bottomMargin = dp(10) })
         addView(choices, matchWrap())
-        addView(cancel, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(52)).apply {
+        addView(cancel, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(42)).apply {
             topMargin = dp(2)
         })
     }
@@ -72,13 +75,13 @@ internal class KeyboardPlacementModePickerView(context: Context) : FrameLayout(c
         setBackgroundColor(Color.argb(110, 0, 0, 0))
         rows.values.forEach { row ->
             choices.addView(row.root, LinearLayout.LayoutParams(
-                LayoutParams.MATCH_PARENT, dp(72),
-            ).apply { bottomMargin = dp(10) })
+                LayoutParams.MATCH_PARENT, dp(54),
+            ).apply { bottomMargin = dp(7) })
         }
         addView(card, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply {
-            marginStart = dp(12)
-            marginEnd = dp(12)
-            bottomMargin = dp(12)
+            marginStart = dp(10)
+            marginEnd = dp(10)
+            bottomMargin = dp(8)
         })
         visibility = View.GONE
         applyColors()
@@ -106,19 +109,19 @@ internal class KeyboardPlacementModePickerView(context: Context) : FrameLayout(c
     private fun createModeRow(mode: KeyboardPlacementMode): ModeRow {
         val icon = TextView(context).apply {
             text = mode.icon()
-            textSize = 19f
+            textSize = 17f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             includeFontPadding = false
         }
         val title = TextView(context).apply {
             text = resources.getString(mode.labelRes())
-            textSize = 17f
+            textSize = 16f
             typeface = Typeface.DEFAULT_BOLD
         }
         val description = TextView(context).apply {
             text = resources.getString(mode.descriptionRes())
-            textSize = 12.5f
+            textSize = 11.5f
         }
         val texts = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -128,7 +131,7 @@ internal class KeyboardPlacementModePickerView(context: Context) : FrameLayout(c
         }
         val check = TextView(context).apply {
             text = "✓"
-            textSize = 16f
+            textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             includeFontPadding = false
@@ -136,16 +139,16 @@ internal class KeyboardPlacementModePickerView(context: Context) : FrameLayout(c
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setPadding(dp(12), dp(7), dp(12), dp(7))
             isClickable = true
             isFocusable = true
             contentDescription = resources.getString(mode.labelRes())
-            addView(icon, LinearLayout.LayoutParams(dp(44), dp(44)))
+            addView(icon, LinearLayout.LayoutParams(dp(38), dp(38)))
             addView(texts, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginStart = dp(14)
+                marginStart = dp(12)
                 marginEnd = dp(10)
             })
-            addView(check, LinearLayout.LayoutParams(dp(30), dp(30)))
+            addView(check, LinearLayout.LayoutParams(dp(26), dp(26)))
             setOnClickListener { onModeSelected(mode) }
         }
         return ModeRow(root, icon, title, description, check)

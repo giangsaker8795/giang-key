@@ -91,7 +91,7 @@ internal class KeySurfacePainter(private val metrics: RenderMetrics) {
         if (key.spec.role.isToolbar) {
             // Touch bounds stay the full toolbar cell, but the painted glass
             // disc is inset on every side so every icon sits neatly inside
-            // the toolbar pill at any keyboard height scale.
+            // the toolbar band at any keyboard height scale.
             val inset = minOf(
                 metrics.dp(ToolbarPlateInsetDp),
                 minOf(drawingRect.width(), drawingRect.height()) * ToolbarPlateInsetRatio,

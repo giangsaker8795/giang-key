@@ -3,7 +3,9 @@ package app.funput.funput.ime
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.view.View
+import android.graphics.drawable.ColorDrawable
 import android.view.WindowInsetsController
+import android.view.WindowManager
 
 /**
  * Paints the system navigation area under the keyboard with the theme's bottom
@@ -12,9 +14,16 @@ import android.view.WindowInsetsController
  */
 internal fun InputMethodService.applyImeNavigationBarColor(color: Int) {
     val window = window?.window ?: return
+    // HyperOS kept a black strip when only navigationBarColor was set: paint
+    // the whole IME window (background drawable, decor and content parent)
+    // and explicitly claim the system-bar background so no black shows.
+    window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+    window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+    window.setBackgroundDrawable(ColorDrawable(color))
     @Suppress("DEPRECATION")
     window.navigationBarColor = color
     window.decorView.setBackgroundColor(color)
+    window.decorView.findViewById<View>(android.R.id.content)?.setBackgroundColor(color)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         window.isNavigationBarContrastEnforced = false
     }

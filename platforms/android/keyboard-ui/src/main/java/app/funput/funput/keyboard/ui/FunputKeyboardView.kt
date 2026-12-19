@@ -98,7 +98,7 @@ class FunputKeyboardView @JvmOverloads constructor(
             keyboardSurface.keyboardTheme = value
             panelCoordinator.updateTheme(value)
             placement.updateTheme(value)
-            setBackgroundColor(value.backgroundEndColor)
+            setBackgroundColor(value.navigationSurfaceColor)
         }
     var keyboardThemeBackgroundImage by keyboardSurface::keyboardThemeBackgroundImage
     var sizingProfile: KeyboardSizingProfile by keyboardSurface::sizingProfile
@@ -140,7 +140,7 @@ class FunputKeyboardView @JvmOverloads constructor(
             openPlacement = { if (activePanel != KeyboardPanel.SPEECH) placement.showPicker() },
             speechEngaged = { activePanel == KeyboardPanel.SPEECH },
             onSpeechMicToggle = speech::micToggle)
-        setBackgroundColor(keyboardTheme.backgroundEndColor)
+        setBackgroundColor(keyboardTheme.navigationSurfaceColor)
         safeArea.install()
     }
 

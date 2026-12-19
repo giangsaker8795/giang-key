@@ -48,7 +48,7 @@ internal class ImeInputViewBinder(
     /** Re-apply once the IME window exists/shows; theme colour may predate it. */
     fun applyNavigationBar() {
         val keyboard = view ?: return
-        service.applyImeNavigationBarColor(keyboard.keyboardTheme.backgroundEndColor)
+        service.applyImeNavigationBarColor(keyboard.keyboardTheme.navigationSurfaceColor)
     }
 
     fun detach() {

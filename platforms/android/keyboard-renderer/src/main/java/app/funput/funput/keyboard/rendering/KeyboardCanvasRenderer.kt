@@ -35,9 +35,7 @@ import androidx.core.graphics.withSave
 internal class KeyboardCanvasRenderer(resources: Resources) {
     private val metrics = RenderMetrics(resources)
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val toolbarPillFill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val toolbarPillBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val toolbarPillRect = RectF()
+    private val toolbarBandFill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val keyRenderer = KeyRenderer(metrics)
     private val keyPopupRenderer = KeyPopupRenderer(metrics)
     private val suggestionBarRenderer = SuggestionBarRenderer(metrics)
@@ -114,7 +112,7 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
         backgroundImageRenderer.draw(canvas, backgroundBitmap, backgroundImage, width, height)
         val interaction = pressedKeys as? KeyboardSurfaceInteraction
         keyboard.suggestionBar?.let { bar ->
-            drawToolbarPill(canvas, bar.bounds)
+            drawToolbarBand(canvas, width, bar.bounds)
             if (bar.suggestionsEnabled && reveal < 1f) {
                 // A long press swaps the candidates for the word's actions until it closes.
                 val segments = interaction?.suggestionActionSegments(keyboard)?.takeIf { it.isNotEmpty() }
@@ -187,22 +185,20 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
     }
 
     /**
-     * The toolbar is its own Liquid Glass pill, sitting just above the key block with a
-     * small separating slit, so it reads as a floating control bar rather than another
-     * key row (demo Giang approved 2026-12-19).
+     * Giang demo 2026-12-19: the toolbar is one full-width band in a darker
+     * tint of the keyboard ground. No floating pill, no border, no separator
+     * line; the colour change alone distinguishes it from the key block. The
+     * band starts at the surface top and ends one top-pad below the icon row,
+     * so every icon ring sits inside it with even padding.
      */
-    private fun drawToolbarPill(canvas: Canvas, bounds: app.funput.funput.keyboard.layout.KeyBounds) {
+    private fun drawToolbarBand(
+        canvas: Canvas,
+        width: Int,
+        bounds: app.funput.funput.keyboard.layout.KeyBounds,
+    ) {
         if (theme.keySurfaceStyle == KeyboardKeySurfaceStyle.FLAT) return
-        // Keep the whole pill, border included, inside the toolbar bounds:
-        // expanding it made the bar look taller than the icons it carries.
-        toolbarPillBorder.strokeWidth = metrics.dp(1f)
-        val inset = toolbarPillBorder.strokeWidth / 2f
-        toolbarPillRect.set(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset)
-        val radius = toolbarPillRect.height() / 2f
-        toolbarPillFill.color = (theme.accentColor and 0x00FFFFFF) or (0x0F shl 24)
-        canvas.drawRoundRect(toolbarPillRect, radius, radius, toolbarPillFill)
-        toolbarPillBorder.color = (theme.accentColor and 0x00FFFFFF) or (0x42 shl 24)
-        canvas.drawRoundRect(toolbarPillRect, radius, radius, toolbarPillBorder)
+        toolbarBandFill.color = theme.toolbarSurfaceColor
+        canvas.drawRect(0f, 0f, width.toFloat(), bounds.bottom + bounds.top, toolbarBandFill)
     }
 
     private companion object {

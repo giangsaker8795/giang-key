@@ -25,7 +25,10 @@ internal object ToolbarGeometry {
         menuReveal: Float = 0f,
     ): ResolvedSuggestionBar? {
         val bar = layout.suggestionBar ?: return null
-        val top = spec.verticalPadding
+        // Half the vertical padding above the icons: the darker toolbar band is
+        // painted from the surface top to one top-pad below the row, so icons
+        // sit centred inside the band instead of crowding its top edge.
+        val top = spec.verticalPadding / 2f
         val bottom = top + spec.suggestionBarHeight
         val cell = spec.suggestionBarHeight
         // Mẫu B hologram: while voice is engaged the row is ✕ flush left, the

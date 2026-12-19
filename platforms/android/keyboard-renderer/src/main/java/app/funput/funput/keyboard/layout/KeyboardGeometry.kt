@@ -50,7 +50,10 @@ object KeyboardGeometry {
         val suggestionBar = ToolbarGeometry.resolve(
             layout, width, resolvedSpec, showClipboard, showEdit, showPlacement, microphone, arrangement, voiceEngaged, menuReveal,
         )
-        val rowsTop = suggestionBar?.bounds?.bottom?.plus(resolvedSpec.suggestionBarGap)
+        // Toolbar icons start half a vertical pad down (centred in their band);
+        // add that half back here so the key rows keep their exact old position.
+        val rowsTop = suggestionBar?.bounds?.bottom
+            ?.plus(resolvedSpec.suggestionBarGap + spec.verticalPadding / 2f)
             ?: spec.verticalPadding
         val rowsTopOffset = rowsTop
         val rows = layout.rows.mapIndexed { rowIndex, row ->
