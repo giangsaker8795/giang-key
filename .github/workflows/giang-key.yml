@@ -191,7 +191,7 @@ jobs:
             [ -f "$f" ] || continue
             ls -lh "$f"; sha256sum "$f"
           done
-          apk=$(ls "$GITHUB_WORKSPACE"/dist/GiangKey-RELEASE.apk "$GITHUB_WORKSPACE"/dist/GiangKey-RC-UNSIGNED.apk 2>/dev/null | head -1)
+          if [ "$signed" = "1" ]; then apk="$GITHUB_WORKSPACE/dist/GiangKey-RELEASE.apk"; else apk="$GITHUB_WORKSPACE/dist/GiangKey-RC-UNSIGNED.apk"; fi
           python3 - "$apk" <<'PYEOF'
           import sys, zipfile
           with zipfile.ZipFile(sys.argv[1]) as apk:
@@ -210,8 +210,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          touch /tmp/gradle-test.log
           zip -qr /tmp/test-results.zip platforms/android/*/build/test-results 2>/dev/null || true
           gh release delete ci-debug-log --yes --cleanup-tag || true
+          sleep 3
           gh release create ci-debug-log /tmp/gradle-test.log /tmp/test-results.zip \
             --title "CI debug log (temporary)" \
             --notes "Run ${{ github.run_id }} failed; log for diagnosis. Deleted on next green run."

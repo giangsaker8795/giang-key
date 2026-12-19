@@ -19,7 +19,15 @@ data class ToolbarArrangement(
         val nextTrailing = take(trailing).toMutableList()
         available.forEach { slot ->
             if (!seen.add(slot)) return@forEach
-            if (slot in Default.leading) nextLeading += slot else nextTrailing += slot
+            if (slot in Default.leading) {
+                nextLeading += slot
+            } else if (slot == ToolbarSlot.EDIT) {
+                // Restored edit key sits beside clipboard/emoji, not outside emoji.
+                val at = nextTrailing.indexOfFirst { it == ToolbarSlot.CLIPBOARD || it == ToolbarSlot.EMOJI }
+                if (at >= 0) nextTrailing.add(at, slot) else nextTrailing += slot
+            } else {
+                nextTrailing += slot
+            }
         }
         return ToolbarArrangement(nextLeading, nextTrailing)
     }
