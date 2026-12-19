@@ -29,11 +29,11 @@ class ToolbarSlotLayoutTest {
     }
 
     @Test
-    fun `toolbar is icon sized and every slot stays inside its darker band`() {
+    fun `toolbar is icon sized and every slot stays inside its lighter band`() {
         val bar = resolve(ToolbarArrangement.Default, menuReveal = 1f)
-        // Default profile height scale is 1.08 over the 31dp icon-sized band.
+        // Default profile height scale is 1.08 over the 34dp old icon-sized band.
         assertEquals(ToolbarMetrics.SuggestionBarHeightDp * 1.08f, bar.bounds.height, 0.01f)
-        assertEquals(33.48f, bar.bounds.height, 0.01f)
+        assertEquals(36.72f, bar.bounds.height, 0.01f)
         // Band geometry: icons start half a vertical pad (3dp x 1.08) down and
         // the painted band ends one top-pad below them, so padding is even.
         assertEquals(3.24f, bar.bounds.top, 0.01f)

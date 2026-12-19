@@ -106,33 +106,22 @@ data class KeyboardTheme(
     }
 
     /**
-     * Full-width toolbar band (Giang demo 2026-12-19): a darker tint of the
-     * keyboard ground, never a floating pill and never a separator line.
-     * Derived from the background end so A/B/C and custom themes stay in sync;
-     * light grounds only deepen slightly so toolbar labels remain readable.
+     * Full-width toolbar band (Giang demo 2026-12-20): exactly one step
+     * lighter than the keyboard ground, same hue, never a floating pill and
+     * never a separator line. Every channel moves 8% toward white, so A/B/C
+     * and custom themes stay in sync without drifting off-tone.
      */
-    val toolbarSurfaceColor: Int
-        get() = if (backgroundEndColor.isLightGround()) {
-            backgroundEndColor.scaled(0.88f, 0.88f, 0.88f)
-        } else {
-            backgroundEndColor.scaled(0.62f, 0.72f, 0.78f)
-        }
+    val toolbarSurfaceColor: Int get() = backgroundEndColor.lightened(0.08f)
 
     /** Colour shared by the keyboard bottom edge and the system navigation area. */
     val navigationSurfaceColor: Int get() = backgroundEndColor
 
-    private fun Int.isLightGround(): Boolean {
-        val red = this shr 16 and 0xFF
-        val green = this shr 8 and 0xFF
-        val blue = this and 0xFF
-        return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 160.0
-    }
-
-    private fun Int.scaled(redScale: Float, greenScale: Float, blueScale: Float): Int {
-        fun channel(shift: Int, scale: Float) =
-            (((this shr shift) and 0xFF) * scale).toInt().coerceIn(0, 255)
-        return (0xFF shl 24) or (channel(16, redScale) shl 16) or
-            (channel(8, greenScale) shl 8) or channel(0, blueScale)
+    private fun Int.lightened(fraction: Float): Int {
+        fun channel(shift: Int): Int {
+            val value = (this shr shift) and 0xFF
+            return (value + (255 - value) * fraction).toInt().coerceIn(0, 255)
+        }
+        return (0xFF shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
     }
 
     private companion object {

@@ -14,11 +14,12 @@ class KeyboardThemeSurfaceColorTest {
     }
 
     @Test
-    fun `giang themes toolbar band is darker than keyboard ground and bottom is not black`() {
+    fun `giang themes toolbar band is one step lighter than keyboard ground and bottom is not black`() {
         listOf(GraphiteAiKeyboardTheme, MidnightAuroraKeyboardTheme, CarbonNeonKeyboardTheme)
             .forEach { theme ->
-                assertTrue(luminance(theme.toolbarSurfaceColor) < luminance(theme.backgroundEndColor))
-                assertTrue(luminance(theme.toolbarSurfaceColor) < luminance(theme.backgroundStartColor))
+                assertTrue(luminance(theme.toolbarSurfaceColor) > luminance(theme.backgroundEndColor))
+                // One 8% step only: lighter, but not off-tone.
+                assertTrue(luminance(theme.toolbarSurfaceColor) - luminance(theme.backgroundEndColor) < 22.0)
                 assertEquals(theme.backgroundEndColor, theme.navigationSurfaceColor)
                 assertNotEquals(0xFF000000.toInt(), theme.navigationSurfaceColor)
                 // Panel/bottom ground must read as the theme colour, not near-black.

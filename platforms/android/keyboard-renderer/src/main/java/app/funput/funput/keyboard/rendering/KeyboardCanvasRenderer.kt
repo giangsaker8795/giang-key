@@ -185,11 +185,11 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
     }
 
     /**
-     * Giang demo 2026-12-19: the toolbar is one full-width band in a darker
+     * Giang demo 2026-12-19: the toolbar is one full-width band in a lighter
      * tint of the keyboard ground. No floating pill, no border, no separator
      * line; the colour change alone distinguishes it from the key block. The
      * band starts at the surface top and ends one top-pad below the icon row,
-     * so every icon ring sits inside it with even padding.
+     * so every square icon plate sits inside it with even padding.
      */
     private fun drawToolbarBand(
         canvas: Canvas,
