@@ -43,6 +43,7 @@ internal class KeyIconRenderer(metrics: RenderMetrics) {
             KeyRole.EDIT -> editIcon.draw(canvas, key)
             KeyRole.MICROPHONE -> microphoneIcon.draw(canvas, key)
             KeyRole.EMOJI -> utilityIcons.drawEmoji(canvas, key)
+            KeyRole.TOOLBAR_MENU -> utilityIcons.drawToolbarMenu(canvas, key)
             else -> return false
         }
         return true

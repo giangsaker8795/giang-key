@@ -27,7 +27,7 @@ class ToolbarClipboardYieldTest {
         val shown = requireNotNull(resolve(showClipboard = true).suggestionBar)
         assertNull(hidden.clipboardKey)
         assertNotNull(shown.clipboardKey)
-        assertEquals(hidden.emojiKey.bounds, shown.emojiKey.bounds)
+        assertEquals(requireNotNull(hidden.emojiKey).bounds, requireNotNull(shown.emojiKey).bounds)
         assertEquals(
             requireNotNull(hidden.placementKey).bounds,
             requireNotNull(shown.placementKey).bounds,
@@ -43,6 +43,7 @@ class ToolbarClipboardYieldTest {
             assertNull(after.placementKey)
             assertEquals(before.clipboardKey?.spec, after.clipboardKey?.spec)
             assertEquals(before.emojiKey, after.emojiKey)
+            assertEquals(before.menuKey, after.menuKey)
             assertTrue(after.suggestionsBounds.width > before.suggestionsBounds.width)
         }
     }
@@ -54,5 +55,6 @@ class ToolbarClipboardYieldTest {
         spec = spec,
         showClipboard = showClipboard,
         showPlacement = showPlacement,
+        menuReveal = 1f,
     )
 }

@@ -17,6 +17,7 @@ import app.funput.funput.keyboard.model.KeyboardEnterAction
 import app.funput.funput.keyboard.model.KeyboardLanguage
 import app.funput.funput.keyboard.model.ShiftState
 import app.funput.funput.keyboard.model.SpacebarLogo
+import app.funput.funput.theme.KeyboardKeySurfaceStyle
 import app.funput.funput.theme.KeyboardTheme
 import app.funput.funput.theme.KeyboardThemeBackgroundImage
 import app.funput.funput.theme.LocalKeyboardThemeCatalog
@@ -34,6 +35,9 @@ import androidx.core.graphics.withSave
 internal class KeyboardCanvasRenderer(resources: Resources) {
     private val metrics = RenderMetrics(resources)
     private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val toolbarPillFill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val toolbarPillBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val toolbarPillRect = RectF()
     private val keyRenderer = KeyRenderer(metrics)
     private val keyPopupRenderer = KeyPopupRenderer(metrics)
     private val suggestionBarRenderer = SuggestionBarRenderer(metrics)
@@ -110,6 +114,7 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
         backgroundImageRenderer.draw(canvas, backgroundBitmap, backgroundImage, width, height)
         val interaction = pressedKeys as? KeyboardSurfaceInteraction
         keyboard.suggestionBar?.let { bar ->
+            drawToolbarPill(canvas, bar.bounds)
             if (bar.suggestionsEnabled && reveal < 1f) {
                 // A long press swaps the candidates for the word's actions until it closes.
                 val segments = interaction?.suggestionActionSegments(keyboard)?.takeIf { it.isNotEmpty() }
@@ -133,6 +138,9 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
         // animation frame while the voice wave is out), so it must not allocate lists.
         for (key in keyboard.keys) {
             if (key.spec.role !in DisplacedToolbarRoles) continue
+            // Menu tools are drawn below with their slide fade, except while the voice
+            // wave owns the row and clipboard/emoji are its ✕/✓ controls.
+            if (key.spec.role in MenuToolRoles && reveal <= 0f) continue
             if (reveal <= 0f) drawKey(key) else if (reveal < 1f) {
                 canvas.withSave {
                     translate(reveal * key.bounds.width * 0.7f, 0f)
@@ -142,12 +150,20 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
             }
         }
         keyboard.suggestionBar?.let { voiceWave.draw(canvas, it) }
+        val menuReveal = keyboard.suggestionBar?.menuReveal ?: 0f
         for (key in keyboard.keys) {
-            if (key.spec.role in DisplacedToolbarRoles) continue
+            if (key.spec.role in DisplacedToolbarRoles &&
+                !(key.spec.role in MenuToolRoles && reveal <= 0f)) continue
             // While the hologram slides/grows the voice renderer draws the mic
             // itself; the static toolbar mic would double-draw at its slot.
             if (key.spec.role == KeyRole.MICROPHONE && reveal > 0f) continue
-            drawKey(key)
+            // Menu tools fade in as they slide out of the menu key.
+            if (key.spec.role in MenuToolRoles && menuReveal > 0f && menuReveal < 1f) {
+                fadedBounds.set(key.bounds.left, key.bounds.top, key.bounds.right, key.bounds.bottom)
+                drawAlpha(canvas, menuReveal, fadedBounds) { drawKey(key) }
+            } else {
+                drawKey(key)
+            }
         }
         val alternatePreview = interaction?.alternatePreview
         keyboard.keys.forEach { key ->
@@ -161,14 +177,36 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
     /** Draws [block] at alpha 1 - [reveal]; plain draw when the wave is fully retracted. */
     private inline fun drawFaded(canvas: Canvas, reveal: Float, bounds: RectF, block: () -> Unit) {
         if (reveal <= 0f) { block(); return }
-        val layer = canvas.saveLayerAlpha(bounds, ((1f - reveal) * 255).toInt())
+        drawAlpha(canvas, 1f - reveal, bounds, block)
+    }
+
+    private inline fun drawAlpha(canvas: Canvas, alpha: Float, bounds: RectF, block: () -> Unit) {
+        val layer = canvas.saveLayerAlpha(bounds, (alpha.coerceIn(0f, 1f) * 255).toInt())
         block()
         canvas.restoreToCount(layer)
+    }
+
+    /**
+     * The toolbar is its own Liquid Glass pill, sitting just above the key block with a
+     * small separating slit, so it reads as a floating control bar rather than another
+     * key row (demo Giang approved 2026-12-19).
+     */
+    private fun drawToolbarPill(canvas: Canvas, bounds: app.funput.funput.keyboard.layout.KeyBounds) {
+        if (theme.keySurfaceStyle == KeyboardKeySurfaceStyle.FLAT) return
+        val inset = metrics.dp(1f)
+        toolbarPillRect.set(bounds.left - inset, bounds.top - inset, bounds.right + inset, bounds.bottom + inset)
+        val radius = toolbarPillRect.height() / 2f
+        toolbarPillFill.color = (theme.accentColor and 0x00FFFFFF) or (0x14 shl 24)
+        canvas.drawRoundRect(toolbarPillRect, radius, radius, toolbarPillFill)
+        toolbarPillBorder.color = (theme.accentColor and 0x00FFFFFF) or (0x59 shl 24)
+        toolbarPillBorder.strokeWidth = metrics.dp(1f)
+        canvas.drawRoundRect(toolbarPillRect, radius, radius, toolbarPillBorder)
     }
 
     private companion object {
         val DisplacedToolbarRoles = setOf(
             KeyRole.PLACEMENT, KeyRole.CLIPBOARD, KeyRole.EDIT, KeyRole.EMOJI, KeyRole.SYSTEM_INPUT_METHOD,
         )
+        val MenuToolRoles = setOf(KeyRole.EDIT, KeyRole.CLIPBOARD, KeyRole.EMOJI)
     }
 }

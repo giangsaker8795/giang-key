@@ -15,6 +15,7 @@ enum class KeyRole {
     CLIPBOARD,
     EDIT,
     EMOJI,
+    TOOLBAR_MENU,
     MICROPHONE,
     SPACE,
     ENTER,

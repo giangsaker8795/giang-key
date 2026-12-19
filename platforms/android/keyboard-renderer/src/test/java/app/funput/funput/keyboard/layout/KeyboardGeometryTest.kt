@@ -6,6 +6,7 @@ import app.funput.funput.keyboard.layout.letters.qwertyLayout
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.model.KeyboardLayoutMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -77,7 +78,7 @@ class KeyboardGeometryTest {
     }
 
     @Test
-    fun suggestionBarPlacesEmojiAtTheRightEdge() {
+    fun suggestionBarPlacesMenuAtTheRightEdgeWithEmojiInside() {
         val layout = qwertyLayout(
             id = "test-suggestions",
             inputMethod = KeyboardInputMethod.TELEX,
@@ -96,16 +97,15 @@ class KeyboardGeometryTest {
         )
         val suggestionBar = requireNotNull(keyboard.suggestionBar)
 
-        assertEquals("emoji", suggestionBar.emojiKey.spec.id)
+        assertEquals("toolbar-menu", requireNotNull(suggestionBar.menuKey).spec.id)
+        assertNull(suggestionBar.emojiKey)
         // Keyboard mode (and voice, when shown) precede the suggestions, which start after them.
         val placement = requireNotNull(suggestionBar.placementKey)
         assertEquals(keyboard.rows.first().first().bounds.left, placement.bounds.left, 0.01f)
         assertTrue(suggestionBar.suggestionsBounds.left >= placement.bounds.right)
-        assertTrue(suggestionBar.suggestionsBounds.right < suggestionBar.emojiKey.bounds.left)
-        assertEquals(
-            suggestionBar.emojiKey,
-            keyboard.keyAt(suggestionBar.emojiKey.bounds.centerX, suggestionBar.emojiKey.bounds.centerY),
-        )
+        assertTrue(suggestionBar.suggestionsBounds.right < requireNotNull(suggestionBar.menuKey).bounds.left)
+        val menu = requireNotNull(suggestionBar.menuKey)
+        assertEquals(menu, keyboard.keyAt(menu.bounds.centerX, menu.bounds.centerY))
     }
 
     /**

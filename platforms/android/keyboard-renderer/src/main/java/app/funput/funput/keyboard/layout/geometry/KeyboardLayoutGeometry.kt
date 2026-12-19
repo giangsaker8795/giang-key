@@ -19,6 +19,7 @@ internal fun KeyboardLayout.resolveGeometry(
     microphone: KeyboardMicrophoneState = KeyboardMicrophoneState(),
     arrangement: ToolbarArrangement = ToolbarArrangement.Default,
     voiceEngaged: Boolean = false,
+    menuReveal: Float = 0f,
 ): ResolvedKeyboard? {
     if (width <= 0 || height <= 0) return null
     return KeyboardGeometry.resolve(
@@ -32,5 +33,6 @@ internal fun KeyboardLayout.resolveGeometry(
         microphone = microphone,
         arrangement = arrangement,
         voiceEngaged = voiceEngaged,
+        menuReveal = menuReveal,
     )
 }

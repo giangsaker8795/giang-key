@@ -31,5 +31,5 @@ internal val GraphiteAiKeyboardTheme = KeyboardTheme(
     pressedKeyScale = 1.04f,
     suggestionDividerColor = 0x3338BDF8,
     popupShadowColor = 0x66000000,
-    keySurfaceStyle = KeyboardKeySurfaceStyle.GLASS,
+    keySurfaceStyle = KeyboardKeySurfaceStyle.LIQUID_GLASS,
 )

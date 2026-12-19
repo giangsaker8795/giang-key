@@ -7,55 +7,61 @@ import app.funput.funput.keyboard.utility.KeyboardMicrophoneState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class ToolbarSlotLayoutTest {
     private val microphone = KeyboardMicrophoneState(true, true, "Nhập bằng giọng nói")
 
     @Test
-    fun `default arrangement matches the historical left mic right emoji layout`() {
+    fun `closed menu keeps mic and placement left and menu flush right`() {
         val bar = resolve(ToolbarArrangement.Default)
         val mic = requireNotNull(bar.microphoneKey).bounds
-        val emoji = bar.emojiKey.bounds
+        val menu = requireNotNull(bar.menuKey).bounds
         assertEquals(bar.bounds.left, mic.left, 0.01f)
-        assertEquals(bar.bounds.right, emoji.right, 0.01f)
+        assertEquals(bar.bounds.right, menu.right, 0.01f)
         assertTrue(mic.right <= requireNotNull(bar.placementKey).bounds.left)
-        assertTrue(requireNotNull(bar.clipboardKey).bounds.right <= emoji.left)
+        // Edit, clipboard and emoji live inside the closed menu.
+        assertNull(bar.editKey)
+        assertNull(bar.clipboardKey)
+        assertNull(bar.emojiKey)
+        assertEquals("Menu công cụ", requireNotNull(bar.menuKey).spec.accessibilityLabel)
     }
 
     @Test
-    fun `swapping mic and emoji sides moves each to the opposite edge`() {
-        val arrangement = ToolbarArrangement(
-            leading = listOf(ToolbarSlot.EMOJI, ToolbarSlot.CLIPBOARD),
-            trailing = listOf(ToolbarSlot.PLACEMENT, ToolbarSlot.MICROPHONE),
-        )
-        val bar = resolve(arrangement)
-        assertEquals(bar.bounds.left, bar.emojiKey.bounds.left, 0.01f)
-        assertEquals(bar.bounds.right, requireNotNull(bar.microphoneKey).bounds.right, 0.01f)
-    }
-
-    @Test
-    fun `trailing list order is left to right on screen`() {
-        val arrangement = ToolbarArrangement(
-            leading = listOf(ToolbarSlot.MICROPHONE),
-            trailing = listOf(ToolbarSlot.CLIPBOARD, ToolbarSlot.PLACEMENT, ToolbarSlot.EMOJI),
-        )
-        val bar = resolve(arrangement)
+    fun `open menu slides edit clipboard emoji out left of the collapse key`() {
+        val bar = resolve(ToolbarArrangement.Default, menuReveal = 1f)
+        val edit = requireNotNull(bar.editKey).bounds
         val clipboard = requireNotNull(bar.clipboardKey).bounds
-        val placement = requireNotNull(bar.placementKey).bounds
-        val emoji = bar.emojiKey.bounds
-        assertTrue(clipboard.right <= placement.left)
-        assertTrue(placement.right <= emoji.left)
-        assertEquals(bar.bounds.right, emoji.right, 0.01f)
+        val emoji = requireNotNull(bar.emojiKey).bounds
+        val menu = requireNotNull(bar.menuKey)
+        assertTrue(edit.right <= clipboard.left)
+        assertTrue(clipboard.right <= emoji.left)
+        assertTrue(emoji.right <= menu.bounds.left)
+        assertEquals(bar.bounds.right, menu.bounds.right, 0.01f)
+        assertEquals("Thu gọn công cụ", menu.spec.accessibilityLabel)
+        assertTrue(menu.active)
+    }
+
+    @Test
+    fun `mid slide tools sit between the menu slot and their final places`() {
+        val closed = resolve(ToolbarArrangement.Default)
+        val mid = resolve(ToolbarArrangement.Default, menuReveal = 0.5f)
+        val open = resolve(ToolbarArrangement.Default, menuReveal = 1f)
+        val midEmoji = requireNotNull(mid.emojiKey).bounds
+        assertTrue(midEmoji.left > requireNotNull(open.emojiKey).bounds.left)
+        assertTrue(midEmoji.left < requireNotNull(closed.menuKey).bounds.left)
+        assertTrue(mid.suggestionsBounds.width < closed.suggestionsBounds.width)
+        assertTrue(mid.suggestionsBounds.width > open.suggestionsBounds.width)
     }
 
     @Test
     fun `optional utilities still yield on a narrow surface`() {
-        val bar = resolve(ToolbarArrangement.Default, width = 120f)
+        val bar = resolve(ToolbarArrangement.Default, width = 120f, menuReveal = 1f)
         assertNull(bar.placementKey)
         assertNull(bar.clipboardKey)
         assertEquals(bar.bounds.left, requireNotNull(bar.microphoneKey).bounds.left, 0.01f)
-        assertEquals(bar.bounds.right, bar.emojiKey.bounds.right, 0.01f)
+        assertEquals(bar.bounds.right, requireNotNull(bar.menuKey).bounds.right, 0.01f)
     }
 
     @Test
@@ -70,8 +76,9 @@ class ToolbarSlotLayoutTest {
         )
         val cancel = requireNotNull(bar.clipboardKey)
         assertEquals("Huỷ nhập giọng nói", cancel.spec.accessibilityLabel)
-        assertEquals("Dừng nhập giọng nói", bar.emojiKey.spec.accessibilityLabel)
-        assertTrue(cancel.bounds.right <= bar.emojiKey.bounds.left)
+        assertNull(bar.menuKey)
+        assertEquals("Dừng nhập giọng nói", requireNotNull(bar.emojiKey).spec.accessibilityLabel)
+        assertTrue(cancel.bounds.right <= requireNotNull(bar.emojiKey).bounds.left)
         assertTrue(cancel.bounds.width > 0f)
     }
 
@@ -86,7 +93,7 @@ class ToolbarSlotLayoutTest {
         )
         val cancel = requireNotNull(bar.clipboardKey).bounds
         val mic = requireNotNull(bar.microphoneKey).bounds
-        val check = bar.emojiKey.bounds
+        val check = requireNotNull(bar.emojiKey).bounds
         assertEquals(bar.bounds.left, cancel.left, 0.01f)
         assertEquals(bar.bounds.right, check.right, 0.01f)
         assertEquals(bar.bounds.centerX, mic.centerX, 0.01f)
@@ -119,7 +126,7 @@ class ToolbarSlotLayoutTest {
         listOf(
             requireNotNull(bar.microphoneKey),
             requireNotNull(bar.clipboardKey),
-            bar.emojiKey,
+            requireNotNull(bar.emojiKey),
         ).forEach { slot ->
             assertEquals(bar.bounds.top, slot.bounds.top, 0.01f)
             assertEquals(bar.bounds.bottom, slot.bounds.bottom, 0.01f)
@@ -144,17 +151,21 @@ class ToolbarSlotLayoutTest {
         assertTrue(bar.clipboardKey != null)
     }
 
-    private fun resolve(arrangement: ToolbarArrangement, width: Float = 360f) =
-        requireNotNull(
-            KeyboardGeometry.resolve(
-                KeyboardLayouts.telex,
-                width,
-                260f,
-                KeyboardGeometrySpec.fromDensity(1f),
-                showClipboard = true,
-                showPlacement = true,
-                microphone = microphone,
-                arrangement = arrangement,
-            ).suggestionBar,
-        )
+    private fun resolve(
+        arrangement: ToolbarArrangement,
+        width: Float = 360f,
+        menuReveal: Float = 0f,
+    ) = requireNotNull(
+        KeyboardGeometry.resolve(
+            KeyboardLayouts.telex,
+            width,
+            260f,
+            KeyboardGeometrySpec.fromDensity(1f),
+            showClipboard = true,
+            showPlacement = true,
+            microphone = microphone,
+            arrangement = arrangement,
+            menuReveal = menuReveal,
+        ).suggestionBar,
+    )
 }

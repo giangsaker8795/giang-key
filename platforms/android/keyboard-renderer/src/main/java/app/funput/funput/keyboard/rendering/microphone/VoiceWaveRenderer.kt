@@ -120,12 +120,14 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
         }
         if (state.engaged) {
             engagedCross = bar.clipboardKey?.bounds
-            engagedCheck = bar.emojiKey.bounds
+            engagedCheck = bar.emojiKey?.bounds
         }
         val crossSlot = engagedCross ?: bar.clipboardKey?.bounds
             ?: KeyBounds(bar.bounds.left, bar.bounds.top,
                 bar.bounds.left + bar.bounds.height, bar.bounds.bottom)
-        val checkSlot = engagedCheck ?: bar.emojiKey.bounds
+        val checkSlot = engagedCheck ?: bar.emojiKey?.bounds ?: bar.menuKey?.bounds
+            ?: KeyBounds(bar.bounds.right - bar.bounds.height, bar.bounds.top,
+                bar.bounds.right, bar.bounds.bottom)
         val centerY = bar.bounds.centerY
         val targetX = bar.bounds.centerX
         val startX = if (idleCenterX.isNaN()) targetX else idleCenterX

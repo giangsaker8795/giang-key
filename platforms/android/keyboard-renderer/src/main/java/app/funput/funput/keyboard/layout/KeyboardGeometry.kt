@@ -21,6 +21,7 @@ object KeyboardGeometry {
         microphone: KeyboardMicrophoneState = KeyboardMicrophoneState(),
         arrangement: ToolbarArrangement = ToolbarArrangement.Default,
         voiceEngaged: Boolean = false,
+        menuReveal: Float = 0f,
     ): ResolvedKeyboard {
         require(width > 0f) { "Keyboard width must be positive" }
         require(height > 0f) { "Keyboard height must be positive" }
@@ -47,7 +48,7 @@ object KeyboardGeometry {
         )
 
         val suggestionBar = ToolbarGeometry.resolve(
-            layout, width, resolvedSpec, showClipboard, showEdit, showPlacement, microphone, arrangement, voiceEngaged,
+            layout, width, resolvedSpec, showClipboard, showEdit, showPlacement, microphone, arrangement, voiceEngaged, menuReveal,
         )
         val rowsTop = suggestionBar?.bounds?.bottom?.plus(resolvedSpec.suggestionBarGap)
             ?: spec.verticalPadding

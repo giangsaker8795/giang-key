@@ -31,5 +31,5 @@ internal val CarbonNeonKeyboardTheme = KeyboardTheme(
     pressedKeyScale = 1.04f,
     suggestionDividerColor = 0x3334F5A5,
     popupShadowColor = 0x66000000,
-    keySurfaceStyle = KeyboardKeySurfaceStyle.GLASS,
+    keySurfaceStyle = KeyboardKeySurfaceStyle.LIQUID_GLASS,
 )

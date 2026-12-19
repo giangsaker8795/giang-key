@@ -38,7 +38,7 @@ internal object KeyboardHitTargetResolver {
         // Neighbours follow on-screen left-to-right order, not a fixed role list.
         val controls = listOfNotNull(
             bar.microphoneKey, bar.placementKey, bar.systemInputMethodKey,
-            bar.editKey, bar.clipboardKey, bar.emojiKey,
+            bar.editKey, bar.clipboardKey, bar.emojiKey, bar.menuKey,
         ).sortedBy { it.bounds.left }
         val hitBottom = midpoint(bar.bounds.bottom, keyboard.rows.first().first().bounds.top)
         val spans = (
@@ -71,7 +71,8 @@ internal object KeyboardHitTargetResolver {
             editKey = lookup(bar.editKey),
             placementKey = lookup(bar.placementKey),
             microphoneKey = lookup(bar.microphoneKey),
-            emojiKey = requireNotNull(lookup(bar.emojiKey)),
+            emojiKey = lookup(bar.emojiKey),
+            menuKey = lookup(bar.menuKey),
         )
     }
 

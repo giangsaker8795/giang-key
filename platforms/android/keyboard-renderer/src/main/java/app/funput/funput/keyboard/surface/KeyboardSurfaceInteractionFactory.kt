@@ -3,6 +3,8 @@ package app.funput.funput.keyboard.surface
 import android.view.View
 import android.view.ViewConfiguration
 import app.funput.funput.keyboard.KeyboardCallbacks
+import app.funput.funput.keyboard.utility.KeyboardUtilityAction
+import app.funput.funput.keyboard.utility.KeyboardUtilityDispatcher
 import app.funput.funput.keyboard.KeyboardHapticType
 import app.funput.funput.keyboard.interaction.KeyboardSurfaceInteraction
 import app.funput.funput.keyboard.suggestion.SuggestionChip
@@ -21,13 +23,17 @@ internal fun createKeyboardSurfaceInteraction(
     onSemanticStateChanged: () -> Unit,
     surfaceBounds: () -> KeyBounds,
     hasPasteOffer: () -> Boolean = { false },
+    onToolbarMenuRequested: () -> Unit = {},
 ): KeyboardSurfaceInteraction = KeyboardSurfaceInteraction(
     keyAt = keyAt,
     keyboard = keyboard,
     keySpec = { id -> keyboard()?.keys?.firstOrNull { it.spec.id == id }?.spec },
     suggestions = suggestions,
     onAction = callbacks::dispatch,
-    utilities = callbacks,
+    utilities = KeyboardUtilityDispatcher { action ->
+        if (action == KeyboardUtilityAction.TOOLBAR_MENU) onToolbarMenuRequested()
+        else callbacks.dispatch(action)
+    },
     onSuggestionSelected = callbacks::dispatchSuggestion,
     suggestionEditable = callbacks::isSuggestionEditable,
     onSuggestionAction = callbacks::dispatchSuggestionAction,

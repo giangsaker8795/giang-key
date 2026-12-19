@@ -22,6 +22,7 @@ internal object ToolbarGeometry {
         microphone: KeyboardMicrophoneState = KeyboardMicrophoneState(),
         arrangement: ToolbarArrangement = ToolbarArrangement.Default,
         voiceEngaged: Boolean = false,
+        menuReveal: Float = 0f,
     ): ResolvedSuggestionBar? {
         val bar = layout.suggestionBar ?: return null
         val top = spec.verticalPadding
@@ -53,59 +54,92 @@ internal object ToolbarGeometry {
                 suggestionsEnabled = bar.suggestionsEnabled,
             )
         }
-        // While voice is engaged the clipboard slot is the wave's ✕ cancel control, so it
-        // must exist as a touch target even when clipboard history is disabled (the default).
-        val ordered = arrangement.normalize(availableSlots(bar, showClipboard || voiceEngaged, showPlacement, microphone.visible, showEdit && !voiceEngaged))
-        val pending = (ordered.leading + ordered.trailing).toMutableList()
+        // Liquid Glass toolbar (Giang approved 2026-12-19): microphone and placement stay
+        // on the left; edit, clipboard and emoji live inside one fixed menu key flush
+        // right and slide out of it when tapped, like the microphone wave. Closed, the
+        // suggestion band keeps the freed width; open, the tools sit left of the menu
+        // key, which turns into the collapse (✕) key in the same slot.
+        val reveal = menuReveal.coerceIn(0f, 1f)
+        val available = availableSlots(bar, showClipboard, showPlacement, microphone.visible, showEdit)
+        val ordered = arrangement.normalize(available)
+        // Mic/placement keep the left side in arrangement order even if the user had
+        // moved them right before the menu existed; nothing silently disappears.
+        val leadingSlots = (ordered.leading + ordered.trailing)
+            .filter { it == ToolbarSlot.MICROPHONE || it == ToolbarSlot.PLACEMENT }
+        val toolSlots = (ordered.leading + ordered.trailing)
+            .filter { it == ToolbarSlot.EDIT || it == ToolbarSlot.CLIPBOARD || it == ToolbarSlot.EMOJI }
+        val leftEdge = spec.horizontalPadding
+        val rightEdge = width - spec.horizontalPadding
+        val menuBounds = KeyBounds(rightEdge - cell, top, rightEdge, bottom)
+        require(menuBounds.left >= leftEdge) { TooNarrow }
+        // Tools yield from the left of the group when the row cannot hold everything:
+        // placement first, then edit, then clipboard; emoji and the menu never yield.
+        var showPlacementKey = ToolbarSlot.PLACEMENT in leadingSlots
+        var tools = toolSlots
+        fun groupWidth() = (tools.size + 1) * cell + tools.size * spec.horizontalGap
+        fun leadingWidth() = leadingSlots.count { it == ToolbarSlot.MICROPHONE || showPlacementKey }
+            .let { if (it == 0) 0f else it * cell + (it - 1) * spec.horizontalGap }
+        if (reveal > 0f) {
+            if (leftEdge + leadingWidth() + spec.horizontalGap + groupWidth() > rightEdge && showPlacementKey) {
+                showPlacementKey = false
+            }
+            for (yieldSlot in listOf(ToolbarSlot.EDIT, ToolbarSlot.CLIPBOARD)) {
+                if (leftEdge + leadingWidth() + spec.horizontalGap + groupWidth() <= rightEdge) break
+                tools = tools - yieldSlot
+            }
+        }
         val placed = linkedMapOf<ToolbarSlot, KeyBounds>()
-        var left = spec.horizontalPadding
-        var right = width - spec.horizontalPadding
-        // Last trailing entry is flush right; list order stays left-to-right on screen.
-        ordered.trailing.asReversed().forEachIndexed { index, slot ->
-            placeTrailing(slot.yieldsWhenNarrow && !(voiceEngaged && slot == ToolbarSlot.CLIPBOARD), index == 0, cell, top, bottom, spec, left, right, reserve(pending, slot, cell, spec.horizontalGap, voiceEngaged))
-                ?.let { placed[slot] = it; right = it.left; pending.remove(slot) }
+        var left = leftEdge
+        leadingSlots.forEach { slot ->
+            if (slot == ToolbarSlot.PLACEMENT && !showPlacementKey) return@forEach
+            val bounds = KeyBounds(left, top, left + cell, bottom)
+            if (bounds.right > menuBounds.left && slot.yieldsWhenNarrow) return@forEach
+            require(bounds.right <= menuBounds.left + 0.01f || !slot.yieldsWhenNarrow) { TooNarrow }
+            placed[slot] = bounds
+            left = bounds.right + spec.horizontalGap
         }
-        // Host-owned system IME switcher sits left of the trailing group when present.
+        // Host-owned system IME switcher sits left of the menu group when present.
         val systemBounds = bar.systemInputMethodKey?.let {
-            placeTrailing(true, false, cell, top, bottom, spec, left, right, reserveRequired(pending, cell, spec.horizontalGap, voiceEngaged))
-                ?.also { right = it.left }
+            val groupLeft = if (reveal > 0f) menuBounds.left - tools.size * (cell + spec.horizontalGap)
+                else menuBounds.left
+            val bounds = KeyBounds(groupLeft - spec.horizontalGap - cell, top, groupLeft - spec.horizontalGap, bottom)
+            bounds.takeIf { it.left >= left }
         }
-        ordered.leading.forEach { slot ->
-            placeLeading(slot, cell, top, bottom, spec, left, right, reserve(pending, slot, cell, spec.horizontalGap, voiceEngaged))
-                ?.let { placed[slot] = it; left = it.right + spec.horizontalGap; pending.remove(slot) }
+        if (reveal > 0f) {
+            tools.forEachIndexed { index, slot ->
+                val finalLeft = menuBounds.left - (tools.size - index) * (cell + spec.horizontalGap)
+                val slidLeft = menuBounds.left + (finalLeft - menuBounds.left) * reveal
+                placed[slot] = KeyBounds(slidLeft, top, slidLeft + cell, bottom)
+            }
         }
-        require(ToolbarSlot.EMOJI in placed) { TooNarrow }
-        val suggestionsLeft = left.coerceAtMost(right)
-        val suggestionsRight = (right - if (bar.suggestionsEnabled) spec.horizontalGap else 0f).coerceAtLeast(suggestionsLeft)
+        val suggestionsLeft = left.coerceAtMost(menuBounds.left)
+        val closedRight = (systemBounds?.left ?: menuBounds.left) - spec.horizontalGap
+        val openRight = (systemBounds?.left
+            ?: (menuBounds.left - tools.size * (cell + spec.horizontalGap))) - spec.horizontalGap
+        val suggestionsRight = (closedRight + (openRight - closedRight) * reveal)
+            .coerceAtLeast(suggestionsLeft)
+        val menuSpec = if (reveal > 0f) {
+            bar.menuKey.copy(accessibilityLabel = "Thu gọn công cụ")
+        } else {
+            bar.menuKey
+        }
         return ResolvedSuggestionBar(
-            bounds = KeyBounds(spec.horizontalPadding, top, width - spec.horizontalPadding, bottom),
+            bounds = KeyBounds(leftEdge, top, rightEdge, bottom),
             suggestionsBounds = KeyBounds(suggestionsLeft, top, suggestionsRight, bottom),
             systemInputMethodKey = systemBounds?.let { ResolvedKey(requireNotNull(bar.systemInputMethodKey), it) },
             clipboardKey = placed[ToolbarSlot.CLIPBOARD]?.let {
-                val spec = requireNotNull(bar.clipboardKey)
-                ResolvedKey(if (voiceEngaged) spec.copy(accessibilityLabel = "Huỷ nhập giọng nói") else spec, it)
+                ResolvedKey(requireNotNull(bar.clipboardKey), it)
             },
             editKey = placed[ToolbarSlot.EDIT]?.let { ResolvedKey(requireNotNull(bar.editKey), it) },
             placementKey = placed[ToolbarSlot.PLACEMENT]?.let { ResolvedKey(bar.placementKey, it) },
-            emojiKey = ResolvedKey(
-                if (voiceEngaged) bar.emojiKey.copy(accessibilityLabel = "Dừng nhập giọng nói") else bar.emojiKey,
-                requireNotNull(placed[ToolbarSlot.EMOJI])),
+            emojiKey = placed[ToolbarSlot.EMOJI]?.let { ResolvedKey(bar.emojiKey, it) },
+            suggestionsEnabled = bar.suggestionsEnabled,
             microphoneKey = placed[ToolbarSlot.MICROPHONE]?.let {
                 ResolvedKey(requireNotNull(bar.microphoneKey).copy(accessibilityLabel = microphone.accessibilityLabel), it, active = microphone.active)
             },
-            suggestionsEnabled = bar.suggestionsEnabled,
+            menuKey = ResolvedKey(menuSpec, menuBounds, active = reveal > 0f),
+            menuReveal = reveal,
         )
-    }
-
-    private fun yields(slot: ToolbarSlot, voiceEngaged: Boolean) =
-        slot.yieldsWhenNarrow && !(voiceEngaged && slot == ToolbarSlot.CLIPBOARD)
-
-    private fun reserve(pending: List<ToolbarSlot>, slot: ToolbarSlot, cell: Float, gap: Float, voiceEngaged: Boolean) =
-        if (yields(slot, voiceEngaged)) reserveRequired(pending.filter { it != slot }, cell, gap, voiceEngaged) else 0f
-
-    private fun reserveRequired(pending: List<ToolbarSlot>, cell: Float, gap: Float, voiceEngaged: Boolean = false): Float {
-        val n = pending.count { !yields(it, voiceEngaged) }
-        return if (n == 0) 0f else n * cell + (n - 1).coerceAtLeast(0) * gap
     }
 
     private fun availableSlots(
@@ -119,26 +153,4 @@ internal object ToolbarGeometry {
         if (showClipboard && bar.clipboardKey != null) add(ToolbarSlot.CLIPBOARD)
     }
 
-    private fun placeLeading(
-        slot: ToolbarSlot, cell: Float, top: Float, bottom: Float, spec: KeyboardGeometrySpec,
-        leftAnchor: Float, rightAnchor: Float, reserve: Float,
-    ): KeyBounds? {
-        val bounds = KeyBounds(leftAnchor, top, leftAnchor + cell, bottom)
-        val limit = rightAnchor - reserve
-        if (bounds.right + spec.horizontalGap > limit && slot.yieldsWhenNarrow) return null
-        require(bounds.right <= limit + 0.01f || !slot.yieldsWhenNarrow) { TooNarrow }
-        return bounds.takeUnless { it.right > limit + 0.01f }
-    }
-
-    private fun placeTrailing(
-        yields: Boolean, flush: Boolean, cell: Float, top: Float, bottom: Float, spec: KeyboardGeometrySpec,
-        leftAnchor: Float, rightAnchor: Float, reserve: Float,
-    ): KeyBounds? {
-        val keyRight = rightAnchor - if (flush) 0f else spec.horizontalGap
-        val bounds = KeyBounds(keyRight - cell, top, keyRight, bottom)
-        val limit = leftAnchor + reserve
-        if (bounds.left < limit + spec.horizontalGap && yields) return null
-        require(bounds.left >= limit - 0.01f || !yields) { TooNarrow }
-        return bounds.takeUnless { it.left < limit - 0.01f }
-    }
 }

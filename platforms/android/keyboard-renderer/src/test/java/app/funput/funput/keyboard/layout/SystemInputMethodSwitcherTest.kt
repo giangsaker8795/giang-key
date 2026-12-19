@@ -51,7 +51,7 @@ class SystemInputMethodSwitcherTest {
     }
 
     @Test
-    fun `toolbar keeps emoji ahead of switcher`() {
+    fun `toolbar keeps menu ahead of switcher`() {
         val layout = resolve(visible = true)
         val height = KeyboardDimensions.recommendedHeightDp(KeyboardInputMethod.VNI)
         val keyboard = KeyboardGeometry.resolve(
@@ -63,7 +63,7 @@ class SystemInputMethodSwitcherTest {
         val bar = requireNotNull(keyboard.suggestionBar)
         val system = requireNotNull(bar.systemInputMethodKey)
 
-        assertTrue(system.bounds.right < bar.emojiKey.bounds.left)
+        assertTrue(system.bounds.right < requireNotNull(bar.menuKey).bounds.left)
     }
 
     private fun resolve(

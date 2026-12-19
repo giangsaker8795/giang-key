@@ -35,6 +35,8 @@ class KeyboardCallbacks : KeyboardUtilityDispatcher {
             KeyboardUtilityAction.CLIPBOARD_PANEL -> onClipboardPanelRequested?.invoke()
             KeyboardUtilityAction.CLIPBOARD_PASTE -> onClipboardPasteRequested?.invoke()
             KeyboardUtilityAction.EDIT_PANEL -> onEditPanelRequested?.invoke()
+            // The surface owns the sliding toolbar menu; hosts never see it.
+            KeyboardUtilityAction.TOOLBAR_MENU -> Unit
         }
     }
 

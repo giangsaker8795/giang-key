@@ -29,6 +29,7 @@ internal object KeyHapticTypeMapper {
         KeyRole.CLIPBOARD,
         KeyRole.EDIT,
         KeyRole.EMOJI,
+        KeyRole.TOOLBAR_MENU,
         KeyRole.MICROPHONE,
         -> KeyboardHapticType.CONTROL
 

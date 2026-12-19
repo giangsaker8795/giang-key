@@ -39,9 +39,14 @@ data class ResolvedSuggestionBar(
     val clipboardKey: ResolvedKey? = null,
     val editKey: ResolvedKey? = null,
     val placementKey: ResolvedKey?,
-    val emojiKey: ResolvedKey,
+    /** Null while the sliding toolbar menu is closed: emoji lives inside it. */
+    val emojiKey: ResolvedKey?,
     val suggestionsEnabled: Boolean,
     val microphoneKey: ResolvedKey? = null,
+    /** Fixed menu key at the right edge; null only while the voice wave owns the row. */
+    val menuKey: ResolvedKey? = null,
+    /** 0 = menu closed, 1 = tools fully slid out; in between while animating. */
+    val menuReveal: Float = 0f,
 )
 
 data class ResolvedKeyboard(
@@ -61,6 +66,7 @@ data class ResolvedKeyboard(
         suggestionBar?.editKey?.let(::add)
         suggestionBar?.clipboardKey?.let(::add)
         suggestionBar?.emojiKey?.let(::add)
+        suggestionBar?.menuKey?.let(::add)
         rows.forEach(::addAll)
     }
     private val hitTester = KeyboardHitTester(width, height, keys)

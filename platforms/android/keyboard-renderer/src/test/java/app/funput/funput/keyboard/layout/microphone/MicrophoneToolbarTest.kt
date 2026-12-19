@@ -25,7 +25,7 @@ class MicrophoneToolbarTest {
         assertEquals(before.microphoneKey?.spec, after.microphoneKey?.spec)
         assertEquals(requireNotNull(before.microphoneKey).bounds.width,
             requireNotNull(after.microphoneKey).bounds.width, 0.01f)
-        assertEquals(before.emojiKey.bounds, after.emojiKey.bounds)
+        assertEquals(requireNotNull(before.menuKey).bounds, requireNotNull(after.menuKey).bounds)
         assertNull(after.clipboardKey)
         assertNull(after.placementKey)
         assertTrue(after.suggestionsBounds.width > before.suggestionsBounds.width)
@@ -47,7 +47,7 @@ class MicrophoneToolbarTest {
             val keyboard = resolve(width, true)
             val bar = requireNotNull(keyboard.suggestionBar)
             val mic = requireNotNull(bar.microphoneKey)
-            assertEquals(bar.emojiKey.bounds.width, mic.bounds.width, 0.01f)
+            assertEquals(requireNotNull(bar.menuKey).bounds.width, mic.bounds.width, 0.01f)
             assertEquals(bar.bounds.left, mic.bounds.left, 0.01f)
             assertEquals(0f, mic.hitBounds.left, 0.01f)
             val controls = keyboard.keys.filter { it.bounds.top == bar.bounds.top }
@@ -84,17 +84,18 @@ class MicrophoneToolbarTest {
         listOf(0.75f, 1f, 1.3f).forEach { scale ->
             val profile = KeyboardSizingProfile.Default.copy(heightScale = scale)
             val keyboard = KeyboardGeometry.resolve(KeyboardLayouts.telex, 360f, 300f,
-                KeyboardGeometrySpec.fromProfile(1f, profile), showClipboard = true, microphone = microphone)
+                KeyboardGeometrySpec.fromProfile(1f, profile), showClipboard = true, microphone = microphone,
+                menuReveal = 1f)
             val bar = requireNotNull(keyboard.suggestionBar)
             val mic = requireNotNull(bar.microphoneKey).bounds
             val placement = requireNotNull(bar.placementKey).bounds
             val clipboard = requireNotNull(bar.clipboardKey).bounds
-            val emoji = bar.emojiKey.bounds
+            val emoji = requireNotNull(bar.emojiKey).bounds
             // Voice input first, then keyboard mode, in the same cells as clipboard and emoji.
             assertTrue(mic.right <= placement.left)
             assertEquals(emoji.width, mic.width, 0.01f)
             assertEquals(clipboard.width, placement.width, 0.01f)
-            assertEquals(bar.bounds.right - emoji.right, mic.left - bar.bounds.left, 0.01f)
+            assertEquals(bar.bounds.right, requireNotNull(bar.menuKey).bounds.right, 0.01f)
             assertEquals(emoji.centerX - clipboard.centerX, placement.centerX - mic.centerX, 0.01f)
         }
     }

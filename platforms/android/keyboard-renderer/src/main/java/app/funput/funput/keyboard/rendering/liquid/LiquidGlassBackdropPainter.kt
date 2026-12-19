@@ -31,7 +31,7 @@ internal class LiquidGlassBackdropPainter {
         ) {
             emptyArray()
         } else {
-            Array(Field.size) { index -> Field[index].shader(width.toFloat(), height.toFloat()) }
+            Array(Field.size) { index -> Field[index].shader(width.toFloat(), height.toFloat(), theme.accentColor) }
         }
     }
 
@@ -57,14 +57,26 @@ internal class LiquidGlassBackdropPainter {
          * Four stops rather than two: a straight ramp to transparent leaves a visible disc, while
          * easing out over the last third reads as something genuinely out of focus.
          */
-        fun shader(width: Float, height: Float): Shader = RadialGradient(
+        fun shader(width: Float, height: Float, accent: Int): Shader = RadialGradient(
             centerX * width,
             centerY * height,
             radius * width,
-            intArrayOf(color, color.fade(NearAlpha), color.fade(FarAlpha), color.fade(0f)),
+            tinted(accent).let { intArrayOf(it, it.fade(NearAlpha), it.fade(FarAlpha), it.fade(0f)) },
             Falloff,
             Shader.TileMode.CLAMP,
         )
+
+        /** Blend the muted field color toward the theme accent so each theme's glass
+         *  refracts its own hue (cyan Graphite, violet Aurora, green Carbon). */
+        private fun tinted(accent: Int): Int {
+            fun channel(shift: Int): Int {
+                val base = (color ushr shift) and 0xFF
+                val tint = (accent ushr shift) and 0xFF
+                return base + ((tint - base) * AccentBlend).toInt()
+            }
+            return (color and 0xFF000000.toInt()) or
+                (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
+        }
 
         private fun Int.fade(factor: Float): Int {
             val alpha = ((this ushr AlphaShift) * factor).roundToInt().coerceIn(0, MaxAlpha)
@@ -76,6 +88,7 @@ internal class LiquidGlassBackdropPainter {
         const val AlphaShift = 24
         const val MaxAlpha = 255
         const val RgbMask = 0x00FFFFFF
+        const val AccentBlend = 0.45f
         const val NearAlpha = 0.58f
         const val FarAlpha = 0.2f
         val Falloff = floatArrayOf(0f, 0.36f, 0.68f, 1f)

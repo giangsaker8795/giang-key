@@ -28,6 +28,7 @@ internal class KeyboardUtilityActionRouter(
             key?.role == KeyRole.EDIT -> utilities.dispatch(KeyboardUtilityAction.EDIT_PANEL)
             key?.role == KeyRole.MICROPHONE -> utilities.dispatch(KeyboardUtilityAction.MICROPHONE)
             key?.role == KeyRole.EMOJI -> utilities.dispatch(KeyboardUtilityAction.EMOJI)
+            key?.role == KeyRole.TOOLBAR_MENU -> utilities.dispatch(KeyboardUtilityAction.TOOLBAR_MENU)
             keyId != null -> onKeyboardKey(keyId)
         }
     }

@@ -21,6 +21,7 @@ internal fun KeySpec.toKeyAction(shiftState: ShiftState): KeyAction? = when (rol
     KeyRole.CLIPBOARD,
     KeyRole.EDIT,
     KeyRole.EMOJI,
+    KeyRole.TOOLBAR_MENU,
     KeyRole.MICROPHONE,
     -> null
     KeyRole.SPACE -> KeyAction.Space

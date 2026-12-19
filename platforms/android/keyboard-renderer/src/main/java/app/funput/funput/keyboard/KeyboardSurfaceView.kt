@@ -119,6 +119,7 @@ class KeyboardSurfaceView @JvmOverloads constructor(
         surfaceBounds = popoverGeometry::resolve,
         // While voice is engaged the clipboard slot is ✕ cancel: a tap must never paste.
         hasPasteOffer = { render.clipboardHint != null && !render.voiceWave.engaged },
+        onToolbarMenuRequested = geometry::toggleToolbarMenu,
     )
     private val events = KeyboardSurfaceEventDispatcher(
         host = this,
@@ -152,7 +153,7 @@ class KeyboardSurfaceView @JvmOverloads constructor(
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus); if (!hasWindowFocus) interaction.clear()
     }
-    override fun onDetachedFromWindow() { interaction.clear(); alternatePopup.dismiss(); render.clear(); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { interaction.clear(); alternatePopup.dismiss(); render.clear(); geometry.cancelMenuAnimation(); super.onDetachedFromWindow() }
     private fun resolveGeometry() = geometry.resolve()
     private fun updateKeyboardLayout() { interaction.reset(); requestLayout(); resolveGeometry(); invalidate() }
 }

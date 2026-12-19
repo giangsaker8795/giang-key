@@ -56,6 +56,13 @@ data class SuggestionBarSpec(
     val systemInputMethodKey: KeySpec? = null,
     val suggestionsEnabled: Boolean = true,
     val microphoneKey: KeySpec? = null,
+    /** Fixed right-hand key the edit/clipboard/emoji tools slide out of. */
+    val menuKey: KeySpec = KeySpec(
+        id = "toolbar-menu",
+        label = "",
+        role = KeyRole.TOOLBAR_MENU,
+        accessibilityLabel = "Menu công cụ",
+    ),
 ) {
     init {
         require(microphoneKey == null || microphoneKey.role == KeyRole.MICROPHONE) {
@@ -72,6 +79,7 @@ data class SuggestionBarSpec(
         require(systemInputMethodKey == null || systemInputMethodKey.role == KeyRole.SYSTEM_INPUT_METHOD) {
             "Toolbar input-method action must be a system input-method key"
         }
+        require(menuKey.role == KeyRole.TOOLBAR_MENU) { "Toolbar menu action must be a menu key" }
     }
 }
 
@@ -92,6 +100,7 @@ data class KeyboardLayout(
             suggestionBar?.emojiKey?.let { add(it.id) }
             suggestionBar?.placementKey?.let { add(it.id) }
             suggestionBar?.systemInputMethodKey?.let { add(it.id) }
+            suggestionBar?.menuKey?.let { add(it.id) }
             rows.forEach { row -> addAll(row.keys.map(KeySpec::id)) }
         }
         require(keyIds.distinct().size == keyIds.size) { "Key ids must be unique within a layout" }

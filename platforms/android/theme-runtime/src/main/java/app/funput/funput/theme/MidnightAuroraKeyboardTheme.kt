@@ -32,5 +32,5 @@ internal val MidnightAuroraKeyboardTheme = KeyboardTheme(
     pressedKeyScale = 1.04f,
     suggestionDividerColor = 0x332DD4BF,
     popupShadowColor = 0x66000000,
-    keySurfaceStyle = KeyboardKeySurfaceStyle.GLASS,
+    keySurfaceStyle = KeyboardKeySurfaceStyle.LIQUID_GLASS,
 )

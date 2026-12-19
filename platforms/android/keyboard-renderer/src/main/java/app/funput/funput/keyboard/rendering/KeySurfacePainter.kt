@@ -121,6 +121,7 @@ internal class KeySurfacePainter(private val metrics: RenderMetrics) {
         isPressed -> theme.pressedKeyColor
         isActivated -> theme.activatedKeyColor
         key.spec.role == KeyRole.ENTER -> theme.accentKeyColor
+        key.spec.role == KeyRole.TOOLBAR_MENU && !isActivated -> theme.accentKeyColor
         key.spec.role.isSpecial -> theme.specialKeyColor
         else -> theme.keyColor
     }

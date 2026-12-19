@@ -99,12 +99,12 @@ class KeyboardInteractionTargetsTest {
     }
 
     @Test
-    fun emojiStillResolvesAsAKeyTarget() {
-        val emoji = requireNotNull(keyboard.suggestionBar).emojiKey
+    fun menuStillResolvesAsAKeyTarget() {
+        val menu = requireNotNull(requireNotNull(keyboard.suggestionBar).menuKey)
 
         assertEquals(
-            emoji.spec.id,
-            keyboard.interactionTargetAt(emoji.bounds.centerX, emoji.bounds.centerY, SuggestionCount),
+            menu.spec.id,
+            keyboard.interactionTargetAt(menu.bounds.centerX, menu.bounds.centerY, SuggestionCount),
         )
     }
 

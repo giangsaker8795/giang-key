@@ -2,7 +2,7 @@ package app.funput.funput.keyboard.utility
 
 /** Renderer utilities share one path through touch, accessibility and alternates. */
 enum class KeyboardUtilityAction {
-    EMOJI, MICROPHONE, PLACEMENT, SETTINGS, CLIPBOARD_PANEL, CLIPBOARD_PASTE, EDIT_PANEL,
+    EMOJI, MICROPHONE, PLACEMENT, SETTINGS, CLIPBOARD_PANEL, CLIPBOARD_PASTE, EDIT_PANEL, TOOLBAR_MENU,
 }
 
 fun interface KeyboardUtilityDispatcher {
