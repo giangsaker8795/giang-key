@@ -27,7 +27,7 @@ class FunputKeyboardCallbacks {
     var onClipboardPinToggled: ((KeyboardClipboardEntry) -> Unit)? = null
     var onClipboardEntryRemoved: ((KeyboardClipboardEntry) -> Unit)? = null
     var onClipboardClearRequested: (() -> Unit)? = null
-    var onClipboardEnableRequested: (() -> Unit)? = null
+    var onClipboardEnabledRequested: ((Boolean) -> Unit)? = null
     var onEditActionRequested: ((KeyboardEditAction) -> Unit)? = null
     var onSuggestionSelected: ((SuggestionSelection) -> Unit)? = null
 
@@ -72,7 +72,7 @@ class FunputKeyboardCallbacks {
     internal fun dispatchClipboardPin(entry: KeyboardClipboardEntry) { onClipboardPinToggled?.invoke(entry) }
     internal fun dispatchClipboardRemove(entry: KeyboardClipboardEntry) { onClipboardEntryRemoved?.invoke(entry) }
     internal fun dispatchClipboardClear() { onClipboardClearRequested?.invoke() }
-    internal fun dispatchClipboardEnable() { onClipboardEnableRequested?.invoke() }
+    internal fun dispatchClipboardEnabled(enabled: Boolean) { onClipboardEnabledRequested?.invoke(enabled) }
     internal fun dispatchEditAction(action: KeyboardEditAction) { onEditActionRequested?.invoke(action) }
 
     /** Forwards the keyboard surface's suggestion taps and long-press actions to the host. */

@@ -6,18 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import app.funput.funput.keyboard.KeyboardHapticType
 import app.funput.funput.keyboard.KeyboardHaptics
 import app.funput.funput.keyboard.KeyboardSounds
@@ -31,7 +19,7 @@ internal class ClipboardPanelView(context: Context) : KeyboardPanelComposeView(c
     var onTogglePin: (KeyboardClipboardEntry) -> Unit = {}
     var onRemove: (KeyboardClipboardEntry) -> Unit = {}
     var onClearAll: () -> Unit = {}
-    var onEnable: () -> Unit = {}
+    var onEnabledChange: (Boolean) -> Unit = {}
     var onDelete: () -> Unit = {}
     var onReturn: () -> Unit = {}
     var hapticsEnabled: Boolean
@@ -75,7 +63,7 @@ internal class ClipboardPanelView(context: Context) : KeyboardPanelComposeView(c
             { feedback(KeyboardHapticType.CONTROL); onTogglePin(it) },
             { feedback(KeyboardHapticType.CONTROL); onRemove(it) },
             { feedback(KeyboardHapticType.CONTROL); onClearAll() },
-            { feedback(KeyboardHapticType.CONTROL); onEnable() },
+            { feedback(KeyboardHapticType.CONTROL); onEnabledChange(it) },
             { feedback(KeyboardHapticType.DELETE); onDelete() },
             { feedback(KeyboardHapticType.CONTROL); onReturn() },
         )
@@ -94,21 +82,3 @@ private val app.funput.funput.theme.KeyboardThemeGradientDirection.androidOrient
         app.funput.funput.theme.KeyboardThemeGradientDirection.DIAGONAL_DOWN -> GradientDrawable.Orientation.TL_BR
         app.funput.funput.theme.KeyboardThemeGradientDirection.DIAGONAL_UP -> GradientDrawable.Orientation.TR_BL
     }
-
-@androidx.compose.runtime.Composable
-internal fun ClipboardPinAction(
-    pinned: Boolean, label: String, palette: KeyboardPanelPalette, onClick: () -> Unit,
-) {
-    val color = palette.readable(if (pinned) palette.accent else palette.secondaryLabel)
-    Box(
-        Modifier.width(44.dp).fillMaxHeight().semantics { contentDescription = label }.clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        androidx.compose.foundation.Canvas(Modifier.size(18.dp)) {
-            val style = if (pinned) androidx.compose.ui.graphics.drawscope.Fill else Stroke(1.6.dp.toPx())
-            drawRoundRect(Color(color), topLeft = androidx.compose.ui.geometry.Offset(size.width * 0.22f, 0f),
-                size = androidx.compose.ui.geometry.Size(size.width * 0.56f, size.height * 0.5f), style = style)
-            drawLine(Color(color), center.copy(y = size.height * 0.48f), center.copy(y = size.height), 1.6.dp.toPx())
-        }
-    }
-}

@@ -20,7 +20,7 @@ internal object ToolbarSlotLabels {
         ToolbarSlot.MICROPHONE -> FunputIcons.Microphone
         ToolbarSlot.PLACEMENT -> FunputIcons.Placement
         ToolbarSlot.CLIPBOARD -> FunputIcons.Clipboard
-        ToolbarSlot.EDIT -> FunputIcons.Edit
+        ToolbarSlot.EDIT -> FunputIcons.TextCursor
         ToolbarSlot.EMOJI -> FunputIcons.Suggestions
     }
 }

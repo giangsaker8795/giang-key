@@ -54,7 +54,7 @@ internal class ImeClipboardSession(
         onRecorded = historyController::entriesChanged,
     )
     private val uiBinding = ImeClipboardUiBinding(context, scope, controller, historyController) {
-        scope.launch { settings.setEnabled(true) }
+        scope.launch { settings.setEnabled(it) }
     }
 
     fun start(editorMode: KeyboardEditorMode) {

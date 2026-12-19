@@ -34,14 +34,20 @@ internal object ClipboardRowTextContent {
             { resources.getString(R.string.clipboard_hours_ago, it) },
             { resources.getString(R.string.clipboard_days_ago, it) },
         )
-        Column(modifier.padding(start = 12.dp)) {
+        Column(modifier.padding(start = 14.dp, end = 8.dp)) {
             BasicText(
-                preview, style = TextStyle(Color(palette.readable(palette.label)), 14.sp),
+                preview, style = TextStyle(Color(palette.readableOn(palette.cardSurface, palette.label)), 14.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
+            val time = ClipboardRowText.relativeTime(entry.capturedAt, now, strings)
             BasicText(
-                ClipboardRowText.relativeTime(entry.capturedAt, now, strings),
-                style = TextStyle(Color(palette.readable(palette.secondaryLabel)), 11.sp),
+                if (entry.isPinned) {
+                    time + " · " + stringResource(R.string.clipboard_pinned).lowercase()
+                } else time,
+                style = TextStyle(
+                    Color(palette.readableOn(palette.cardSurface, palette.secondaryLabel)), 11.5.sp,
+                ),
+                maxLines = 1,
             )
         }
     }

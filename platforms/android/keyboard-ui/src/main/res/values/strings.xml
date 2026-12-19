@@ -51,4 +51,13 @@
     <string name="edit_enter">Enter</string>
     <string name="edit_home">Đầu</string>
     <string name="edit_end">Cuối</string>
+    <string name="clipboard_title">Bộ nhớ tạm</string>
+    <string name="clipboard_subtitle">Tự xoá sau 24 giờ</string>
+    <string name="clipboard_hint">Chạm để dán · giữ để ghim</string>
+    <string name="clipboard_clear_all_short">Xoá hết</string>
+    <string name="clipboard_switch">Lưu lịch sử bộ nhớ tạm</string>
+    <string name="clipboard_pinned_badge">GHIM</string>
+    <string name="edit_subtitle">Di chuyển · chọn · sao chép</string>
+    <string name="edit_hint">Bật Chọn rồi dùng mũi tên</string>
+    <string name="edit_close">Đóng chỉnh sửa văn bản</string>
 </resources>

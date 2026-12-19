@@ -38,7 +38,7 @@ internal class FunputPanelFactory(
         onTogglePin = callbacks::dispatchClipboardPin
         onRemove = callbacks::dispatchClipboardRemove
         onClearAll = callbacks::dispatchClipboardClear
-        onEnable = callbacks::dispatchClipboardEnable
+        onEnabledChange = callbacks::dispatchClipboardEnabled
         onDelete = { callbacks.dispatch(KeyAction.Backspace) }
         onReturn = showLetters
     }

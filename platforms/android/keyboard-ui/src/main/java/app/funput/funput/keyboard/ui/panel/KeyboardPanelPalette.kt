@@ -11,6 +11,12 @@ internal data class KeyboardPanelPalette(
     val divider: Int,
     val searchSurface: Int,
     val buttonSurface: Int,
+    /** Label drawn on top of [accent] (active Chọn key, accent pills). */
+    val accentLabel: Int = label,
+    /** Opaque card surface for panel rows/cards (theme popup surface). */
+    val cardSurface: Int = searchSurface,
+    /** Theme key corner radius, so panel cards match the keys (A 10, B 12, C 8). */
+    val cornerRadiusDp: Float = 10f,
 ) {
     fun solidSurface(surface: Int): Int = surface.compositedOver(backgroundEnd)
 
@@ -32,6 +38,9 @@ internal data class KeyboardPanelPalette(
             divider = theme.suggestionDividerColor,
             searchSurface = theme.keyColor.compositedOver(theme.backgroundEndColor),
             buttonSurface = theme.specialKeyColor,
+            accentLabel = theme.accentLabelColor,
+            cardSurface = theme.popupSurfaceColor.compositedOver(theme.backgroundEndColor),
+            cornerRadiusDp = theme.keyCornerRadiusDp,
         )
 
         private fun Int.compositedOver(background: Int): Int {

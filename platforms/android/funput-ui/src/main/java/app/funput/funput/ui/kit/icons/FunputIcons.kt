@@ -128,6 +128,9 @@ object FunputIcons {
     /** Editing something the user made. */
     @DrawableRes val Edit: Int = R.drawable.ph_pencil_simple
 
+    /** Text-editing panel slot: I-beam cursor with side arrows (Giang, 2026-12-19). */
+    @DrawableRes val TextCursor: Int = R.drawable.giang_edit_cursor
+
     /** The project's source code on GitHub. */
     @DrawableRes val SourceCode: Int = R.drawable.ph_github_logo
 

@@ -3,6 +3,7 @@ package app.funput.funput.keyboard.ui.clipboard.row
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -13,9 +14,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
@@ -41,7 +45,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.funput.funput.keyboard.ui.R
-import app.funput.funput.keyboard.ui.clipboard.ClipboardPinAction
 import app.funput.funput.keyboard.ui.clipboard.KeyboardClipboardEntry
 import app.funput.funput.keyboard.ui.panel.KeyboardPanelPalette
 import java.time.Instant
@@ -65,11 +68,17 @@ internal fun ClipboardSwipeRow(
     val preview = ClipboardRowTextContent.preview(entry.text)
     val pinLabel = stringResource(if (entry.isPinned) R.string.clipboard_unpin else R.string.clipboard_pin)
     val deleteLabel = stringResource(R.string.clipboard_delete)
-    Box(Modifier.fillMaxWidth().height(44.dp)) {
+    val shape = RoundedCornerShape(palette.cornerRadiusDp.dp + 2.dp)
+    Box(Modifier.fillMaxWidth().height(52.dp).clip(shape)) {
         DeleteAction(deleteLabel, { onReveal(false); onRemove() }, Modifier.align(Alignment.CenterEnd))
         Row(
             Modifier.fillMaxSize().offset { IntOffset(offset.roundToInt(), 0) }
-                .background(Color(palette.backgroundEnd))
+                .background(Color(palette.cardSurface), shape)
+                .border(
+                    1.dp,
+                    Color(palette.accent).copy(alpha = if (entry.isPinned) 0.55f else 0.18f),
+                    shape,
+                )
                 .pointerInput(entry.id, revealed, widthPx) {
                     detectHorizontalDragGestures(
                         onDragStart = { dragging = true; dragOffset = target },
@@ -94,7 +103,33 @@ internal fun ClipboardSwipeRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ClipboardRowTextContent(entry, preview, now, palette, Modifier.weight(1f))
-            ClipboardPinAction(entry.isPinned, pinLabel, palette, onPin)
+            if (entry.isPinned) {
+                Box(
+                    Modifier.padding(end = 12.dp)
+                        .background(
+                            Color(palette.accent).copy(alpha = 0.16f),
+                            RoundedCornerShape(50),
+                        )
+                        .border(1.dp, Color(palette.accent).copy(alpha = 0.5f), RoundedCornerShape(50))
+                        .semantics { contentDescription = pinLabel; role = Role.Button }
+                        .clickable(onClick = onPin)
+                        .padding(horizontal = 9.dp, vertical = 3.dp),
+                ) {
+                    BasicText(
+                        stringResource(R.string.clipboard_pinned_badge),
+                        style = TextStyle(
+                            Color(palette.readable(palette.accent, 3.0)),
+                            10.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                        ),
+                    )
+                }
+            } else {
+                BasicText(
+                    "›",
+                    Modifier.padding(end = 14.dp),
+                    style = TextStyle(Color(palette.readable(palette.secondaryLabel)), 18.sp),
+                )
+            }
         }
     }
 }
@@ -105,7 +140,7 @@ internal fun shouldRevealClipboardAction(offsetPx: Float, actionWidthPx: Float):
 @Composable
 private fun DeleteAction(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.width(ActionWidth).fillMaxHeight().background(Color(0xFFB3261E))
+        modifier.width(ActionWidth).fillMaxHeight().background(Color(0xFFB3261E), RoundedCornerShape(12.dp))
             .semantics { contentDescription = label; role = Role.Button }
             .clickable(onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
