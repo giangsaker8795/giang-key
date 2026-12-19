@@ -11,9 +11,8 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-}
+// No foojay toolchain resolver: CI/local provide JDK 21 directly, and resolving
+// that plugin from the portal intermittently broke otherwise-green builds.
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
