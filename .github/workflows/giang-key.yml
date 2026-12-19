@@ -61,7 +61,11 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/dist"
           chmod +x gradlew
           ./gradlew --no-daemon :app:assembleDebug --console=plain \
-            -Pgiang.abiFilters=arm64-v8a "${version_args[@]}"
+            -Pgiang.abiFilters=arm64-v8a "${version_args[@]}" 2>&1 | tee /tmp/gradle-build.log
+          if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+            grep -E '^e: |error:|FAILED|What went wrong' /tmp/gradle-build.log | head -12 | while IFS= read -r line; do echo "::error::BUILD $line"; done
+            exit 1
+          fi
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/dist/GiangKey-DEBUG.apk"
           if [ "${{ inputs.build_x86_64 }}" = "true" ]; then
             ./gradlew --no-daemon :app:assembleDebug --console=plain \
@@ -176,7 +180,11 @@ jobs:
             echo "::warning::Thieu secret keystore: release UNSIGNED (chi kiem tra R8, khong cai de/Play duoc). Xem docs/RELEASE-GIANG-KEY.md"
           fi
           ./gradlew --no-daemon --console=plain :app:assembleRelease :app:bundleRelease \
-            -Pgiang.abiFilters=arm64-v8a "${version_args[@]}"
+            -Pgiang.abiFilters=arm64-v8a "${version_args[@]}" 2>&1 | tee /tmp/gradle-release.log
+          if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+            grep -E '^e: |error:|FAILED|What went wrong' /tmp/gradle-release.log | head -12 | while IFS= read -r line; do echo "::error::RELEASE $line"; done
+            exit 1
+          fi
           rm -f keystore.properties upload-keystore.jks
           mkdir -p "$GITHUB_WORKSPACE/dist"
           if [ "$signed" = "1" ]; then
@@ -210,11 +218,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          touch /tmp/gradle-test.log
-          zip -qr /tmp/test-results.zip platforms/android/*/build/test-results 2>/dev/null || true
+          touch /tmp/gradle-test.log /tmp/gradle-build.log /tmp/gradle-release.log
+          zip -qr /tmp/test-results.zip platforms/android/*/build/test-results 2>/dev/null || echo x > /tmp/test-results.zip
           gh release delete ci-debug-log --yes --cleanup-tag || true
           sleep 3
-          gh release create ci-debug-log /tmp/gradle-test.log /tmp/test-results.zip \
+          gh release create ci-debug-log /tmp/gradle-test.log /tmp/gradle-build.log /tmp/gradle-release.log /tmp/test-results.zip \
             --title "CI debug log (temporary)" \
             --notes "Run ${{ github.run_id }} failed; log for diagnosis. Deleted on next green run."
       - name: Remove diagnostic release
