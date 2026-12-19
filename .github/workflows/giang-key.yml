@@ -93,8 +93,12 @@ jobs:
             :funput-ui:testDebugUnitTest :shortcut-store:testDebugUnitTest \
             :theme-runtime:testDebugUnitTest :theme-store:testDebugUnitTest \
             :app:compileDebugAndroidTestKotlin :ime:compileDebugAndroidTestKotlin \
-            :keyboard-ui:compileDebugAndroidTestKotlin
-          status=$?
+            :keyboard-ui:compileDebugAndroidTestKotlin 2>&1 | tee /tmp/gradle-test.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            grep -E 'FAILED|error:|e: |What went wrong|Could not|Execution failed' /tmp/gradle-test.log \
+              | tail -8 | while IFS= read -r line; do echo "::error::GRADLE $line"; done
+          fi
           echo "=== UNIT TEST SUMMARY ==="
           for module in app ime keyboard-renderer keyboard-ui funput-ui shortcut-store theme-runtime theme-store; do
             dir="$module/build/test-results/testDebugUnitTest"
