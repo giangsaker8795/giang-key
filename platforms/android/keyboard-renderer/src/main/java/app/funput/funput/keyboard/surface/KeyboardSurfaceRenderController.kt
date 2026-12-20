@@ -14,6 +14,7 @@ import app.funput.funput.keyboard.model.KeyboardEnterAction
 import app.funput.funput.keyboard.model.KeyboardLanguage
 import app.funput.funput.keyboard.model.ShiftState
 import app.funput.funput.keyboard.model.SpacebarLogo
+import app.funput.funput.keyboard.model.ToolbarGreetingConfig
 import app.funput.funput.keyboard.popover.rendering.KeyPopupLayout
 import app.funput.funput.keyboard.rendering.KeyboardCanvasRenderer
 import app.funput.funput.keyboard.utility.KeyboardVoiceWaveState
@@ -61,6 +62,13 @@ internal class KeyboardSurfaceRenderController(
         set(value) { renderer.voiceWaveState = value; invalidate() }
     val voiceWaveNeedsFrame: Boolean get() = renderer.voiceWaveNeedsFrame
     val greetingNeedsFrame: Boolean get() = renderer.greetingNeedsFrame
+    var greetingConfig: ToolbarGreetingConfig
+        get() = renderer.greetingConfig
+        set(value) {
+            if (value == renderer.greetingConfig) return
+            renderer.greetingConfig = value
+            invalidate()
+        }
 
     /** Spacebar logo from Settings; a change only repaints, the layout is untouched. */
     var spacebarLogo: SpacebarLogo

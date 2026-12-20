@@ -23,6 +23,7 @@ import app.funput.funput.ime.settings.PersonalSuggestionSettings
 import app.funput.funput.ime.settings.SmartCompositionPreferences
 import app.funput.funput.ime.settings.SmartCompositionSettings
 import app.funput.funput.ime.settings.SpacebarLogoSettings
+import app.funput.funput.ime.settings.ToolbarGreetingSettings
 import app.funput.funput.ime.settings.ToneStyle
 import app.funput.funput.ime.settings.ToneStyleSettings
 import app.funput.funput.ime.settings.gestures.SmartGestureSettings
@@ -30,6 +31,7 @@ import app.funput.funput.ime.settings.layout.LetterPageReturnSettings
 import app.funput.funput.keyboard.layout.KeyboardSizingProfile
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.model.SpacebarLogo
+import app.funput.funput.keyboard.model.ToolbarGreetingConfig
 import app.funput.funput.keyboard.placement.KeyboardPlacementPreferences
 
 /**
@@ -54,6 +56,7 @@ internal class FunputSettingsState(
     val letterReturnStore: LetterPageReturnSettings,
     val personalSuggestionStore: PersonalSuggestionSettings,
     val spacebarLogoStore: SpacebarLogoSettings,
+    val greetingStore: ToolbarGreetingSettings,
     val inputMethod: KeyboardInputMethod,
     val toneStyle: ToneStyle,
     val keySizeProfile: KeyboardSizingProfile,
@@ -69,6 +72,7 @@ internal class FunputSettingsState(
     val personalSuggestions: PersonalSuggestionPreferences,
     val spacebarLogo: SpacebarLogo,
     val spacebarCustomText: String,
+    val greetingConfig: ToolbarGreetingConfig,
 )
 
 @Composable
@@ -98,6 +102,8 @@ internal fun rememberFunputSettings(): FunputSettingsState {
         .collectAsState(SpacebarLogoSettings.DefaultLogo)
     val spacebarCustomText by stores.spacebarLogoStore.customText
         .collectAsState(SpacebarLogoSettings.DefaultCustomText)
+    val greetingConfig by stores.greetingStore.config
+        .collectAsState(ToolbarGreetingSettings.Default)
 
     return FunputSettingsState(
         input = stores.input,
@@ -114,6 +120,7 @@ internal fun rememberFunputSettings(): FunputSettingsState {
         letterReturnStore = stores.letterReturnStore,
         personalSuggestionStore = stores.personalSuggestionStore,
         spacebarLogoStore = stores.spacebarLogoStore,
+        greetingStore = stores.greetingStore,
         inputMethod = inputMethod,
         toneStyle = toneStyle,
         keySizeProfile = keySizeProfile,
@@ -129,5 +136,6 @@ internal fun rememberFunputSettings(): FunputSettingsState {
         personalSuggestions = personalSuggestions,
         spacebarLogo = spacebarLogo,
         spacebarCustomText = spacebarCustomText,
+        greetingConfig = greetingConfig,
     )
 }

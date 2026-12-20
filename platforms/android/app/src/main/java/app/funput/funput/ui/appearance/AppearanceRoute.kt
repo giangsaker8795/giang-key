@@ -61,6 +61,11 @@ internal fun AppearanceRoute(
             onSpacebarCustomTextChanged = { text ->
                 scope.launch { settings.spacebarLogoStore.setCustomText(text) }
             },
+            greetingConfig = settings.greetingConfig,
+            onGreetingConfigChanged = { config ->
+                scope.launch { settings.greetingStore.setConfig(config) }
+            },
+            onGreetingReset = { scope.launch { settings.greetingStore.reset() } },
         ),
         tabBar = tabBar,
     )

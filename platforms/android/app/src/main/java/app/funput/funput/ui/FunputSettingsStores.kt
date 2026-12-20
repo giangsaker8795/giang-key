@@ -12,6 +12,7 @@ import app.funput.funput.ime.settings.NumberRowSettings
 import app.funput.funput.ime.settings.PersonalSuggestionSettings
 import app.funput.funput.ime.settings.SmartCompositionSettings
 import app.funput.funput.ime.settings.SpacebarLogoSettings
+import app.funput.funput.ime.settings.ToolbarGreetingSettings
 import app.funput.funput.ime.settings.ToneStyleSettings
 import app.funput.funput.ime.settings.gestures.SmartGestureSettings
 import app.funput.funput.ime.settings.layout.LetterPageReturnSettings
@@ -32,4 +33,5 @@ internal class FunputSettingsStores(context: Context) {
     val letterReturnStore = LetterPageReturnSettings(context)
     val personalSuggestionStore = PersonalSuggestionSettings(context)
     val spacebarLogoStore = SpacebarLogoSettings(context)
+    val greetingStore = ToolbarGreetingSettings(context)
 }

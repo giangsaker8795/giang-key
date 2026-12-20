@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import app.funput.funput.ime.settings.AppearanceMode
 import app.funput.funput.ime.settings.KeyboardThemeSlot
 import app.funput.funput.keyboard.model.SpacebarLogo
+import app.funput.funput.keyboard.model.ToolbarGreetingConfig
 import app.funput.funput.theme.KeyboardThemeDescriptor
 import app.funput.funput.theme.KeyboardThemeId
 
@@ -35,4 +36,7 @@ internal class AppearanceScreenState(
     val onSpacebarLogoSelected: (SpacebarLogo) -> Unit = {},
     val spacebarCustomText: String = "",
     val onSpacebarCustomTextChanged: (String) -> Unit = {},
+    val greetingConfig: ToolbarGreetingConfig = ToolbarGreetingConfig.Default,
+    val onGreetingConfigChanged: (ToolbarGreetingConfig) -> Unit = {},
+    val onGreetingReset: () -> Unit = {},
 )

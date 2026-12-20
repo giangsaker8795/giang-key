@@ -14,6 +14,7 @@ import app.funput.funput.keyboard.model.KeyboardLanguage
 import app.funput.funput.keyboard.model.KeyboardLayoutMode
 import app.funput.funput.keyboard.model.ShiftState
 import app.funput.funput.keyboard.model.SpacebarLogo
+import app.funput.funput.keyboard.model.ToolbarGreetingConfig
 import app.funput.funput.keyboard.popover.rendering.AlternatePalettePopup
 import app.funput.funput.keyboard.surface.KeyboardSurfaceAccessibilityBinding
 import app.funput.funput.keyboard.surface.KeyboardSurfaceEventDispatcher
@@ -63,6 +64,7 @@ class KeyboardSurfaceView @JvmOverloads constructor(
         set(value) { render.voiceWave = value; geometry.voiceEngaged = value.engaged }
     var spacebarLogo: SpacebarLogo by render::spacebarLogo
     var spacebarCustomText: String by render::spacebarCustomText
+    var greetingConfig: ToolbarGreetingConfig by render::greetingConfig
     var placementKeyVisible: Boolean by geometry::placementKeyVisible
     var toolbarArrangement by geometry::arrangement
     var showsNumberRow: Boolean by layoutState::showsNumberRow

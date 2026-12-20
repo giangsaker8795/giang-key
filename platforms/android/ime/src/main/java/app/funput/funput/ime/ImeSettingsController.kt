@@ -15,6 +15,7 @@ import app.funput.funput.ime.settings.PersonalSuggestionSettings
 import app.funput.funput.ime.settings.SmartCompositionPreferences
 import app.funput.funput.ime.settings.SmartCompositionSettings
 import app.funput.funput.ime.settings.SpacebarLogoSettings
+import app.funput.funput.ime.settings.ToolbarGreetingSettings
 import app.funput.funput.ime.settings.ToneStyle
 import app.funput.funput.ime.settings.ToneStyleSettings
 import app.funput.funput.ime.settings.gestures.SmartGestureSettings
@@ -23,6 +24,7 @@ import app.funput.funput.keyboard.layout.KeyboardSizingProfile
 import app.funput.funput.keyboard.layout.toolbar.ToolbarArrangement
 import app.funput.funput.keyboard.model.KeyboardInputMethod
 import app.funput.funput.keyboard.model.SpacebarLogo
+import app.funput.funput.keyboard.model.ToolbarGreetingConfig
 import kotlinx.coroutines.CoroutineScope
 
 /** Keeps persisted IME settings synchronized with native and view state. */
@@ -54,6 +56,8 @@ internal class ImeSettingsController(
     var spacebarLogo = SpacebarLogoSettings.DefaultLogo
         private set
     var spacebarCustomText = SpacebarLogoSettings.DefaultCustomText
+        private set
+    var greetingConfig = ToolbarGreetingSettings.Default
         private set
     var toolbarArrangement = ToolbarArrangement.Default
         private set
@@ -96,6 +100,7 @@ internal class ImeSettingsController(
             settings.logo.collectIn(scope, ::applySpacebarLogo)
             settings.customText.collectIn(scope, ::applySpacebarCustomText)
         }
+        ToolbarGreetingSettings(context).config.collectIn(scope, ::applyGreetingConfig)
         ToolbarLayoutSettings(context).preferences.collectIn(scope) { prefs ->
             val next = prefs.toArrangement()
             if (next != toolbarArrangement) { toolbarArrangement = next; onViewSettingsChanged() }
@@ -169,6 +174,11 @@ internal class ImeSettingsController(
     private fun applySpacebarCustomText(value: String) {
         if (value == spacebarCustomText) return
         spacebarCustomText = value; onViewSettingsChanged()
+    }
+
+    private fun applyGreetingConfig(value: ToolbarGreetingConfig) {
+        if (value == greetingConfig) return
+        greetingConfig = value; onViewSettingsChanged()
     }
 
     private fun applySmartGestures(value: Boolean) {

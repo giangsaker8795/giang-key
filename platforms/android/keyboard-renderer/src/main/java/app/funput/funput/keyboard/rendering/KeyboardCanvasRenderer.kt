@@ -17,6 +17,7 @@ import app.funput.funput.keyboard.model.KeyboardEnterAction
 import app.funput.funput.keyboard.model.KeyboardLanguage
 import app.funput.funput.keyboard.model.ShiftState
 import app.funput.funput.keyboard.model.SpacebarLogo
+import app.funput.funput.keyboard.model.ToolbarGreetingConfig
 import app.funput.funput.theme.KeyboardKeySurfaceStyle
 import app.funput.funput.theme.KeyboardTheme
 import app.funput.funput.theme.KeyboardThemeBackgroundImage
@@ -61,6 +62,9 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
 
     /** True while the toolbar greeting is still crossfading with the suggestions. */
     val greetingNeedsFrame: Boolean get() = greetingRenderer.needsFrame
+    var greetingConfig: ToolbarGreetingConfig
+        get() = greetingRenderer.config
+        set(value) { greetingRenderer.config = value }
 
     fun resetVoiceWave() = voiceWave.reset()
 
@@ -131,7 +135,7 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
             // Idle greeting (Giang level 2): shown only while the middle of the
             // toolbar is free; it crossfades with the suggestions and follows
             // the menu slide and voice wave out of the row.
-            val greetingAlpha = greetingRenderer.advance(segments.isEmpty()) *
+            val greetingAlpha = greetingRenderer.advance(segments.isEmpty() && greetingRenderer.config.enabled) *
                 (1f - bar.menuReveal) * (1f - reveal)
             if (greetingAlpha > 0.01f) {
                 greetingRenderer.draw(canvas, bar.suggestionsBounds, greetingAlpha)

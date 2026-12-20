@@ -1,10 +1,13 @@
 package app.funput.funput.ui.appearance
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +21,7 @@ import app.funput.funput.R
 import app.funput.funput.ime.settings.AppearanceMode
 import app.funput.funput.ime.settings.KeyboardThemeSlot
 import app.funput.funput.keyboard.model.SpacebarLogo
+import app.funput.funput.keyboard.model.ToolbarGreetingConfig
 import app.funput.funput.theme.KeyboardThemeDescriptor
 import app.funput.funput.theme.KeyboardThemeOrigin
 import app.funput.funput.ui.appearance.gallery.ThemeCard
@@ -25,7 +29,10 @@ import app.funput.funput.ui.appearance.gallery.ThemeEmptyState
 import app.funput.funput.ui.kit.cards.FunputDivider
 import app.funput.funput.ui.kit.cards.FunputSection
 import app.funput.funput.ui.kit.cards.FunputSectionHeader
+import app.funput.funput.ui.kit.controls.FunputButton
+import app.funput.funput.ui.kit.controls.FunputButtonStyle
 import app.funput.funput.ui.kit.controls.FunputTextField
+import app.funput.funput.ui.kit.theme.FunputUi
 import app.funput.funput.ui.kit.icons.FunputIcons
 import app.funput.funput.ui.kit.rows.FunputRowDefaults
 import app.funput.funput.ui.kit.rows.SegmentedRow
@@ -43,6 +50,7 @@ internal fun LazyListScope.appearanceSections(
     item(key = "app") { AppModeSection(state) }
     item(key = "keyboard-mode") { KeyboardModeSection(state) }
     item(key = "spacebar-logo") { SpacebarLogoSection(state) }
+    item(key = "toolbar-greeting") { ToolbarGreetingSection(state) }
     themeSection(SystemThemesTag, R.string.theme_gallery_system_section, state.systemThemes, state, onThemeActions)
     themeSection(UserThemesTag, R.string.theme_gallery_user_section, state.userThemes, state, onThemeActions)
 }
@@ -146,6 +154,152 @@ private fun SpacebarLogoSection(state: AppearanceScreenState) {
                 placeholder = stringResource(R.string.appearance_spacebar_logo_custom_placeholder),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             )
+        }
+    }
+}
+
+
+/** Idle toolbar greeting: template variables {buoi}/{ten}, night sentence, live preview. */
+@Composable
+private fun ToolbarGreetingSection(state: AppearanceScreenState) {
+    val external = state.greetingConfig
+    var template by remember { mutableStateOf(external.template) }
+    var nightTemplate by remember { mutableStateOf(external.nightTemplate) }
+    var name by remember { mutableStateOf(external.name) }
+    var previous by remember { mutableStateOf(external) }
+    LaunchedEffect(external) {
+        if (external != previous) {
+            if (template == previous.template) template = external.template
+            if (nightTemplate == previous.nightTemplate) nightTemplate = external.nightTemplate
+            if (name == previous.name) name = external.name
+            previous = external
+        }
+    }
+    fun emit(
+        enabled: Boolean = external.enabled,
+        nextTemplate: String = template,
+        nextNight: String = nightTemplate,
+        nextName: String = name,
+        emoji: String = external.emoji,
+    ) = state.onGreetingConfigChanged(
+        ToolbarGreetingConfig(enabled, nextTemplate, nextNight, nextName, emoji),
+    )
+    fun appendVariable(current: String, variable: String): String =
+        ToolbarGreetingConfig.sanitize(
+            if (current.isBlank() || current.endsWith(" ")) current + variable
+            else "$current $variable",
+            ToolbarGreetingConfig.MaxTemplateLength,
+        )
+    val previewConfig = ToolbarGreetingConfig(
+        external.enabled, template, nightTemplate, name, external.emoji,
+    )
+    FunputSection(title = stringResource(R.string.appearance_section_greeting)) {
+        ToggleRow(
+            title = stringResource(R.string.appearance_greeting_enabled),
+            summary = stringResource(R.string.appearance_greeting_enabled_summary),
+            checked = external.enabled,
+            onCheckedChange = { emit(enabled = it) },
+        )
+        if (external.enabled) {
+            FunputDivider(startInset = FunputRowDefaults.IconDividerInset)
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                FunputTextField(
+                    value = template,
+                    onValueChange = { value ->
+                        template = ToolbarGreetingConfig.sanitize(
+                            value, ToolbarGreetingConfig.MaxTemplateLength,
+                        )
+                        emit(nextTemplate = template)
+                    },
+                    label = stringResource(R.string.appearance_greeting_template_label),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FunputButton(
+                        ToolbarGreetingConfig.PeriodVariable,
+                        onClick = {
+                            template = appendVariable(template, ToolbarGreetingConfig.PeriodVariable)
+                            emit(nextTemplate = template)
+                        },
+                        style = FunputButtonStyle.SECONDARY,
+                    )
+                    FunputButton(
+                        ToolbarGreetingConfig.NameVariable,
+                        onClick = {
+                            template = appendVariable(template, ToolbarGreetingConfig.NameVariable)
+                            emit(nextTemplate = template)
+                        },
+                        style = FunputButtonStyle.SECONDARY,
+                    )
+                }
+                FunputTextField(
+                    value = nightTemplate,
+                    onValueChange = { value ->
+                        nightTemplate = ToolbarGreetingConfig.sanitize(
+                            value, ToolbarGreetingConfig.MaxTemplateLength,
+                        )
+                        emit(nextNight = nightTemplate)
+                    },
+                    label = stringResource(R.string.appearance_greeting_night_label),
+                )
+                FunputButton(
+                    ToolbarGreetingConfig.NameVariable,
+                    onClick = {
+                        nightTemplate = appendVariable(
+                            nightTemplate, ToolbarGreetingConfig.NameVariable,
+                        )
+                        emit(nextNight = nightTemplate)
+                    },
+                    style = FunputButtonStyle.SECONDARY,
+                )
+                FunputTextField(
+                    value = name,
+                    onValueChange = { value ->
+                        name = ToolbarGreetingConfig.sanitize(
+                            value, ToolbarGreetingConfig.MaxNameLength,
+                        )
+                        emit(nextName = name)
+                    },
+                    label = stringResource(R.string.appearance_greeting_name_label),
+                )
+            }
+            SegmentedRow(
+                title = stringResource(R.string.appearance_greeting_emoji),
+                options = ToolbarGreetingConfig.EmojiOptions.map { emoji ->
+                    emoji.ifEmpty { stringResource(R.string.appearance_greeting_emoji_none) }
+                },
+                selectedIndex = ToolbarGreetingConfig.EmojiOptions
+                    .indexOf(external.emoji).coerceAtLeast(0),
+                onSelect = { emit(emoji = ToolbarGreetingConfig.EmojiOptions[it]) },
+            )
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                BasicText(
+                    stringResource(R.string.appearance_greeting_preview),
+                    style = FunputUi.typography.label
+                        .copy(color = FunputUi.colors.secondaryLabel),
+                )
+                previewConfig.previews().forEach { (range, text) ->
+                    BasicText(
+                        "$range · $text ${external.emoji}".trim(),
+                        style = FunputUi.typography.body.copy(color = FunputUi.colors.label),
+                    )
+                }
+                FunputButton(
+                    stringResource(R.string.appearance_greeting_reset),
+                    onClick = {
+                        template = ToolbarGreetingConfig.DefaultTemplate
+                        nightTemplate = ToolbarGreetingConfig.DefaultNightTemplate
+                        name = ToolbarGreetingConfig.DefaultName
+                        state.onGreetingReset()
+                    },
+                    style = FunputButtonStyle.SECONDARY,
+                )
+            }
         }
     }
 }

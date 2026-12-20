@@ -14,6 +14,7 @@ import app.funput.funput.keyboard.model.KeyboardLanguage
 import app.funput.funput.keyboard.model.KeyboardLayoutMode
 import app.funput.funput.keyboard.model.ShiftState
 import app.funput.funput.keyboard.model.SpacebarLogo
+import app.funput.funput.keyboard.model.ToolbarGreetingConfig
 import app.funput.funput.keyboard.placement.KeyboardPlacementPreferences
 import app.funput.funput.keyboard.suggestion.SuggestionChip
 import app.funput.funput.keyboard.ui.clipboard.KeyboardClipboardEntry
@@ -84,6 +85,7 @@ class FunputKeyboardView @JvmOverloads constructor(
     var showsNumberRow: Boolean by keyboardSurface::showsNumberRow
     var spacebarLogo: SpacebarLogo by keyboardSurface::spacebarLogo
     var spacebarCustomText: String by keyboardSurface::spacebarCustomText
+    var greetingConfig: ToolbarGreetingConfig by keyboardSurface::greetingConfig
     var suggestionBarEnabled: Boolean
         get() = keyboardSurface.suggestionBarEnabled
         set(value) {

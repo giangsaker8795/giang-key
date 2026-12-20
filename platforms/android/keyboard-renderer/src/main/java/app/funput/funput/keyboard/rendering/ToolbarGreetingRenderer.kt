@@ -2,12 +2,15 @@ package app.funput.funput.keyboard.rendering
 
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.SystemClock
 import android.text.TextPaint
 import androidx.core.graphics.withSave
 import app.funput.funput.keyboard.layout.KeyBounds
+import app.funput.funput.keyboard.model.ToolbarGreetingConfig
 import app.funput.funput.theme.KeyboardTheme
 import app.funput.funput.theme.LocalKeyboardThemeCatalog
 import java.util.Calendar
@@ -23,7 +26,7 @@ import kotlin.math.min
  */
 internal class ToolbarGreetingRenderer(private val metrics: RenderMetrics) {
     private val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create("cursive", Typeface.NORMAL)
+        typeface = Typeface.create("cursive", Typeface.BOLD)
         textAlign = Paint.Align.LEFT
     }
     private val emojiPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -35,6 +38,8 @@ internal class ToolbarGreetingRenderer(private val metrics: RenderMetrics) {
     }
     private val fontMetrics = Paint.FontMetrics()
     private var theme: KeyboardTheme = LocalKeyboardThemeCatalog.defaultTheme.theme
+    var config: ToolbarGreetingConfig = ToolbarGreetingConfig.Default
+        set(value) { field = value.sanitized() }
 
     /** Crossfade position: 1 while idle, 0 while suggestions own the row. */
     var alpha = 0f
@@ -79,11 +84,11 @@ internal class ToolbarGreetingRenderer(private val metrics: RenderMetrics) {
         // are stretched vertically by 48% around the baseline.
         val baseSize = min(metrics.sp(BaseTextSizeSp), bounds.height * MaxBaseHeightRatio)
         val minSize = min(metrics.sp(MinTextSizeSp), baseSize)
-        var text = ToolbarGreeting.full(hour)
+        var text = config.render(hour)
         var size = fittedSize(text, baseSize, available)
         if (size < minSize) {
             // Narrow screen / one-handed: shorten first, then shrink.
-            text = ToolbarGreeting.compact(hour)
+            text = config.compact(hour)
             size = fittedSize(text, baseSize, available)
         }
         size = size.coerceAtLeast(minSize * AbsoluteMinRatio)
@@ -92,8 +97,9 @@ internal class ToolbarGreetingRenderer(private val metrics: RenderMetrics) {
         emojiPaint.textSize = size * EmojiSizeRatio
         val gap = metrics.dp(EmojiGapDp)
         val textWidth = textPaint.measureText(text)
-        val emojiWidth = emojiPaint.measureText(ToolbarGreeting.Emoji)
-        val totalWidth = textWidth + gap + emojiWidth
+        val emoji = config.emoji
+        val emojiWidth = if (emoji.isEmpty()) 0f else emojiPaint.measureText(emoji)
+        val totalWidth = textWidth + if (emoji.isEmpty()) 0f else gap + emojiWidth
         val startX = bounds.centerX - totalWidth / 2f
 
         val color = greetingColor()
@@ -105,28 +111,49 @@ internal class ToolbarGreetingRenderer(private val metrics: RenderMetrics) {
         textPaint.getFontMetrics(fontMetrics)
         val baseline = bounds.centerY -
             (fontMetrics.ascent + fontMetrics.descent) * HeightStretch / 2f
+        // Standout level 2: a soft halo in the theme accent, never a neon glow.
+        textPaint.setShadowLayer(metrics.dp(3f), 0f, 0f,
+            Color.argb((paintAlpha * 0.55f).toInt(), Color.red(theme.accentColor),
+                Color.green(theme.accentColor), Color.blue(theme.accentColor)))
         canvas.withSave {
             scale(1f, HeightStretch, startX, baseline)
             drawText(text, startX, baseline, textPaint)
         }
+        textPaint.clearShadowLayer()
         // The emoji keeps its own proportions; only the handwriting stretches.
-        emojiPaint.getFontMetrics(fontMetrics)
-        val emojiBaseline = bounds.centerY - (fontMetrics.ascent + fontMetrics.descent) / 2f
-        canvas.drawText(ToolbarGreeting.Emoji, startX + textWidth + gap, emojiBaseline, emojiPaint)
+        if (emoji.isNotEmpty()) {
+            emojiPaint.getFontMetrics(fontMetrics)
+            val emojiBaseline = bounds.centerY - (fontMetrics.ascent + fontMetrics.descent) / 2f
+            val emojiX = startX + textWidth + gap
+            // Gentle ring around the emoji, part of standout level 2.
+            underlinePaint.shader = null
+            underlinePaint.color = theme.accentColor
+            underlinePaint.alpha = (alpha.coerceIn(0f, 1f) * 0.35f * 255).toInt()
+            underlinePaint.strokeWidth = metrics.dp(1f)
+            canvas.drawCircle(emojiX + emojiWidth / 2f, bounds.centerY,
+                emojiWidth * 0.62f, underlinePaint)
+            canvas.drawText(emoji, emojiX, emojiBaseline, emojiPaint)
+        }
 
-        underlinePaint.color = color
         underlinePaint.alpha = (alpha.coerceIn(0f, 1f) * UnderlineAlpha * 255).toInt()
         underlinePaint.strokeWidth = metrics.dp(UnderlineWidthDp)
         val underlineY = min(bounds.bottom - metrics.dp(2f), baseline + metrics.dp(3.5f))
+        underlinePaint.shader = LinearGradient(
+            startX, underlineY, startX + textWidth, underlineY,
+            intArrayOf(Color.TRANSPARENT, color, theme.accentColor, Color.TRANSPARENT),
+            floatArrayOf(0f, 0.25f, 0.75f, 1f), Shader.TileMode.CLAMP,
+        )
         canvas.drawLine(startX + metrics.dp(2f), underlineY, startX + textWidth - metrics.dp(2f), underlineY, underlinePaint)
+        underlinePaint.shader = null
     }
 
     /** Largest size at or below [baseSize] whose text plus emoji fits [available]. */
     private fun fittedSize(text: String, baseSize: Float, available: Float): Float {
         textPaint.textSize = baseSize
         emojiPaint.textSize = baseSize * EmojiSizeRatio
-        val width = textPaint.measureText(text) + metrics.dp(EmojiGapDp) +
-            emojiPaint.measureText(ToolbarGreeting.Emoji)
+        val width = textPaint.measureText(text) +
+            if (config.emoji.isEmpty()) 0f else metrics.dp(EmojiGapDp) +
+                emojiPaint.measureText(config.emoji)
         if (width <= available || width <= 0f) return baseSize
         return baseSize * available / width
     }
@@ -166,9 +193,9 @@ internal class ToolbarGreetingRenderer(private val metrics: RenderMetrics) {
         const val EmojiSizeRatio = 0.92f
         const val EmojiGapDp = 5f
         const val HorizontalInsetDp = 6f
-        const val GreetingAlpha = 0.88f
-        const val UnderlineAlpha = 0.38f
-        const val UnderlineWidthDp = 0.8f
+        const val GreetingAlpha = 0.97f
+        const val UnderlineAlpha = 0.62f
+        const val UnderlineWidthDp = 1.1f
         val Cream: Int = Color.rgb(0xF3, 0xE5, 0xC3)
         val DeepCream: Int = Color.rgb(0x7A, 0x5A, 0x2E)
     }

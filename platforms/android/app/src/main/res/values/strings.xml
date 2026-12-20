@@ -266,6 +266,16 @@
     <string name="appearance_spacebar_logo_custom">Tự nhập</string>
     <string name="appearance_spacebar_logo_custom_label">Chữ trên phím cách (tối đa 24 ký tự)</string>
     <string name="appearance_spacebar_logo_custom_placeholder">Ví dụ: Giang.Pro.VN</string>
+    <string name="appearance_section_greeting">Lời chào thanh công cụ</string>
+    <string name="appearance_greeting_enabled">Hiện lời chào khi rảnh</string>
+    <string name="appearance_greeting_enabled_summary">Nhường chỗ khi có gợi ý, menu hoặc mic</string>
+    <string name="appearance_greeting_template_label">Nội dung theo buổi</string>
+    <string name="appearance_greeting_night_label">Nội dung sau 22:00</string>
+    <string name="appearance_greeting_name_label">Tên / cách xưng hô cho {ten}</string>
+    <string name="appearance_greeting_emoji">Emoji cuối câu</string>
+    <string name="appearance_greeting_emoji_none">Không</string>
+    <string name="appearance_greeting_preview">Xem trước</string>
+    <string name="appearance_greeting_reset">Khôi phục mặc định</string>
     <string name="nav_news">Tin tức</string>
     <string name="nav_me">Tôi</string>
     <string name="about_version">Phiên bản %1$s</string>
