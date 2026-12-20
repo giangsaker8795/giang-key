@@ -39,6 +39,7 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
     private val keyRenderer = KeyRenderer(metrics)
     private val keyPopupRenderer = KeyPopupRenderer(metrics)
     private val suggestionBarRenderer = SuggestionBarRenderer(metrics)
+    private val greetingRenderer = ToolbarGreetingRenderer(metrics)
     private val backgroundImageRenderer = KeyboardBackgroundImageRenderer()
     private val liquidGlassBackdrop = LiquidGlassBackdropPainter()
     private val voiceWave = VoiceWaveRenderer(metrics)
@@ -58,12 +59,18 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
     /** True while the voice wave is engaged or still retracting into the microphone. */
     val voiceWaveNeedsFrame: Boolean get() = voiceWave.needsFrame
 
+    /** True while the toolbar greeting is still crossfading with the suggestions. */
+    val greetingNeedsFrame: Boolean get() = greetingRenderer.needsFrame
+
     fun resetVoiceWave() = voiceWave.reset()
+
+    fun resetGreeting() = greetingRenderer.reset()
 
     fun updateTheme(theme: KeyboardTheme, width: Int, height: Int) {
         this.theme = theme
         keyRenderer.updateTheme(theme, width, height)
         suggestionBarRenderer.updateTheme(theme)
+        greetingRenderer.updateTheme(theme)
         keyPopupRenderer.updateTheme(theme)
         voiceWave.updateTheme(theme)
         liquidGlassBackdrop.updateTheme(theme, width, height)
@@ -111,17 +118,36 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
         liquidGlassBackdrop.draw(canvas, width, height)
         backgroundImageRenderer.draw(canvas, backgroundBitmap, backgroundImage, width, height)
         val interaction = pressedKeys as? KeyboardSurfaceInteraction
+        if (keyboard.suggestionBar == null) greetingRenderer.advance(idle = false)
         keyboard.suggestionBar?.let { bar ->
             drawToolbarBand(canvas, width, bar.bounds)
-            if (bar.suggestionsEnabled && reveal < 1f) {
-                // A long press swaps the candidates for the word's actions until it closes.
-                val segments = interaction?.suggestionActionSegments(keyboard)?.takeIf { it.isNotEmpty() }
+            // A long press swaps the candidates for the word's actions until it closes.
+            val segments = if (bar.suggestionsEnabled) {
+                interaction?.suggestionActionSegments(keyboard)?.takeIf { it.isNotEmpty() }
                     ?: SuggestionBand.chips(suggestions, bar.suggestionsBounds)
-                // Suggestions yield the toolbar row to the voice wave as it slides out.
-                drawFaded(canvas, reveal, bar.suggestionsBounds.let {
-                    fadedBounds.apply { set(it.left, it.top, it.right, it.bottom) }
-                }) {
-                    suggestionBarRenderer.draw(canvas, bar.suggestionsBounds, segments, pressedKeys)
+            } else {
+                emptyList()
+            }
+            // Idle greeting (Giang level 2): shown only while the middle of the
+            // toolbar is free; it crossfades with the suggestions and follows
+            // the menu slide and voice wave out of the row.
+            val greetingAlpha = greetingRenderer.advance(segments.isEmpty()) *
+                (1f - bar.menuReveal) * (1f - reveal)
+            if (greetingAlpha > 0.01f) {
+                greetingRenderer.draw(canvas, bar.suggestionsBounds, greetingAlpha)
+            }
+            if (segments.isNotEmpty() && reveal < 1f) {
+                // Suggestions yield the toolbar row to the voice wave as it slides out,
+                // and fade in as the greeting fades out.
+                val suggestionAlpha = (1f - greetingRenderer.alpha) * (1f - reveal)
+                if (suggestionAlpha > 0.01f) {
+                    fadedBounds.set(
+                        bar.suggestionsBounds.left, bar.suggestionsBounds.top,
+                        bar.suggestionsBounds.right, bar.suggestionsBounds.bottom,
+                    )
+                    drawAlpha(canvas, suggestionAlpha, fadedBounds) {
+                        suggestionBarRenderer.draw(canvas, bar.suggestionsBounds, segments, pressedKeys)
+                    }
                 }
             }
         }
@@ -179,6 +205,7 @@ internal class KeyboardCanvasRenderer(resources: Resources) {
     }
 
     private inline fun drawAlpha(canvas: Canvas, alpha: Float, bounds: RectF, block: () -> Unit) {
+        if (alpha >= 0.999f) { block(); return }
         val layer = canvas.saveLayerAlpha(bounds, (alpha.coerceIn(0f, 1f) * 255).toInt())
         block()
         canvas.restoreToCount(layer)

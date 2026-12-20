@@ -142,8 +142,9 @@ class KeyboardSurfaceView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         resolvedKeyboard?.let { render.draw(canvas, it, interaction, shiftState, language, editorMode) }
-        // Keep frames coming while the voice wave slides out, listens, or retracts.
-        if (render.voiceWaveNeedsFrame) postInvalidateOnAnimation()
+        // Keep frames coming while the voice wave slides out, listens, or retracts,
+        // and while the idle greeting crossfades with the suggestions.
+        if (render.voiceWaveNeedsFrame || render.greetingNeedsFrame) postInvalidateOnAnimation()
     }
     override fun onTouchEvent(event: MotionEvent): Boolean =
         events.dispatchTouch(event, ::performClick)

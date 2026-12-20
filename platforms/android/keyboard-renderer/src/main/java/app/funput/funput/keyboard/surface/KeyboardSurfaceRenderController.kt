@@ -60,6 +60,7 @@ internal class KeyboardSurfaceRenderController(
         get() = renderer.voiceWaveState
         set(value) { renderer.voiceWaveState = value; invalidate() }
     val voiceWaveNeedsFrame: Boolean get() = renderer.voiceWaveNeedsFrame
+    val greetingNeedsFrame: Boolean get() = renderer.greetingNeedsFrame
 
     /** Spacebar logo from Settings; a change only repaints, the layout is untouched. */
     var spacebarLogo: SpacebarLogo
@@ -116,6 +117,7 @@ internal class KeyboardSurfaceRenderController(
 
     fun clear() {
         renderer.resetVoiceWave()
+        renderer.resetGreeting()
         background.clear()
     }
 }
