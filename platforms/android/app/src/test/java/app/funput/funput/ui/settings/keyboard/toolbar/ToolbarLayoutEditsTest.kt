@@ -34,6 +34,20 @@ class ToolbarLayoutEditsTest {
     }
 
     @Test
+    fun `hide show and reset toolbar keys`() {
+        val hidden = ToolbarLayoutEdits.hide(prefs, ToolbarSlot.CLIPBOARD)
+        assertEquals(setOf(ToolbarSlot.CLIPBOARD), hidden.hidden)
+        assertEquals(listOf(ToolbarSlot.EMOJI), hidden.trailing)
+        val shown = ToolbarLayoutEdits.show(hidden, ToolbarSlot.CLIPBOARD)
+        assertEquals(emptySet<ToolbarSlot>(), shown.hidden)
+        assertEquals(listOf(ToolbarSlot.EMOJI, ToolbarSlot.CLIPBOARD), shown.trailing)
+        assertEquals(
+            app.funput.funput.ime.settings.layout.ToolbarLayoutPreferences.Default,
+            ToolbarLayoutEdits.reset(),
+        )
+    }
+
+    @Test
     fun `boundary moves are no-ops`() {
         assertEquals(prefs, ToolbarLayoutEdits.moveUp(prefs, ToolbarSide.LEADING, 0))
         assertEquals(prefs, ToolbarLayoutEdits.moveDown(prefs, ToolbarSide.TRAILING, 1))

@@ -18,6 +18,9 @@ internal class ToolbarLayoutSectionState(
     val onMoveUp: (ToolbarSide, Int) -> Unit,
     val onMoveDown: (ToolbarSide, Int) -> Unit,
     val onMoveToOtherSide: (ToolbarSide, Int) -> Unit,
+    val onHide: (app.funput.funput.keyboard.layout.toolbar.ToolbarSlot) -> Unit = {},
+    val onShow: (app.funput.funput.keyboard.layout.toolbar.ToolbarSlot) -> Unit = {},
+    val onReset: () -> Unit = {},
 ) {
     companion object {
         val Inert = ToolbarLayoutSectionState(
@@ -46,5 +49,8 @@ internal fun rememberToolbarLayoutSectionState(): ToolbarLayoutSectionState {
         onMoveToOtherSide = { side, index ->
             write { ToolbarLayoutEdits.moveToOtherSide(it, side, index) }
         },
+        onHide = { slot -> write { ToolbarLayoutEdits.hide(it, slot) } },
+        onShow = { slot -> write { ToolbarLayoutEdits.show(it, slot) } },
+        onReset = { write { ToolbarLayoutEdits.reset() } },
     )
 }

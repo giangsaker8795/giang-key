@@ -42,6 +42,33 @@ internal fun ToolbarLayoutSection(state: ToolbarLayoutSectionState) {
         divider()
         SideHeader(R.string.settings_toolbar_side_trailing)
         SideSlots(state, ToolbarSide.TRAILING, divider)
+        if (state.preferences.hidden.isNotEmpty()) {
+            divider()
+            SideHeader(R.string.settings_toolbar_hidden_side)
+            state.preferences.hidden.forEach { slot ->
+                FunputRow(
+                    title = stringResource(ToolbarSlotLabels.title(slot)),
+                    icon = ToolbarSlotLabels.icon(slot),
+                    tint = FunputTint.BLUE,
+                    accessory = {
+                        TextAction(stringResource(R.string.settings_toolbar_show), true) {
+                            state.onShow(slot)
+                        }
+                    },
+                )
+            }
+        }
+        divider()
+        FunputRow(
+            title = stringResource(R.string.settings_toolbar_reset),
+            icon = ToolbarSlotLabels.icon(ToolbarSlot.EDIT),
+            tint = FunputTint.BLUE,
+            accessory = {
+                TextAction(stringResource(R.string.settings_toolbar_reset), true) {
+                    state.onReset()
+                }
+            },
+        )
     }
 }
 
@@ -73,6 +100,7 @@ private fun SideSlots(
             onMoveUp = { state.onMoveUp(side, index) },
             onMoveDown = { state.onMoveDown(side, index) },
             onMoveToOtherSide = { state.onMoveToOtherSide(side, index) },
+            onHide = { state.onHide(slot) },
             moveOtherLabel = stringResource(
                 if (side == ToolbarSide.LEADING) R.string.keyboard_side_right
                 else R.string.keyboard_side_left,
@@ -89,6 +117,7 @@ private fun ToolbarSlotRow(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
     onMoveToOtherSide: () -> Unit,
+    onHide: () -> Unit,
     moveOtherLabel: String,
 ) {
     FunputRow(
@@ -100,6 +129,7 @@ private fun ToolbarSlotRow(
                 TextAction(stringResource(R.string.settings_toolbar_move_up), canMoveUp, onMoveUp)
                 TextAction(stringResource(R.string.settings_toolbar_move_down), canMoveDown, onMoveDown)
                 TextAction(moveOtherLabel, true, onMoveToOtherSide)
+                TextAction(stringResource(R.string.settings_toolbar_hide), true, onHide)
             }
         },
     )

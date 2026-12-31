@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.map
 data class ToolbarLayoutPreferences(
     val leading: List<ToolbarSlot>,
     val trailing: List<ToolbarSlot>,
+    /** Keys Giảng hid in Settings (rc77); hidden keys stay off the bar. */
+    val hidden: Set<ToolbarSlot> = emptySet(),
 ) {
     fun toArrangement(): ToolbarArrangement = ToolbarArrangement(leading, trailing)
 
@@ -35,7 +37,7 @@ class ToolbarLayoutSettings(context: Context) {
 
     val preferences: Flow<ToolbarLayoutPreferences> = dataStore.data
         .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
-        .map { values -> ToolbarLayoutSettingCodec.decode(values[LeadingKey], values[TrailingKey]) }
+        .map { values -> ToolbarLayoutSettingCodec.decode(values[LeadingKey], values[TrailingKey], values[HiddenKey]) }
         .distinctUntilChanged()
 
     suspend fun setPreferences(value: ToolbarLayoutPreferences) {
@@ -45,7 +47,7 @@ class ToolbarLayoutSettings(context: Context) {
     /** Read-modify-write inside one DataStore transaction so rapid edits do not clobber each other. */
     suspend fun updatePreferences(transform: (ToolbarLayoutPreferences) -> ToolbarLayoutPreferences) {
         dataStore.edit { values ->
-            val current = ToolbarLayoutSettingCodec.decode(values[LeadingKey], values[TrailingKey])
+            val current = ToolbarLayoutSettingCodec.decode(values[LeadingKey], values[TrailingKey], values[HiddenKey])
             write(values, transform(current))
         }
     }
@@ -53,22 +55,25 @@ class ToolbarLayoutSettings(context: Context) {
     private fun write(values: MutablePreferences, value: ToolbarLayoutPreferences) {
         values[LeadingKey] = ToolbarLayoutSettingCodec.encode(value.leading)
         values[TrailingKey] = ToolbarLayoutSettingCodec.encode(value.trailing)
+        values[HiddenKey] = ToolbarLayoutSettingCodec.encode(value.hidden.toList())
     }
 
     private companion object {
         // v2 stores both sides left-to-right; older RTL trailing keys are ignored.
         val LeadingKey = stringPreferencesKey("toolbar_layout_leading_v2")
         val TrailingKey = stringPreferencesKey("toolbar_layout_trailing_v2")
+        val HiddenKey = stringPreferencesKey("toolbar_layout_hidden_v1")
     }
 }
 
 internal object ToolbarLayoutSettingCodec {
-    fun decode(leading: String?, trailing: String?): ToolbarLayoutPreferences {
+    fun decode(leading: String?, trailing: String?, hidden: String? = null): ToolbarLayoutPreferences {
         val parsedLeading = parse(leading) ?: return ToolbarLayoutPreferences.Default
         val parsedTrailing = parse(trailing) ?: return ToolbarLayoutPreferences.Default
+        val hiddenSlots = parse(hidden).orEmpty().toSet()
         val arrangement = ToolbarArrangement(parsedLeading, parsedTrailing)
-            .normalize(ToolbarSlot.entries.toSet())
-        return ToolbarLayoutPreferences(arrangement.leading, arrangement.trailing)
+            .normalize(ToolbarSlot.entries.toSet() - hiddenSlots)
+        return ToolbarLayoutPreferences(arrangement.leading, arrangement.trailing, hiddenSlots)
     }
 
     fun encode(slots: List<ToolbarSlot>): String = slots.joinToString(",") { it.name }

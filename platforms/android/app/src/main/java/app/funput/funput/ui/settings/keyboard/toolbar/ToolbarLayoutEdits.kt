@@ -30,10 +30,34 @@ internal object ToolbarLayoutEdits {
         val slot = from.removeAt(index)
         val to = preferences.slots(side.other).toMutableList().also { it += slot }
         return when (side) {
-            ToolbarSide.LEADING -> ToolbarLayoutPreferences(from, to)
-            ToolbarSide.TRAILING -> ToolbarLayoutPreferences(to, from)
+            ToolbarSide.LEADING -> preferences.copy(leading = from, trailing = to)
+            ToolbarSide.TRAILING -> preferences.copy(leading = to, trailing = from)
         }
     }
+
+    /** Hides a key from the toolbar (rc77); at least 1 key always stays. */
+    fun hide(preferences: ToolbarLayoutPreferences, slot: ToolbarSlot): ToolbarLayoutPreferences {
+        val visible = preferences.leading.size + preferences.trailing.size
+        if (visible <= 1 || slot in preferences.hidden) return preferences
+        return preferences.copy(
+            leading = preferences.leading - slot,
+            trailing = preferences.trailing - slot,
+            hidden = preferences.hidden + slot,
+        )
+    }
+
+    /** Shows a hidden key again on its default side (rc77). */
+    fun show(preferences: ToolbarLayoutPreferences, slot: ToolbarSlot): ToolbarLayoutPreferences {
+        if (slot !in preferences.hidden) return preferences
+        val onLeading = slot in app.funput.funput.keyboard.layout.toolbar.ToolbarArrangement.Default.leading
+        return preferences.copy(
+            leading = if (onLeading) preferences.leading + slot else preferences.leading,
+            trailing = if (onLeading) preferences.trailing else preferences.trailing + slot,
+            hidden = preferences.hidden - slot,
+        )
+    }
+
+    fun reset(): ToolbarLayoutPreferences = ToolbarLayoutPreferences.Default
 
     private fun ToolbarLayoutPreferences.slots(side: ToolbarSide) = when (side) {
         ToolbarSide.LEADING -> leading
