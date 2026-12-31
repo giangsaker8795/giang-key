@@ -43,12 +43,11 @@ esac
 # identical optimization, symbol table left in for AGP to extract. The profile
 # name is also the target subdirectory, which is why the output path below reads
 # it separately from the profile Gradle asked for.
-cargo_args=(build --locked -p funput-jni --target "$target")
-out_profile="debug"
-if [[ "$profile" == "release" ]]; then
-    cargo_args+=(--profile android)
-    out_profile="android"
-fi
+# Giang Key rc76 (2026-12-31): native code must ALWAYS be optimized, even in
+# the debug APK Giảng tests on his phone. A dev-profile TinyASR is ~40x slower
+# than realtime (measured 44.7 s for 29.4 s of audio) and dictation fails.
+cargo_args=(build --locked -p funput-jni --target "$target" --profile android)
+out_profile="android"
 
 cd "$workspace_dir"
 cargo "${cargo_args[@]}"

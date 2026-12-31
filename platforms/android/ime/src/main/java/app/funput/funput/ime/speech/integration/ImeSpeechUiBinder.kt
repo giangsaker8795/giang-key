@@ -43,7 +43,17 @@ internal class ImeSpeechUiBinder(private val port: SpeechUiPort) {
             SpeechPhase.IDLE -> dismiss()
             SpeechPhase.ERROR -> {
                 val setup = state.backendErrorCode in listOf(9, 12, 13)
-                error(if (state.backendErrorCode == 9) SpeechNotice.PERMISSION else notice(state.error), setup)
+                val n = if (state.backendErrorCode == 9) SpeechNotice.PERMISSION else notice(state.error)
+                // rc76: show the backend stage code so a phone screenshot
+                // identifies the failing stage (1001 load, 1002 session,
+                // 1003 audio, 1004 exception).
+                if (n == SpeechNotice.BACKEND && state.backendErrorCode != 0 && engaged) {
+                    port.present(SpeechPanelState(SpeechPanelStage.ERROR, language,
+                        message = port.message(n) + " (mã " + state.backendErrorCode + ")",
+                        canRetry = true, canOpenSetup = setup))
+                } else {
+                    error(n, setup)
+                }
             }
             else -> port.present(SpeechPanelState(stage = when (state.phase) {
                 SpeechPhase.PREPARING -> SpeechPanelStage.PREPARING
