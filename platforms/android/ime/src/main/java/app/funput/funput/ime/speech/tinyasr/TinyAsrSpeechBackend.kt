@@ -17,7 +17,6 @@ import app.funput.funput.ime.speech.model.SpeechRecording
 import app.funput.funput.ime.speech.platform.PlatformSpeechBackend
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.zip.GZIPInputStream
 import kotlin.math.sqrt
 
 /**
@@ -164,8 +163,8 @@ internal object TinyAsrModels {
         if (loaded) return true
         return runCatching {
             val dir = File(context.filesDir, "tinyasr").apply { mkdirs() }
-            val asr = extract(context, "tinyasr/vi.tzf.gz", File(dir, "vi.tzf"))
-            val vad = extract(context, "tinyasr/silero_vad.onnx.gz", File(dir, "silero_vad.onnx"))
+            val asr = extract(context, "tinyasr/vi.tzf", File(dir, "vi.tzf"))
+            val vad = extract(context, "tinyasr/silero_vad.onnx", File(dir, "silero_vad.onnx"))
             loaded = TinyAsrNative.nativeLoad(asr.absolutePath, vad.absolutePath)
             loaded
         }.getOrDefault(false)
@@ -174,10 +173,11 @@ internal object TinyAsrModels {
     private fun extract(context: Context, asset: String, target: File): File {
         if (target.length() > 0) return target
         val tmp = File(target.parentFile, target.name + ".tmp")
+        // Raw asset (not .gz): AAPT would silently decompress and rename
+        // .gz assets, breaking the lookup. APK zip compression keeps the
+        // download size about the same.
         context.assets.open(asset).use { input ->
-            GZIPInputStream(input).use { gzip ->
-                tmp.outputStream().use { output -> gzip.copyTo(output) }
-            }
+            tmp.outputStream().use { output -> input.copyTo(output) }
         }
         check(tmp.renameTo(target)) { "cannot move $asset into place" }
         return target
