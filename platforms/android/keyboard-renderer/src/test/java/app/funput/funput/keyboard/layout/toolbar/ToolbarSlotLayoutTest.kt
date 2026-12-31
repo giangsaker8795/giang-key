@@ -174,6 +174,34 @@ class ToolbarSlotLayoutTest {
         assertTrue(bar.clipboardKey != null)
     }
 
+
+    @Test
+    fun `settings arrangement is honoured hidden placement stays hidden rc78`() {
+        // Giảng 2026-12-31: left Micro + Edit, right Clipboard + Emoji,
+        // placement hidden. rc77 still showed placement and hid edit in menu.
+        val arrangement = ToolbarArrangement(
+            leading = listOf(ToolbarSlot.MICROPHONE, ToolbarSlot.EDIT),
+            trailing = listOf(ToolbarSlot.CLIPBOARD, ToolbarSlot.EMOJI),
+        )
+        val closed = resolve(arrangement)
+        assertNull(closed.placementKey)
+        assertTrue(requireNotNull(closed.microphoneKey).bounds.right <= requireNotNull(closed.editKey).bounds.left)
+        assertNull(closed.clipboardKey)
+        assertNull(closed.emojiKey)
+        val open = resolve(arrangement, menuReveal = 1f)
+        assertNull(open.placementKey)
+        assertTrue(requireNotNull(open.clipboardKey).bounds.right <= requireNotNull(open.emojiKey).bounds.left)
+        assertTrue(requireNotNull(open.emojiKey).bounds.right <= requireNotNull(open.menuKey).bounds.left)
+    }
+
+    @Test
+    fun `no trailing tools means no menu key rc78`() {
+        val bar = resolve(ToolbarArrangement(listOf(ToolbarSlot.MICROPHONE), emptyList()))
+        assertNull(bar.menuKey)
+        assertNull(bar.placementKey)
+        assertNull(bar.editKey)
+    }
+
     private fun resolve(
         arrangement: ToolbarArrangement,
         width: Float = 360f,

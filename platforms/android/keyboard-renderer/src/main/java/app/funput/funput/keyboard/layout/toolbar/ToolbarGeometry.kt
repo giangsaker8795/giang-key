@@ -64,23 +64,25 @@ internal object ToolbarGeometry {
         // key, which turns into the collapse (✕) key in the same slot.
         val reveal = menuReveal.coerceIn(0f, 1f)
         val available = availableSlots(bar, showClipboard, showPlacement, microphone.visible, showEdit)
-        val ordered = arrangement.normalize(available)
-        // Mic/placement keep the left side in arrangement order even if the user had
-        // moved them right before the menu existed; nothing silently disappears.
-        val leadingSlots = (ordered.leading + ordered.trailing)
-            .filter { it == ToolbarSlot.MICROPHONE || it == ToolbarSlot.PLACEMENT }
-        val toolSlots = (ordered.leading + ordered.trailing)
-            .filter { it == ToolbarSlot.EDIT || it == ToolbarSlot.CLIPBOARD || it == ToolbarSlot.EMOJI }
+        // rc78: honour Settings exactly. Slots absent from the arrangement are
+        // hidden by the user and must NOT be restored by normalize(); leading
+        // slots render visibly on the left in order, trailing slots live in the
+        // menu in order. (rc77 bug: hidden placement reappeared and side/order
+        // edits had no visible effect.)
+        val leadingSlots = arrangement.leading.filter { it in available }.distinct()
+        val toolSlots = arrangement.trailing.filter { it in available && it !in leadingSlots }.distinct()
         val leftEdge = spec.horizontalPadding
         val rightEdge = width - spec.horizontalPadding
-        val menuBounds = KeyBounds(rightEdge - cell, top, rightEdge, bottom)
+        val hasMenu = toolSlots.isNotEmpty()
+        val menuBounds = if (hasMenu) KeyBounds(rightEdge - cell, top, rightEdge, bottom)
+            else KeyBounds(rightEdge, top, rightEdge, bottom)
         require(menuBounds.left >= leftEdge) { TooNarrow }
         // Tools yield from the left of the group when the row cannot hold everything:
         // placement first, then edit, then clipboard; emoji and the menu never yield.
-        var showPlacementKey = ToolbarSlot.PLACEMENT in leadingSlots
+        var showPlacementKey = true
         var tools = toolSlots
         fun groupWidth() = (tools.size + 1) * cell + tools.size * spec.horizontalGap
-        fun leadingWidth() = leadingSlots.count { it == ToolbarSlot.MICROPHONE || showPlacementKey }
+        fun leadingWidth() = leadingSlots.count { it != ToolbarSlot.PLACEMENT || showPlacementKey }
             .let { if (it == 0) 0f else it * cell + (it - 1) * spec.horizontalGap }
         if (reveal > 0f) {
             if (leftEdge + leadingWidth() + spec.horizontalGap + groupWidth() > rightEdge && showPlacementKey) {
@@ -140,7 +142,7 @@ internal object ToolbarGeometry {
             microphoneKey = placed[ToolbarSlot.MICROPHONE]?.let {
                 ResolvedKey(requireNotNull(bar.microphoneKey).copy(accessibilityLabel = microphone.accessibilityLabel), it, active = microphone.active)
             },
-            menuKey = ResolvedKey(menuSpec, menuBounds, active = reveal > 0f),
+            menuKey = if (hasMenu) ResolvedKey(menuSpec, menuBounds, active = reveal > 0f) else null,
             menuReveal = reveal,
         )
     }
