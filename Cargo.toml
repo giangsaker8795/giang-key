@@ -18,6 +18,8 @@ members = [
 # NOTE: excluded packages do NOT inherit the [profile.release] below — each keeps
 # an equivalent profile in its own manifest.
 exclude = [
+    # Vendored TinyASR recognizer (Apache-2.0); built via funput-jni only.
+    "crates/tinyasr",
     # Windows shell: pulls in slint + the `windows` crate (Windows target only).
     "platforms/windows",
     # GTK4 Settings app: links system gtk4/libadwaita (Linux only).

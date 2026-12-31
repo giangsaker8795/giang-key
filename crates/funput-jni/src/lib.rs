@@ -19,3 +19,4 @@ mod abi;
 mod engine;
 mod sentence;
 mod suggestion;
+mod tinyasr;

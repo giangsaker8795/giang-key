@@ -584,6 +584,7 @@ dependencies = [
  "funput-suggestions",
  "jni",
  "tempfile",
+ "tinyasr",
 ]
 
 [[package]]
@@ -1431,6 +1432,10 @@ dependencies = [
  "quote",
  "syn 2.0.117",
 ]
+
+[[package]]
+name = "tinyasr"
+version = "0.1.0"
 
 [[package]]
 name = "tinytemplate"

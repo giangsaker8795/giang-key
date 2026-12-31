@@ -1,0 +1,185 @@
+package app.funput.funput.ime.speech.tinyasr
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import android.os.Handler
+import android.os.Looper
+import android.speech.SpeechRecognizer
+import app.funput.funput.ime.speech.model.SpeechBackend
+import app.funput.funput.ime.speech.model.SpeechEvent
+import app.funput.funput.ime.speech.model.SpeechLocale
+import app.funput.funput.ime.speech.model.SpeechRecording
+import app.funput.funput.ime.speech.platform.PlatformSpeechBackend
+import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.zip.GZIPInputStream
+import kotlin.math.sqrt
+
+/**
+ * TinyASR offline Vietnamese dictation (Giang Key 2026-12-31): the model
+ * ships inside the APK, audio never leaves the device, partial text streams
+ * into the field and the final pass carries punctuation. English keeps the
+ * platform on-device recognizer.
+ */
+internal class TinyAsrSpeechBackend(
+    private val context: Context,
+    private val fallback: SpeechBackend = PlatformSpeechBackend(),
+) : SpeechBackend {
+    override fun open(locale: SpeechLocale, listener: (SpeechEvent) -> Unit): SpeechRecording =
+        if (locale == SpeechLocale.VI) TinyAsrRecording(context, listener)
+        else fallback.open(locale, listener)
+}
+
+private class TinyAsrRecording(
+    private val context: Context,
+    private val listener: (SpeechEvent) -> Unit,
+) : SpeechRecording {
+    private val main = Handler(Looper.getMainLooper())
+    private val running = AtomicBoolean(false)
+    private val closed = AtomicBoolean(false)
+    @Volatile private var stopRequested = false
+    private var thread: Thread? = null
+
+    override fun start() {
+        if (!running.compareAndSet(false, true)) return
+        thread = Thread(::record, "tinyasr-dictation").apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    override fun stop() {
+        stopRequested = true
+    }
+
+    override fun cancel() {
+        closed.set(true)
+        stopRequested = true
+    }
+
+    override fun close() = cancel()
+
+    private fun emit(event: SpeechEvent) {
+        if (!closed.get()) main.post { if (!closed.get()) listener(event) }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun record() {
+        var handle = 0L
+        var recorder: AudioRecord? = null
+        try {
+            if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                emit(SpeechEvent.Failure(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS))
+                return
+            }
+            if (!TinyAsrModels.ensureLoaded(context)) {
+                emit(SpeechEvent.Failure(SpeechRecognizer.ERROR_CLIENT))
+                return
+            }
+            handle = TinyAsrNative.nativeSessionNew("vi")
+            if (handle == 0L) {
+                emit(SpeechEvent.Failure(SpeechRecognizer.ERROR_CLIENT))
+                return
+            }
+            val minBuffer = AudioRecord.getMinBufferSize(
+                SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
+            )
+            recorder = AudioRecord(
+                MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                SAMPLE_RATE,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
+                maxOf(minBuffer, CHUNK_BYTES * 4),
+            )
+            if (recorder.state != AudioRecord.STATE_INITIALIZED) {
+                emit(SpeechEvent.Failure(SpeechRecognizer.ERROR_AUDIO))
+                return
+            }
+            val transcript = TinyAsrTranscript()
+            recorder.startRecording()
+            emit(SpeechEvent.Ready)
+            val buffer = ByteArray(CHUNK_BYTES)
+            while (!stopRequested && !closed.get()) {
+                val read = recorder.read(buffer, 0, buffer.size)
+                if (read <= 0) continue
+                val chunk = if (read == buffer.size) buffer else buffer.copyOf(read)
+                emit(SpeechEvent.AudioLevel(level(chunk)))
+                val text = transcript.apply(TinyAsrNative.nativePush(handle, chunk))
+                if (text.isNotEmpty()) emit(SpeechEvent.Partial(text))
+            }
+            recorder.stop()
+            if (!closed.get()) {
+                val text = transcript.apply(TinyAsrNative.nativeFinish(handle)).trim()
+                emit(
+                    if (text.isEmpty()) SpeechEvent.Failure(SpeechRecognizer.ERROR_NO_MATCH)
+                    else SpeechEvent.Final(text),
+                )
+            }
+        } catch (_: SecurityException) {
+            emit(SpeechEvent.Failure(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS))
+        } catch (_: Exception) {
+            emit(SpeechEvent.Failure(SpeechRecognizer.ERROR_CLIENT))
+        } finally {
+            runCatching { recorder?.release() }
+            if (handle != 0L) runCatching { TinyAsrNative.nativeFree(handle) }
+            running.set(false)
+        }
+    }
+
+    private fun level(pcm16: ByteArray): Float {
+        var sum = 0.0
+        var count = 0
+        var i = 0
+        while (i + 1 < pcm16.size) {
+            val sample = (pcm16[i].toInt() and 0xFF) or (pcm16[i + 1].toInt() shl 8)
+            val value = sample.toShort() / 32768.0
+            sum += value * value
+            count++
+            i += 2
+        }
+        if (count == 0) return 0f
+        return (sqrt(sum / count) * 4).toFloat().coerceIn(0f, 1f)
+    }
+
+    private companion object {
+        const val SAMPLE_RATE = 16_000
+        // 320 ms of 16 kHz mono PCM16, TinyASR's streaming chunk.
+        const val CHUNK_BYTES = SAMPLE_RATE * 2 * 320 / 1000
+    }
+}
+
+/** Extracts the bundled TinyASR model once, then loads it natively. */
+internal object TinyAsrModels {
+    @Volatile private var loaded = false
+
+    @Synchronized
+    fun ensureLoaded(context: Context): Boolean {
+        if (loaded) return true
+        return runCatching {
+            val dir = File(context.filesDir, "tinyasr").apply { mkdirs() }
+            val asr = extract(context, "tinyasr/vi.tzf.gz", File(dir, "vi.tzf"))
+            val vad = extract(context, "tinyasr/silero_vad.onnx.gz", File(dir, "silero_vad.onnx"))
+            loaded = TinyAsrNative.nativeLoad(asr.absolutePath, vad.absolutePath)
+            loaded
+        }.getOrDefault(false)
+    }
+
+    private fun extract(context: Context, asset: String, target: File): File {
+        if (target.length() > 0) return target
+        val tmp = File(target.parentFile, target.name + ".tmp")
+        context.assets.open(asset).use { input ->
+            GZIPInputStream(input).use { gzip ->
+                tmp.outputStream().use { output -> gzip.copyTo(output) }
+            }
+        }
+        check(tmp.renameTo(target)) { "cannot move $asset into place" }
+        return target
+    }
+}

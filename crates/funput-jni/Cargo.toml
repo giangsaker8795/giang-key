@@ -17,6 +17,9 @@ funput-core = { path = "../funput-core" }
 funput-engine = { path = "../funput-engine" }
 funput-suggestions = { path = "../funput-suggestions" }
 jni = "0.22.4"
+# TinyASR offline speech recognition (Apache-2.0), vendored source only
+# (upstream repo carries ~1 GB of models; see crates/tinyasr/NOTICE.md).
+tinyasr = { path = "../tinyasr" }
 
 [dev-dependencies]
 # The registry tests attach a real en.lex, which only the encoder can build.

@@ -85,6 +85,7 @@ androidComponents.onVariants { variant ->
                     include("Cargo.toml", "src/**/*.rs")
                 },
                 fileTree(rustWorkspace.resolve("crates/funput-jni")) { include("Cargo.toml", "src/**/*.rs") },
+                fileTree(rustWorkspace.resolve("crates/tinyasr")) { include("Cargo.toml", "src/**/*.rs") },
             )
         }
         variant.sources.jniLibs?.addGeneratedSourceDirectory(

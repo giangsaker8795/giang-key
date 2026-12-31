@@ -14,8 +14,8 @@ import app.funput.funput.ime.speech.integration.presentation.AndroidSpeechUiPort
 import app.funput.funput.ime.speech.integration.presentation.ImeSpeechSetupLauncher
 import app.funput.funput.ime.speech.model.SpeechBackend
 import app.funput.funput.ime.speech.preparation.SpeechPreparationService
-import app.funput.funput.ime.speech.platform.PlatformSpeechBackend
-import app.funput.funput.ime.speech.preparation.OnDeviceSpeechPreparationService
+import app.funput.funput.ime.speech.tinyasr.TinyAsrPreparationService
+import app.funput.funput.ime.speech.tinyasr.TinyAsrSpeechBackend
 import app.funput.funput.ime.speech.preparation.SpeechAvailability
 import app.funput.funput.keyboard.ui.FunputKeyboardView
 
@@ -23,8 +23,8 @@ import app.funput.funput.keyboard.ui.FunputKeyboardView
 internal class ImeSpeechRuntime(
     private val service: InputMethodService,
     editing: ImeEditingSession,
-    backend: SpeechBackend = PlatformSpeechBackend(),
-    private val preparation: SpeechPreparationService = OnDeviceSpeechPreparationService(service),
+    backend: SpeechBackend = TinyAsrSpeechBackend(service),
+    private val preparation: SpeechPreparationService = TinyAsrPreparationService(service),
 ) {
     private val tracker = SpeechEditorTracker()
     private val editor = ImeSpeechEditorGateway(service, editing, tracker)
