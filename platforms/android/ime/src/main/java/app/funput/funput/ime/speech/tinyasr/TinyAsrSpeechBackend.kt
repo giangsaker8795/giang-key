@@ -108,13 +108,33 @@ private class TinyAsrRecording(
             val transcript = TinyAsrTranscript()
             recorder.startRecording()
             emit(SpeechEvent.Ready)
-            val buffer = ByteArray(CHUNK_BYTES)
+            // Read in 40 ms slices so the toolbar wave reacts ~25x/second to
+            // the real mic level (rc77, Giảng: sóng mạnh mẽ hơn), while
+            // TinyASR still receives its 320 ms streaming chunks unchanged.
+            val slice = ByteArray(SLICE_BYTES)
+            val chunk = ByteArray(CHUNK_BYTES)
+            var filled = 0
             while (!stopRequested && !closed.get()) {
-                val read = recorder.read(buffer, 0, buffer.size)
+                val read = recorder.read(slice, 0, slice.size)
                 if (read <= 0) continue
-                val chunk = if (read == buffer.size) buffer else buffer.copyOf(read)
-                emit(SpeechEvent.AudioLevel(level(chunk)))
-                val text = transcript.apply(TinyAsrNative.nativePush(handle, chunk))
+                emit(SpeechEvent.AudioLevel(level(slice, read)))
+                var offset = 0
+                while (offset < read) {
+                    val take = minOf(CHUNK_BYTES - filled, read - offset)
+                    System.arraycopy(slice, offset, chunk, filled, take)
+                    filled += take
+                    offset += take
+                    if (filled == CHUNK_BYTES) {
+                        val text = transcript.apply(TinyAsrNative.nativePush(handle, chunk))
+                        if (text.isNotEmpty()) emit(SpeechEvent.Partial(text))
+                        filled = 0
+                    }
+                }
+            }
+            if (filled > 0 && !closed.get()) {
+                val text = transcript.apply(
+                    TinyAsrNative.nativePush(handle, chunk.copyOf(filled)),
+                )
                 if (text.isNotEmpty()) emit(SpeechEvent.Partial(text))
             }
             recorder.stop()
@@ -139,19 +159,26 @@ private class TinyAsrRecording(
         }
     }
 
-    private fun level(pcm16: ByteArray): Float {
+    private fun level(pcm16: ByteArray, length: Int): Float {
         var sum = 0.0
+        var peak = 0.0
         var count = 0
         var i = 0
-        while (i + 1 < pcm16.size) {
+        while (i + 1 < length) {
             val sample = (pcm16[i].toInt() and 0xFF) or (pcm16[i + 1].toInt() shl 8)
             val value = sample.toShort() / 32768.0
             sum += value * value
+            if (kotlin.math.abs(value) > peak) peak = kotlin.math.abs(value)
             count++
             i += 2
         }
         if (count == 0) return 0f
-        return (sqrt(sum / count) * 4).toFloat().coerceIn(0f, 1f)
+        // rc77: stronger display mapping — RMS+peak blend with soft
+        // compression so normal speech drives the wave near full height
+        // instead of idling at a third (display only, audio untouched).
+        val rms = sqrt(sum / count)
+        val mixed = rms * 0.75 + peak * 0.25
+        return Math.pow((mixed * 5.5).coerceIn(0.0, 1.0), 0.55).toFloat()
     }
 
     private companion object {
@@ -165,6 +192,8 @@ private class TinyAsrRecording(
         const val SAMPLE_RATE = 16_000
         // 320 ms of 16 kHz mono PCM16, TinyASR's streaming chunk.
         const val CHUNK_BYTES = SAMPLE_RATE * 2 * 320 / 1000
+        // 40 ms read slices for a lively real-level wave (rc77).
+        const val SLICE_BYTES = SAMPLE_RATE * 2 * 40 / 1000
     }
 }
 

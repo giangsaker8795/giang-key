@@ -98,8 +98,9 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
         progress = if (state.engaged) (progress + step).coerceAtMost(1f)
         else (progress - step).coerceAtLeast(0f)
         val target = if (state.engaged && state.listening) state.level.coerceIn(0f, 1f) else 0f
-        // Fast attack, gentle decay so the ring and bars breathe with the voice.
-        val rate = if (target > smoothedLevel) dt / 70f else dt / 260f
+        // rc77: punchier attack, quicker decay — the wave snaps with each
+        // syllable instead of floating (Giảng: sóng mạnh mẽ hơn).
+        val rate = if (target > smoothedLevel) dt / 40f else dt / 170f
         smoothedLevel += (target - smoothedLevel) * rate.coerceIn(0f, 1f)
         phase += dt / 1400f * (2f * PI.toFloat())
         if (phase > 2f * PI.toFloat()) phase -= 2f * PI.toFloat()
@@ -152,9 +153,10 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
         leftLimit: Float, rightLimit: Float,
     ) {
         if (reveal <= 0f) return
-        val maxHalf = bar.bounds.height * 0.42f
-        val step = metrics.dp(5f)
-        barPaint.strokeWidth = metrics.dp(2.2f)
+        // rc77: taller, thicker, denser bars filling the toolbar row.
+        val maxHalf = bar.bounds.height * 0.48f
+        val step = metrics.dp(4.5f)
+        barPaint.strokeWidth = metrics.dp(2.9f)
         for (side in intArrayOf(-1, 1)) {
             val limit = if (side < 0) leftLimit + metrics.dp(4f) else rightLimit - metrics.dp(4f)
             var distance = radius + metrics.dp(7f)
@@ -166,13 +168,21 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
                 // Bars only exist as far as the reveal has spread from the ring.
                 val spread = (distance - radius) / (bar.bounds.width / 2f)
                 if (spread > reveal) break
-                val envelope = (1f - spread * 0.75f).coerceIn(0.15f, 1f)
-                val wave = 0.5f + 0.5f * sin(phase * 2.2f - index * 0.85f)
-                val level = 0.12f + 0.88f * smoothedLevel.pow(0.7f)
-                val half = maxHalf * envelope * level * (0.35f + 0.65f * wave)
-                val fade = (1f - spread).coerceIn(0f, 1f)
-                barPaint.color = if (index % 3 == 0) WaveWhite else blend(accent(), Color.WHITE, 0.35f)
-                barPaint.alpha = (reveal * fade * 230f).toInt()
+                val envelope = (1f - spread * 0.45f).coerceIn(0.35f, 1f)
+                val wave = 0.5f + 0.5f * sin(phase * 3.4f - index * 0.85f)
+                val level = 0.10f + 0.90f * smoothedLevel.pow(0.6f)
+                val half = maxHalf * envelope * level * (0.45f + 0.55f * wave)
+                val fade = (1f - spread * 0.7f).coerceIn(0f, 1f)
+                // Brighter/whiter as the real voice gets louder.
+                val heat = (0.25f + 0.65f * smoothedLevel).coerceIn(0f, 1f)
+                barPaint.color = if (index % 3 == 0) WaveWhite
+                    else blend(accent(), Color.WHITE, heat)
+                // Soft glow underlay, then the crisp bar on top.
+                barPaint.strokeWidth = metrics.dp(5.5f)
+                barPaint.alpha = (reveal * fade * (40f + 90f * smoothedLevel)).toInt()
+                canvas.drawLine(x, centerY - half, x, centerY + half, barPaint)
+                barPaint.strokeWidth = metrics.dp(2.9f)
+                barPaint.alpha = (reveal * fade * 255f).toInt()
                 canvas.drawLine(x, centerY - half, x, centerY + half, barPaint)
                 distance += step
                 index++
@@ -181,15 +191,18 @@ internal class VoiceWaveRenderer(private val metrics: RenderMetrics) {
     }
 
     /** Double segmented ring + dotted ring + glowing core + mic glyph. */
-    private fun drawHologram(canvas: Canvas, centerX: Float, centerY: Float, radius: Float) {
-        if (radius <= 0f) return
-        // Soft halo behind the ring.
+    private fun drawHologram(canvas: Canvas, centerX: Float, centerY: Float, rawRadius: Float) {
+        if (rawRadius <= 0f) return
+        // rc77: ring pulses with the real voice level.
+        val radius = rawRadius * (1f + 0.07f * smoothedLevel)
+        // Soft halo behind the ring, brighter when speaking loudly.
         corePaint.shader = RadialGradient(
-            centerX, centerY, radius * 1.45f,
-            intArrayOf(withAlpha(accent(), 90), Color.TRANSPARENT), null, Shader.TileMode.CLAMP,
+            centerX, centerY, radius * 1.55f,
+            intArrayOf(withAlpha(accent(), (90 + 110 * smoothedLevel).toInt()),
+                Color.TRANSPARENT), null, Shader.TileMode.CLAMP,
         )
         corePaint.alpha = (reveal * 255).toInt()
-        canvas.drawCircle(centerX, centerY, radius * 1.45f, corePaint)
+        canvas.drawCircle(centerX, centerY, radius * 1.55f, corePaint)
         corePaint.shader = null
 
         // Outer segmented ring, slowly rotating.
